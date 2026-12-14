@@ -87,5 +87,5 @@ test('the Archiv\'s month: Monday first, the days, the months there are', () => 
 	assert.equal(monthGrid('2026-11').cells.indexOf('2026-11-01'), 6);	// a Sunday
 	assert.equal(monthGrid('2027-02').cells.filter(Boolean).length, 28);
 	assert.deepEqual(monthsOf(['2027-01-02', '2026-12-12', '2026-12-31']), ['2026-12', '2027-01']);
-	assert.equal(spokenDay('2026-12-14'), 'Montag, 14. Dezember');
+	assert.equal(spokenDay('2026-12-14'), 'Montag, 14. Dezember 2026');
 });

@@ -26,7 +26,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as rec from '../src/core/records.js';
-import { dayMap, streak, addDays, shortDay, monthGrid } from '../src/core/days.js';
+import { dayMap, streak, addDays, shortDay, longDate, monthGrid } from '../src/core/days.js';
 import { VERSION } from '../src/build.js';
 import { fmt } from '../src/core/timing.js';
 import { hintsText } from '../src/core/share.js';
@@ -650,7 +650,7 @@ if (part('play')) {
 	check((await txt(page, '#eTitle')) === 'Gelöst in' && /^\d+:\d\d$/.test(await txt(page, '#eTime')), 'end: "Gelöst in" and the time');
 	check(await page.evaluate(() => document.getElementById('eDet').hidden) && await vis(page, '#end [data-open="archive"]') && await vis(page, '#bShare') && await vis(page, '#bAgain') && (await txt(page, '#bAgain')) === 'Wiederholen' && (await page.getAttribute('#bShare', 'aria-label')) === 'Teilen' && !(await page.$('#bNext, #bKnSkip')), 'end: Details shut; Archiv, Wiederholen, Teilen (its icon), no Nächstes');
 	check(await page.evaluate(() => { const r = [...document.querySelectorAll('#end .btns.acts .btn')].map(b => b.getBoundingClientRect()); return r.length === 3 && r.every(x => Math.abs(x.top - r[0].top) < 1) && r[0].left < r[1].left && r[1].left < r[2].left; }), 'end: Archiv, Wiederholen and Teilen side by side on one line');
-	check(await vis(page, '#eKn') && (await txt(page, '#eKnDay')) === `vom ${+TODAY.slice(8)}.${+TODAY.slice(5, 7)}.` && (await txt(page, '#bKn')) === 'Kopfnuss spielen', 'end: the day\'s Kopfnuss card under them', await txt(page, '#eKn'));
+	check(await vis(page, '#eKn') && (await txt(page, '#eKnDay')) === `vom ${longDate(TODAY)}` && (await txt(page, '#bKn')) === 'Kopfnuss spielen', 'end: the day\'s Kopfnuss card under them', await txt(page, '#eKn'));
 	check(await shares(page, 'ok') === `Wortnest ${shortDay(TODAY)}: ${await txt(page, '#eTime')}, 1 Tipp\n${'\u{1F7E9}'.repeat(words.length)} \u{1F4A1}\n${CANON}`, 'end: Teilen: the share sheet gets the day, the time, the hints and the public address (not the server it ran on)');
 	check(await shares(page, 'fail') === `Wortnest ${shortDay(TODAY)}: ${await txt(page, '#eTime')}, 1 Tipp\n${'\u{1F7E9}'.repeat(words.length)} \u{1F4A1}\n${CANON}` && (await txt(page, '#toast')) === 'Kopiert.', 'end: Teilen: the sheet fails, the text goes onto the clipboard, "Kopiert."');
 	check(await shares(page, 'abort') === '' && !(await vis(page, '#toast')), 'end: Teilen: the sheet closed by the player: nothing else');
@@ -719,7 +719,7 @@ if (part('play')) {
 	check(dl.suggestedFilename() === 'mein-netz-2026-12-20.json', 'backup: export from Settings with the set file name', dl.suggestedFilename());
 	backupFile = `${SHOTS}/${dl.suggestedFilename()}`;
 	await dl.saveAs(backupFile);
-	check((await txt(page, '#sLast')).startsWith('Zuletzt gesichert: 20.12.,'), 'backup: Settings says when it was last saved', await txt(page, '#sLast'));
+	check((await txt(page, '#sLast')).startsWith('Zuletzt gesichert: 20.12.2026,'), 'backup: Settings says when it was last saved', await txt(page, '#sLast'));
 	const [dr] = await Promise.all([page.waitForEvent('download'), page.click('.sheet [data-act="debug"]')]);
 	reportFile = `${SHOTS}/${dr.suggestedFilename()}`;
 	await dr.saveAs(reportFile);
@@ -1062,7 +1062,7 @@ if (part('runout')) {
 	check(await view(o.page) === 'end' && !(await vis(o.page, '#eSoon')), `run-out: ${quiet}, 31 days before the end: no notice`);
 	await o.ctx.close();
 	o = await open({ time: at(soon), state: stateWith([soon]) });
-	check(await vis(o.page, '#eSoon') && (await txt(o.page, '#eSoon')) === `Neue Rätsel kommen bald. Die jetzigen reichen bis zum ${+LAST.slice(8)}.${+LAST.slice(5, 7)}.${LAST.slice(0, 4)}.`, `run-out: ${soon}, 30 days before: the quiet line on the end screen`, await txt(o.page, '#eSoon'));
+	check(await vis(o.page, '#eSoon') && (await txt(o.page, '#eSoon')) === `Neue Rätsel kommen bald. Die jetzigen reichen bis zum ${longDate(LAST)}.`, `run-out: ${soon}, 30 days before: the quiet line on the end screen`, await txt(o.page, '#eSoon'));
 	await o.page.click('#end [data-open="archive"]');
 	check((await txt(o.page, '.sheet')).includes('Neue Rätsel kommen bald'), 'run-out: … and in the archive');
 	await shot(o.page, { path: `${SHOTS}/runout-soon-390.png`, fullPage: true });
@@ -1871,7 +1871,7 @@ if (part('dates')) {
 	check((await W(page)).date === '2026-12-20', 'play: 00:30 in Berlin is already the next puzzle (UTC still says the 19th)');
 	await ctx.close();
 	const b = await open({ time: new Date('2026-12-11T12:00:00Z'), state: stateWith() });
-	check((await txt(b.page, '#msg')).includes('Das erste Rätsel kommt am 12.12.'), 'play: before the first day the page says when it starts');
+	check((await txt(b.page, '#msg')).includes('Das erste Rätsel kommt am 12.12.2026.'), 'play: before the first day the page says when it starts');
 	await b.ctx.close();
 	// the streak counts a day's game started on its day: begun 23:55, solved 00:03; one started from
 	// the Archiv the day after doesn't count
@@ -1936,7 +1936,7 @@ if (part('dates')) {
 // ---------- Kopfnüsse: each day's, once that day is solved: the card, its game, its end, the Archiv ----------
 const knOpen = (page, date) => page.waitForFunction(d => { const G = window.__wortnest.game(); return G && G.p.kopfnuss && G.date === d; }, date, { timeout: 5000 }).then(() => true, () => false);
 const cardShown = page => page.waitForFunction(() => !document.getElementById('eKn').hidden, null, { timeout: 5000 }).catch(() => {});
-const dm = d => `${+d.slice(8)}.${+d.slice(5, 7)}.`;
+const dm = longDate;
 async function solveIt(page) {
 	await page.clock.runFor(600);	// "Start" where "Kopfnuss spielen" was: a tap of its own, not a double tap's second
 	await page.click('#pausecard');

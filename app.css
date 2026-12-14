@@ -102,7 +102,9 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 /* the name and the day: the day goes under the name when both don't fit on one line (large text) */
 .nt { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; }
 .name h1 { font-weight: 700; font-size: min(calc(20 * var(--t)), 9.4vw); letter-spacing: -.01em; margin: 0; line-height: 1.15; }
-.name small { font-size: calc(14 * var(--t)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.2; }
+/* the day ("Mi 03.12.2026 · Archiv") goes under the name first; where even that line is too narrow
+   (large text on a small screen) it wraps between its words, never cut */
+.name small { font-size: calc(14 * var(--t)); color: var(--muted); max-width: 100%; line-height: 1.2; }
 .name h1, .mark { flex: none; }
 /* narrow screens (320 pt with large text, Safari's page zoom at 175-200 %): the mark, the name, the
    icon buttons and the clock are capped by the screen's width, so the header and the game bar fit */
@@ -113,12 +115,11 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 /* and under 300 px the name gives way to the day, which may take two lines */
 @media (max-width: 300px) {
 	.name h1 { display: none; }
-	.name small { white-space: normal; }
 	.app { padding-left: 12px; padding-right: 12px; }
 	/* the sheets and the end screen: long words hyphenated or broken, rows wrap, so nothing sticks out */
 	.sheet, #end { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
 	#end .btn { min-width: 0; }
-	.khead, .seg { flex-wrap: wrap; }
+	.seg { flex-wrap: wrap; }
 }
 .mark svg { width: 73%; height: 73%; }
 .mark line { stroke: var(--accent-text); stroke-width: 2.4; stroke-linecap: round; opacity: .75; }
@@ -130,10 +131,10 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 .badge.zero { background: var(--line); color: var(--zero-text); }
 /* "Überspringen" grows only to 18 px: beside the name it must fit 390 px at the largest text */
 .hdr .skip { min-height: calc(36 * var(--k)); font-size: min(calc(14 * var(--t)), 18px); flex: none; white-space: nowrap; }
-/* a Kopfnuss on a phone: the logo alone, so "Kopfnuss vom 13.12." stays whole; with larger text it
-   wraps to a second line rather than being cut */
+/* a Kopfnuss on a phone: the logo alone, so "Kopfnuss vom 13.12.2026" stays on one line; with larger
+   text it wraps to a second line */
 @media (max-width: 600px) { .hdr.kn .name h1 { display: none; } }
-.hdr.kn .name small { white-space: normal; overflow: visible; line-height: 1.15; }
+.hdr.kn .name small { line-height: 1.15; }
 
 /* game bar: archive and rotate, the clock, the hint alone on the right (a miss on rotate spends no hint) */
 .gbar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: min(4px, 1vw); }
@@ -377,7 +378,7 @@ td.n { color: var(--muted); width: 1.5em; }
 #end .rarecard > h3 { margin: 0; }
 .rarecard .rw { font-size: calc(20 * var(--t)); font-weight: 800; }
 .kcard { background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
-.khead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.khead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; }	/* the day under the title when both don't fit */
 .khead h2 { margin: 0; font-size: calc(18 * var(--t)); font-weight: 800; }
 .khead span { color: var(--muted); font-size: calc(14 * var(--t)); }
 .kcard p { margin: 0; }

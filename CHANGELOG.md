@@ -21,6 +21,7 @@ that are not released yet collect under "Unreleased".
 - Where scrollbars take room (a Mac with a mouse, Windows), a page that starts to scroll no
   longer shifts the board sideways.
 - The link preview in chats shows the game on two phones; the README has the same picture.
+- Dates in full, with the year: "Sa 12.12.2026", "Kopfnuss vom 13.12.2026", in Teilen too.
 
 ## 2.0.2 - 2026-12-14
 

@@ -71,17 +71,16 @@ export function runOut(days, today) {
 	return { state: left < 0 ? 'over' : left <= NOTICE_DAYS ? 'soon' : 'ok', last, left };
 }
 
-/** "13.12." */
-export const dayMonth = date => `${+date.slice(8, 10)}.${+date.slice(5, 7)}.`;
+/** "05.01.2027": every date the game shows is in full, two digits for day and month */
+export const longDate = date => `${date.slice(8, 10)}.${date.slice(5, 7)}.${date.slice(0, 4)}`;
 
-/** "25.11.2027" */
-export const longDate = date => `${+date.slice(8, 10)}.${+date.slice(5, 7)}.${date.slice(0, 4)}`;
+/** a moment's local date, "05.01.2027" */
+export const localDate = d => longDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
 
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-/** "Mi 18.11." */
+/** "Mi 18.11.2026" */
 export function shortDay(date) {
-	const d = new Date(`${date}T12:00:00Z`);
-	return `${WD[d.getUTCDay()]} ${d.getUTCDate()}.${d.getUTCMonth() + 1}.`;
+	return `${WD[new Date(`${date}T12:00:00Z`).getUTCDay()]} ${longDate(date)}`;
 }
 
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -101,9 +100,9 @@ export function monthGrid(ym) {
 }
 /** the months that hold any of the dates, oldest first ('YYYY-MM') */
 export const monthsOf = dates => [...new Set(dates.map(d => d.slice(0, 7)))].sort();
-/** a day for a screen reader: "Montag, 14. Dezember" */
+/** a day for a screen reader: "Montag, 14. Dezember 2026" */
 export function spokenDay(date) {
 	const d = new Date(`${date}T12:00:00Z`);
-	return `${WD_LONG[d.getUTCDay()]}, ${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]}`;
+	return `${WD_LONG[d.getUTCDay()]}, ${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 const WD_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];

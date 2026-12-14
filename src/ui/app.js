@@ -8,7 +8,7 @@
 import * as g from '../core/game.js';
 import * as tc from '../core/touch.js';
 import { expected, ratios, fmt, fmtClock, FORMULA } from '../core/timing.js';
-import { berlinDate, toMidnight, dayMap, reached, streak, shortDay, runOut, longDate, dayMonth, monthGrid, monthsOf, spokenDay } from '../core/days.js';
+import { berlinDate, toMidnight, dayMap, reached, streak, shortDay, runOut, longDate, localDate, monthGrid, monthsOf, spokenDay } from '../core/days.js';
 import * as nest from '../core/nest.js';
 import { createNest } from './nest.js';
 import * as rec from '../core/records.js';
@@ -308,10 +308,13 @@ function showView(v) {
 }
 const dayLabel = date => (date === TODAY ? shortDay(date) : `${shortDay(date)} · Archiv`);
 /** the header's words for a board: its day, or "Kopfnuss vom 13.12." */
-const boardLabel = p => (p.kopfnuss ? `Kopfnuss vom ${dayMonth(p.date)}` : dayLabel(p.date));
+const boardLabel = p => (p.kopfnuss ? `Kopfnuss vom ${longDate(p.date)}` : dayLabel(p.date));
 /** the header's words; a Kopfnuss's longer ones take the place of the name on a phone (app.css) */
 function setDay(text, kopfnuss = false) {
-	$('day').textContent = text;
+	// a break allowed before the year: on the narrowest screens with large text "14.12.2026" alone is
+	// wider than the header's room, and "Mi 14.12." over "2026" reads better than a cut
+	const parts = text.split(/(?<=\d\d\.\d\d\.)(?=\d{4})/);
+	$('day').replaceChildren(...parts.flatMap((t, i) => (i ? [document.createElement('wbr'), t] : [t])));
 	document.querySelector('.hdr').classList.toggle('kn', kopfnuss);
 }
 
@@ -372,7 +375,7 @@ function openToday() {
 	}
 	const first = [...DAYS.keys()][0];
 	showView('play');
-	say('', first ? `Das erste Rätsel kommt am ${+first.slice(8, 10)}.${+first.slice(5, 7)}.` : 'Keine Rätsel gefunden.', '', true);
+	say('', first ? `Das erste Rätsel kommt am ${longDate(first)}.` : 'Keine Rätsel gefunden.', '', true);
 }
 
 function leaveGame() {
@@ -588,7 +591,7 @@ function showEnd(e) {
 	endG = e;
 	setDay(boardLabel(e.p), !!e.p.kopfnuss);
 	const hide = ST.settings.hideTime;
-	const on = e.stored && e.at ? (() => { const d = berlinDate(new Date(e.at)); return `am ${+d.slice(8, 10)}.${+d.slice(5, 7)}.`; })() : '';
+	const on = e.stored && e.at ? (() => { const d = berlinDate(new Date(e.at)); return `am ${longDate(d)}`; })() : '';
 	if (hide) {
 		$('eTitle').textContent = e.replay ? 'Wiederholung' : on ? `Gelöst ${on}` : '';
 		$('eTime').textContent = 'Gelöst!';
@@ -625,7 +628,7 @@ function knCard() {
 	const o = e && !e.p.kopfnuss ? knOffer(e.date) : null;
 	c.hidden = !o;
 	if (!o) return;
-	$('eKnDay').textContent = `vom ${dayMonth(e.date)}`;
+	$('eKnDay').textContent = `vom ${longDate(e.date)}`;
 	const s = o.state === 'solved' ? ST.solves[o.k.id] : null;
 	$('eKnText').textContent = s ? (ST.settings.hideTime ? 'Gelöst.' : `Gelöst in ${fmt(s.ms)}.`) : 'Bonusrätsel: schwereres Rätsel mit einem seltenen Wort.';
 	$('bKn').textContent = s ? 'Ansehen' : o.state === 'resume' ? 'Weiterspielen' : 'Kopfnuss spielen';
@@ -789,7 +792,7 @@ function openSheet(kind, word = '') {
 		h = `<div class="top"><h2 id="sheetTitle">${esc(word)}</h2>${close}</div>${glossHtml(word)}`;
 	} else if (kind === 'settings') {
 		const last = ST.lastExport ? new Date(ST.lastExport) : null;
-		const lastTxt = last ? `Zuletzt gesichert: ${last.getDate()}.${last.getMonth() + 1}., ${last.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}.` : 'Noch nicht gesichert.';
+		const lastTxt = last ? `Zuletzt gesichert: ${localDate(last)}, ${last.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}.` : 'Noch nicht gesichert.';
 		h = `<div class="top"><h2 id="sheetTitle">Einstellungen</h2>${close}</div>
 		<div class="group"><h3>Spiel</h3>
 			<label class="sw" for="sHide">Zeit ausblenden<input type="checkbox" id="sHide" ${ST.settings.hideTime ? 'checked' : ''}></label>
@@ -917,7 +920,7 @@ async function doExport() {
 	const ok = await saveFile(file);
 	if (!ok) return;
 	rec.markExported(ST); save();
-	if ($('sLast')) { const d = new Date(ST.lastExport); $('sLast').textContent = `Zuletzt gesichert: ${d.getDate()}.${d.getMonth() + 1}., ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}. Sichert deine Lösungen als Datei, zum Aufheben oder für ein anderes Gerät.`; }
+	if ($('sLast')) { const d = new Date(ST.lastExport); $('sLast').textContent = `Zuletzt gesichert: ${localDate(d)}, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}. Sichert deine Lösungen als Datei, zum Aufheben oder für ein anderes Gerät.`; }
 	toast(`Gesichert: ${name}`);
 }
 $('fImport').addEventListener('change', async e => {

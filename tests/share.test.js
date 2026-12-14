@@ -8,13 +8,13 @@ const URL_ = 'https://example.github.io/wortnest/';
 const sq = n => '\u{1F7E9}'.repeat(n), bulb = n => '\u{1F4A1}'.repeat(n);
 
 test('the line, the row, the address, each on a line of its own', () => {
-	assert.equal(shareText({ date: '2026-12-03', ms: 161_400, hints: 1, words: 12, url: URL_ }), `Wortnest Do 3.12.: 2:41, 1 Tipp\n${sq(12)} ${bulb(1)}\n${URL_}`);
-	assert.equal(shareText({ date: '2026-12-24', ms: 59_600, hints: 0, words: 14 }), `Wortnest Do 24.12.: 1:00, ohne Tipp\n${sq(14)}`);
-	assert.equal(shareText({ date: '2027-01-01', ms: 754_000, hints: 3, words: 9 }), `Wortnest Fr 1.1.: 12:34, 3 Tipps\n${sq(9)} ${bulb(3)}`);
+	assert.equal(shareText({ date: '2026-12-03', ms: 161_400, hints: 1, words: 12, url: URL_ }), `Wortnest Do 03.12.2026: 2:41, 1 Tipp\n${sq(12)} ${bulb(1)}\n${URL_}`);
+	assert.equal(shareText({ date: '2026-12-24', ms: 59_600, hints: 0, words: 14 }), `Wortnest Do 24.12.2026: 1:00, ohne Tipp\n${sq(14)}`);
+	assert.equal(shareText({ date: '2027-01-01', ms: 754_000, hints: 3, words: 9 }), `Wortnest Fr 01.01.2027: 12:34, 3 Tipps\n${sq(9)} ${bulb(3)}`);
 });
 
 test('with the time hidden the line says "gelöst" instead', () => {
-	assert.equal(shareText({ date: '2026-12-03', ms: 161_400, hints: 2, words: 3, hideTime: true }), `Wortnest Do 3.12.: gelöst, 2 Tipps\n${sq(3)} ${bulb(2)}`);
+	assert.equal(shareText({ date: '2026-12-03', ms: 161_400, hints: 2, words: 3, hideTime: true }), `Wortnest Do 03.12.2026: gelöst, 2 Tipps\n${sq(3)} ${bulb(2)}`);
 });
 
 test('hints: none, one, more', () => {
@@ -29,7 +29,7 @@ test('the address drops query, fragment and index.html', () => {
 
 test('no word of the board gets in: only the day, digits, fixed words and the row', () => {
 	const [line, row] = shareText({ date: '2026-12-03', ms: 161_400, hints: 1, words: 12 }).split('\n');
-	assert.match(line, /^Wortnest (Mo|Di|Mi|Do|Fr|Sa|So) \d+\.\d+\.: \d+:\d\d, (ohne Tipp|\d Tipps?)$/u);
+	assert.match(line, /^Wortnest (Mo|Di|Mi|Do|Fr|Sa|So) \d\d\.\d\d\.\d{4}: \d+:\d\d, (ohne Tipp|\d Tipps?)$/u);
 	assert.match(row, /^(\u{1F7E9})+( (\u{1F4A1})+)?$/u);
 });
 

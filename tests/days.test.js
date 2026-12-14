@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dayMap, runOut, addDays, reached, longDate, NOTICE_DAYS, toMidnight, berlinDate } from '../src/core/days.js';
+import { dayMap, runOut, addDays, reached, longDate, localDate, NOTICE_DAYS, toMidnight, berlinDate } from '../src/core/days.js';
 
 const dir = new URL('../puzzles/', import.meta.url);
 const index = JSON.parse(readFileSync(new URL('index.json', dir), 'utf8'));
@@ -31,7 +31,9 @@ test('after the last day the archive holds every day', () => {
 
 test('longDate', () => {
 	assert.equal(longDate('2027-11-25'), '25.11.2027');
-	assert.equal(longDate('2027-01-05'), '5.1.2027');
+	assert.equal(longDate('2027-01-05'), '05.01.2027');
+	assert.equal(localDate(new Date(2027, 0, 5, 23, 59)), '05.01.2027');
+	assert.equal(localDate(new Date(2026, 11, 31, 0, 1)), '31.12.2026');
 });
 
 test('midnight in Berlin: half a second after it, an hour at most, across clock changes', () => {
