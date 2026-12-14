@@ -220,13 +220,14 @@ svg.nest { display: block; overflow: visible; }
 .nest .egg .beak { fill: #e08a1e; stroke-width: 1; }
 .nest .egg .lower, .nest .egg .cap { fill: #fbf4e4; }
 .nest .egg.hatched .whole, .nest .egg.hatching :is(.chick, .lower, .cap) { display: none; }
-.nest .egg.wobble .whole { animation: wobble .5s ease-in-out; }
-.nest .egg.open .chick { animation: rise .35s ease-out; }
-.nest .egg.open .cap { animation: lift .35s ease-out; }
+.nest .egg.wobble .whole { animation: wobble .9s ease-in-out; }
+.nest .egg.open .chick { animation: rise .4s ease-out; }
+.nest .egg.open .cap { animation: lift .65s ease-in-out; }
 .nest .egg.open .lower { animation: nestin .1s; }
-@keyframes wobble { 20% { transform: rotate(-9deg); } 45% { transform: rotate(8deg); } 70% { transform: rotate(-5deg); } 90% { transform: rotate(2deg); } }
+@keyframes wobble { 10% { transform: rotate(-15deg); } 25% { transform: rotate(13deg); } 42% { transform: rotate(-15deg); } 58% { transform: rotate(13deg); } 75% { transform: rotate(-10deg); } 90% { transform: rotate(5deg); } }
 @keyframes rise { from { transform: translateY(var(--rise)); } }
-@keyframes lift { from { transform: translateY(var(--rise)) rotate(-18deg); } }
+/* the cap pops up off the egg, turns and lands on the chick's head */
+@keyframes lift { 0% { transform: translateY(var(--rise)) rotate(-18deg); } 45% { transform: translateY(var(--pop)) rotate(-60deg); } 100% { transform: none; } }
 .nest .moss .a { fill: #6f8445; } .nest .moss .b { fill: #95a862; }
 .nest .berry .a { fill: #c8452f; stroke: #7a2416; stroke-width: .7; } .nest .berry .b { fill: #d4573f; stroke: #7a2416; stroke-width: .7; }
 .nest .flower .a { fill: #6d93c4; } .nest .flower .b { fill: #f2d27a; }
@@ -238,6 +239,7 @@ svg.nest { display: block; overflow: visible; }
 .nest .bird.home { transform: translate(-74px, -7px) scale(1.3); }
 .nest.day .bird.home { transform: translate(-78px, -7px) scale(1.3); }	/* the Archiv's: its bigger egg sits further in */
 .nest .bird.none { opacity: 0; }
+.nest .bird.away { transform: translate(40px, -46px) rotate(-12deg) scale(1.3); opacity: 0; transition: none; }	/* where it flies in from at a solve */
 .nest .bird .body { fill: #f3e4c6; stroke: #2a2620; stroke-width: 1.3; }
 .nest .bird .tail { fill: #8a5a2b; stroke: #2a2620; stroke-width: 1.3; stroke-linejoin: round; }
 .nest .bird .wing { fill: none; stroke: #8a5a2b; stroke-width: 2.2; stroke-linecap: round; }

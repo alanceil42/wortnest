@@ -73,6 +73,7 @@ function eggDraw(g, { cx, cy, rx, ry }) {
 	cap.style.transformOrigin = `${X(0)}px ${Y(-14)}px`;
 	el('path', { d: `M ${X(-6)} ${Y(-13)} Q ${X(0)} ${Y(-22)} ${X(6)} ${Y(-13)} L ${X(4)} ${Y(-11.5)} L ${X(2)} ${Y(-13.5)} L ${X(0)} ${Y(-11.5)} L ${X(-2)} ${Y(-13.5)} L ${X(-4)} ${Y(-11.5)} Z`, transform: `rotate(18 ${X(0)} ${Y(-14)})` }, cap);
 	g.style.setProperty('--rise', `${S(7)}px`);
+	g.style.setProperty('--pop', `${S(-12)}px`);
 }
 
 /**
@@ -117,7 +118,6 @@ export function createNest(cls) {
 			if (at !== eggAt) { eggDraw(egg, m.egg); eggAt = at; }
 			// hatched, unless it hatches now: the whole egg, a wobble, the cap lifts, the chick (1 s)
 			egg.setAttribute('class', `egg ${hatch ? 'hatching' : 'hatched'}${fresh && !hatch && !(shown && shown.egg) ? ' new' : ''}`);
-			if (hatch) timers.push(setTimeout(() => egg.setAttribute('class', 'egg hatching wobble'), 150), setTimeout(() => egg.setAttribute('class', 'egg hatched open'), 650));
 		}
 		wall.style.display = m.wall ? '' : 'none';
 		if (m.wall) wall.setAttribute('d', m.wall);
@@ -127,20 +127,33 @@ export function createNest(cls) {
 		el: svg,
 		/**
 		 * Show a state. grow: a word was found in play: the bird carries a stick over, tucks it in
-		 * and goes back (0.8 s); play never waits for it. hatch: the Kopfnuss was just solved: its
-		 * egg hatches (about 1 s; with reduced motion the chick is just there).
+		 * and goes back (0.8 s); play never waits for it. arrive: just solved: the bird flies into
+		 * the finished nest (0.8 s). hatch: a Kopfnuss just solved: then its egg wobbles three times,
+		 * the chick comes up and the cap pops off onto its head (about 2.3 s in all). With reduced
+		 * motion the bird and the chick are just there.
 		 */
-		set(state, { grow = false, hatch = false } = {}) {
+		set(state, { grow = false, hatch = false, arrive = false } = {}) {
 			// the page renders on every move of the finger: only a change restarts the bird
 			const key = JSON.stringify(state);
-			if (key === last && !hatch) return;
+			if (key === last && !hatch && !arrive) return;
 			last = key;
 			timers.forEach(clearTimeout); timers = [];
 			const m = model(state), before = prev;
 			prev = state;
-			if (hatch && m.egg && !reduced()) {
-				paint(m, false, true);
-				setPose(state.bird);
+			if ((arrive || hatch) && !reduced()) {
+				const h = hatch && !!m.egg, fly = arrive && state.bird === 'home';
+				paint(m, false, h);
+				if (fly) {
+					// from off to the right, unseen, then the long flight in (the CSSOM: the CSP takes no style attributes)
+					setPose('away');
+					b.getBoundingClientRect();
+					timers.push(setTimeout(() => { b.style.transition = 'transform .8s cubic-bezier(.3, .7, .4, 1), opacity .3s'; setPose('home'); }, 30),
+						setTimeout(() => { b.style.transition = ''; }, 900));
+				} else setPose(state.bird);
+				if (h) {
+					const t = fly ? 850 : 300;
+					timers.push(setTimeout(() => egg.setAttribute('class', 'egg hatching wobble'), t), setTimeout(() => egg.setAttribute('class', 'egg hatched open'), t + 900));
+				}
 				return;
 			}
 			// a word that moves the share brings something, even where the rounding shows nothing new

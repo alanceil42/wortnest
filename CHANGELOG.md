@@ -10,8 +10,9 @@ that are not released yet collect under "Unreleased".
 ## 2.1 - 2026-12-14
 
 - The Kopfnuss's egg is new: speckled, outlined like the bird, beside it in the nest instead of
-  under its beak. At a Kopfnuss's solve it hatches: the egg wobbles, the cap lifts, a chick looks
-  out. Every solved Kopfnuss shows the chick, in the Archiv too, the older ones as well.
+  under its beak. At a Kopfnuss's solve it hatches: the egg wobbles, the cap pops off, a chick
+  looks out. Every solved Kopfnuss shows the chick, in the Archiv too, the older ones as well.
+- At every solve the bird flies into the finished nest on the end screen.
 - Replaying a solved day: a stop button beside the light bulb ("Beenden") drops the replay and
   shows the first solve's end screen with its stats; the toast's "Rückgängig" brings the replay
   back.

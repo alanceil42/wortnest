@@ -571,8 +571,8 @@ function solved() {
 	delete ST.current[done.puzzle];
 	rec.keepGame(ST, gameRecord(done));
 	save();
-	// a Kopfnuss's first solve: its egg hatches on the end screen
-	setTimeout(() => { if (G === done) showEnd({ ...solveView(done), factorBefore: pre, hatch: first && !!done.kopfnuss }); }, 900);
+	// the bird flies home into the finished nest; at a Kopfnuss's first solve its egg then hatches
+	setTimeout(() => { if (G === done) showEnd({ ...solveView(done), factorBefore: pre, arrive: true, hatch: first && !!done.kopfnuss }); }, 900);
 }
 const solveView = G => ({ p: G.p, date: G.date, found: G.found, foundAt: G.foundAt, bonus: G.bonus, hints: g.hintsUsed(G), tries: G.tries, final: G.final, replay: G.replay });
 function showStored(p, s) {
@@ -600,8 +600,8 @@ function showEnd(e) {
 	const third = e.p.kopfnuss ? [s.kopfnuss, plural(s.kopfnuss, 'Kopfnuss', 'Kopfnüsse')] : [days, plural(days, 'Tag Serie', 'Tage Serie')];
 	$('eTiles').innerHTML = [[e.found.length, plural(e.found.length, 'Wort', 'Wörter')], [e.hints, plural(e.hints, 'Tipp', 'Tipps')], third].map(tileHtml).join('');
 	if (!$('eNest').firstChild) $('eNest').append(endNest.el);
-	endNest.set(keptNest(e.p, { progress: 1, bird: 'home' }), { hatch: !!e.hatch });
-	e.hatch = false;	// once: the end screen drawn again (a setting changed) shows the chick
+	endNest.set(keptNest(e.p, { progress: 1, bird: 'home' }), { hatch: !!e.hatch, arrive: !!e.arrive });
+	e.hatch = e.arrive = false;	// once: the end screen drawn again (a setting changed) shows them at rest
 	const rare = e.p.kopfnuss ? e.p.rare : '';
 	$('eFound').innerHTML = e.found.map(w => chipHtml(w, w === rare ? 'chip rare' : 'chip')).join('') + e.bonus.map(w => chipHtml(w, 'chip b')).join('');
 	rareCard(rare);
