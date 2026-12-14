@@ -42,7 +42,6 @@ const FILES = [
 	'src/core/timing.js',
 	'src/core/touch.js',
 	'src/ui/app.js',
-	'src/ui/cleanup.js',
 	'src/ui/intro.js',
 	'src/ui/nest.js',
 	'src/ui/store.js',

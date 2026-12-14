@@ -7,6 +7,13 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.0.1 - 2026-12-14
+
+Nothing changes in the game.
+
+- 2.0's one-time clean-up of the old address (its offline copy and stored data) is taken out
+  again: it has done its work.
+
 ## 2.0 - 2026-12-14
 
 The game is called Wortnest now, and lives at a new address:
