@@ -205,6 +205,7 @@ function render() {
 	$('hintN').textContent = G.hints;
 	$('hintN').classList.toggle('zero', !G.hints);
 	$('bHint').setAttribute('aria-label', `Tipp, noch ${G.hints}`);
+	$('bStop').hidden = !G.replay || G.solved;
 	$('chips').replaceChildren(...G.found.map(w => chip(w, '')), ...G.bonus.map(w => chip(w, 'b')));
 	// in the column beside the board the chips hang below it (app.css): the foot goes under them,
 	// measured only when their number changed (not per move while tracing)
@@ -515,6 +516,22 @@ function flash(p, cls, then) {
 // ---------- hint, rotate ----------
 /** when the last hint was given: a second tap within a second is a double tap, not a second hint */
 let hintAt = -Infinity;
+// a replay ends without finishing it: back to the first solve's end screen (an old board looked at,
+// its stats seen); the toast's Rückgängig puts the replay back where it was
+$('bStop').addEventListener('click', () => {
+	if (!G || !G.replay || G.solved) return;
+	const p = day, solve = ST.solves[p.id];
+	let snap = null;
+	if (G.startedAt) { g.pause(G, 'leave', now()); g.leave(G, now()); snap = g.snapshot(G, now()); }
+	delete ST.current[p.id];
+	save();
+	G = null;
+	if (solve) showStored(p, solve); else openPuzzle(p);
+	toast('Wiederholung beendet.', { action: { label: 'Rückgängig', run: () => {
+		if (snap) { ST.current[p.id] = snap; save(); }
+		openPuzzle(p, { fresh: !snap });
+	} } });
+});
 $('bHint').addEventListener('click', () => {
 	if (!G || G.solved || G.pausedBy || !G.startedAt) return;
 	if (now() - hintAt < 1000) return;

@@ -556,6 +556,7 @@ if (part('looks') && slice('grow')) for (const [w, h] of [[1440, 900], [1180, 82
 		if (await lines() >= 3) break;
 	}
 	const n = await lines();
+	if (w === 402) check(!(await vis(page, '#bStop')), 'land grow: a first game has no "Beenden"');
 	check(n >= 2 && moved < 0.5 && !errors.length, `land grow ${w}x${h}: ${k} words, ${n} lines of chips: word bar, nest and board still`, `moved ${moved.toFixed(1)} px`);
 	const ch = await boxes(page, '#chips > *'), ft = await box(page, '#foot');
 	check(ft.y >= Math.max(...ch.map(c => c.b)), `land grow ${w}x${h}: the foot under the chips`, `foot ${Math.round(ft.y)}, chips to ${Math.round(Math.max(...ch.map(c => c.b)))}`);
@@ -670,6 +671,15 @@ if (part('play')) {
 	await page.click('#bAgain');
 	st = await W(page);
 	check(st && st.replay && !st.solved && st.found.length === 0, 'end: "Wiederholen" starts it afresh, as a replay');
+	// Beenden: a replay ends unfinished, the first solve's end screen back; Rückgängig undoes it
+	await page.click('#pausecard');
+	await drag(page, words[0][1].paths[0]);
+	check(await vis(page, '#bStop') && (await page.getAttribute('#bStop', 'aria-label')) === 'Beenden', 'end: a replay shows "Beenden" beside the hint');
+	await page.click('#bStop');
+	check(await view(page) === 'end' && !(await txt(page, '#eTitle')).startsWith('Wiederholung') && !Object.keys(await page.evaluate(() => window.__wortnest.state().current)).length && (await txt(page, '#toast')).startsWith('Wiederholung beendet.'), 'end: "Beenden" drops the replay, the first solve\'s end screen, a toast');
+	await page.click('#toast [data-act="toast"]');
+	st = await W(page);
+	check(await view(page) === 'play' && st && st.replay && st.found.length === 1, 'end: its Rückgängig puts the replay back where it was');
 	await page.click('#pausecard');
 	for (const [, t] of words) await drag(page, t.paths[0]);
 	await page.clock.runFor(1100);	// the end screen comes 900 ms after the solve, on the page's clock

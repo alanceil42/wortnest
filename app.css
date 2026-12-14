@@ -137,7 +137,7 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 
 /* game bar: archive and rotate, the clock, the hint alone on the right (a miss on rotate spends no hint) */
 .gbar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: min(4px, 1vw); }
-.gbar .gl { display: flex; gap: min(4px, 1vw); }
+.gbar .gl, .gbar .gr { display: flex; gap: min(4px, 1vw); }
 .clock { justify-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 4px min(12px, 2vw); border-radius: 12px; font-size: min(calc(24 * var(--t)), 9vw); font-weight: 700; font-variant-numeric: tabular-nums; min-height: calc(44 * var(--k)); }
 .clock .pz { width: .66em; height: .66em; color: var(--muted); }
 .clock:active { background: var(--pressed); }
