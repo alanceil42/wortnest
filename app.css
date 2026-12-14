@@ -67,7 +67,7 @@ html.home { --lift: 20px; }
 /* manipulation: a quick second tap beside a button doesn't zoom the page (the board takes all touches) */
 /* the scrollbar's room kept where scrollbars take room (macOS with a mouse, Windows): a page that
    starts to scroll (a word card on the end screen) doesn't shift sideways. Overlay scrollbars: nothing */
-html { font-size: 106.25%; -webkit-text-size-adjust: 100%; touch-action: manipulation; scrollbar-gutter: stable; }
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; touch-action: manipulation; scrollbar-gutter: stable both-edges; }
 /* iOS and iPadOS only (-webkit-touch-callout): the text size set in iOS; macOS Safari knows the
    keyword too but answers 13 px */
 @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
@@ -489,7 +489,7 @@ td.n { color: var(--muted); width: 1.5em; }
 	#play .status { margin-top: 0; }
 	#play .nestband svg.nest { width: 240px; }
 	/* the toast in the middle under the column (the book sits in the middle of the screen) */
-	.app:has(> #play:not([hidden])) ~ .toast { left: calc(env(safe-area-inset-left, 0px) + (100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - var(--b)) / 2 - 16px); transform: translateX(-50%); max-width: calc(420 * var(--k) - 16px); }
+	.app:has(> #play:not([hidden])) ~ .toast { left: calc(env(safe-area-inset-left, 0px) + (100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - var(--b)) / 2 - 16px); transform: translateX(-50%); max-width: calc(420 * var(--k) - 16px); }
 }
 
 /* the page inside another site's frame (app.js, framed) */
