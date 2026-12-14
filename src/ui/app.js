@@ -241,7 +241,7 @@ setInterval(() => { if (G && G.startedAt && !G.solved && !ST.settings.hideTime) 
 // ---------- the nest ----------
 // It grows by the words found and the lines they free, as the board shows them (vis, after the
 // word's flash: the words of the same moment). A Kopfnuss shows its day's finished nest, and its
-// words decorate it; at its solve the egg.
+// words decorate it; at its solve the egg, which hatches on the end screen.
 const playNest = createNest('play');
 function nestOf(G) {
 	const pr = nest.progress(G.p, vis.found || []);
@@ -552,8 +552,8 @@ $('bRotate').addEventListener('click', () => {
 // ---------- solved: the end screen (0.2: variant A with Details) ----------
 function solved() {
 	const done = G;
-	const pre = rec.factorNow(ST, puzzleOf);
-	if (!done.replay && !ST.solves[done.puzzle]) {
+	const pre = rec.factorNow(ST, puzzleOf), first = !done.replay && !ST.solves[done.puzzle];
+	if (first) {
 		const at = new Date();
 		const { ratio, ratioActive } = ratios(done.p, done.final, done.active);
 		// a Kopfnuss never counts for the streak (no onTime), and the factor leaves it out. A day's
@@ -571,7 +571,8 @@ function solved() {
 	delete ST.current[done.puzzle];
 	rec.keepGame(ST, gameRecord(done));
 	save();
-	setTimeout(() => { if (G === done) showEnd({ ...solveView(done), factorBefore: pre }); }, 900);
+	// a Kopfnuss's first solve: its egg hatches on the end screen
+	setTimeout(() => { if (G === done) showEnd({ ...solveView(done), factorBefore: pre, hatch: first && !!done.kopfnuss }); }, 900);
 }
 const solveView = G => ({ p: G.p, date: G.date, found: G.found, foundAt: G.foundAt, bonus: G.bonus, hints: g.hintsUsed(G), tries: G.tries, final: G.final, replay: G.replay });
 function showStored(p, s) {
@@ -599,7 +600,8 @@ function showEnd(e) {
 	const third = e.p.kopfnuss ? [s.kopfnuss, plural(s.kopfnuss, 'Kopfnuss', 'Kopfnüsse')] : [days, plural(days, 'Tag Serie', 'Tage Serie')];
 	$('eTiles').innerHTML = [[e.found.length, plural(e.found.length, 'Wort', 'Wörter')], [e.hints, plural(e.hints, 'Tipp', 'Tipps')], third].map(tileHtml).join('');
 	if (!$('eNest').firstChild) $('eNest').append(endNest.el);
-	endNest.set(keptNest(e.p, { progress: 1, bird: 'home' }));
+	endNest.set(keptNest(e.p, { progress: 1, bird: 'home' }), { hatch: !!e.hatch });
+	e.hatch = false;	// once: the end screen drawn again (a setting changed) shows the chick
 	const rare = e.p.kopfnuss ? e.p.rare : '';
 	$('eFound').innerHTML = e.found.map(w => chipHtml(w, w === rare ? 'chip rare' : 'chip')).join('') + e.bonus.map(w => chipHtml(w, 'chip b')).join('');
 	rareCard(rare);
@@ -834,7 +836,7 @@ function openSheet(kind, word = '') {
 	if (kind === 'archive') monthNests();
 }
 // the Archiv: a month of nests; a solved day's sits on a tile with the bird in it, its solved
-// Kopfnuss's decorated with the egg; a tap opens the day (its end screen has the Kopfnuss card)
+// Kopfnuss's decorated, the chick hatched in it; a tap opens the day (its end screen has the Kopfnuss card)
 let archMonth = '';
 function monthHtml(months) {
 	const i = months.indexOf(archMonth), { title, cells } = monthGrid(archMonth);

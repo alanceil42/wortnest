@@ -12,6 +12,7 @@ export const SMALL_STICKS = 20;
 export const DECOS = 24;	// a Kopfnuss's decorations on the day's nest
 export const BIRD_SCALE = 1.3;
 const LIFT = (BIRD_SCALE - 1) * 36;	// room above the box for the bigger bird's head
+const CHICK = 10;	// and for the chick that hatches from the egg, with its shell's cap on its head
 
 /** the lines a board shows at the start: those of its targets' paths (a board may list more) */
 export function lines(p) {
@@ -129,7 +130,7 @@ export function decorations() {
  * @param {object} o
  * @param {number} o.progress 0..1 (progress())
  * @param {number} [o.deco] 0..1, the Kopfnuss's decorations shown
- * @param {boolean} [o.egg] the egg (shown once the nest is half built)
+ * @param {boolean} [o.egg] the egg, a chick once hatched (shown once the nest is half built)
  * @param {boolean} [o.small] the archive's nest: 20 thick sticks, no branch
  * @param {boolean} [o.crop] the box tight round the nest when the bird is in it (end screen, archive)
  * @param {string} [o.bird] none | sit | home (carry and place are the UI's, between sit and sit)
@@ -140,8 +141,9 @@ export function model({ progress: p0, deco = 0, egg = false, small = false, crop
 	const shown = all.slice(0, Math.round(p * N));
 	const top = ring(Math.max(0, shown.length - 1) / (N - 1));
 	const d = decorations().slice(0, Math.round(Math.max(0, Math.min(1, deco)) * DECOS));
+	const hasEgg = egg && p >= 0.5;
 	const box = crop && bird === 'none' ? [30, 50, 132, 58]
-		: crop && bird === 'home' ? [28, 40 - LIFT, 140, 68 + LIFT]
+		: crop && bird === 'home' ? [28, 40 - LIFT - (hasEgg ? CHICK : 0), 140, 68 + LIFT + (hasEgg ? CHICK : 0)]
 			: [0, -LIFT, 220, 120 + LIFT];
 	return {
 		box: box.map(f1),
@@ -153,7 +155,8 @@ export function model({ progress: p0, deco = 0, egg = false, small = false, crop
 		count: shown.length,
 		decoBack: d.filter(x => x.back), decoFront: d.filter(x => !x.back),
 		decoCount: d.length,
-		egg: egg && p >= 0.5 ? { cy: f1(top.cy - 2), rx: small ? 9.5 : 7, ry: small ? 12 : 9 } : null,
+		// left of the opening, clear of the bird's beak in the nest
+		egg: hasEgg ? { cx: small ? 70 : 72, cy: f1(top.cy - 2), rx: small ? 9.5 : 7, ry: small ? 12 : 9 } : null,
 		bird,
 	};
 }

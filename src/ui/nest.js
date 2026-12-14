@@ -46,6 +46,36 @@ function deco(d, parent, fresh) {
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
+ * The Kopfnuss's egg, tilted, and what hatches from it: the whole speckled egg, then the chick in
+ * the lower shell with the cap on its head. Drawn at the egg's place and size (s: the egg's
+ * width over 7, its size in the band); app.css shows one or the other, and the hatch between them.
+ */
+function eggDraw(g, { cx, cy, rx, ry }) {
+	const s = rx / 7, X = v => (cx + v * s).toFixed(1), Y = v => (cy + v * s).toFixed(1), S = v => (v * s).toFixed(2);
+	g.replaceChildren();
+	g.setAttribute('transform', `rotate(-12 ${cx} ${cy})`);
+	// the page's CSP takes no style attributes: the pivots by the CSSOM
+	const whole = el('g', { class: 'whole' }, g);
+	whole.style.transformOrigin = `${cx}px ${cy + ry}px`;
+	el('ellipse', { cx, cy, rx, ry, class: 'shell' }, whole);
+	for (const [u, v, r] of [[-.35, -.45, .9], [.3, -.2, .7], [-.1, .15, 1], [.4, .4, .6], [-.45, .35, .7], [.05, -.7, .6], [.15, .55, .8]]) {
+		el('circle', { cx: (cx + u * rx).toFixed(1), cy: (cy + v * ry).toFixed(1), r: S(r), class: 'spot' }, whole);
+	}
+	el('ellipse', { cx: (cx - rx * .35).toFixed(1), cy: (cy - ry * .4).toFixed(1), rx: (rx * .22).toFixed(1), ry: (ry * .3).toFixed(1), class: 'shine' }, whole);
+	const chick = el('g', { class: 'chick' }, g);
+	el('circle', { cx: X(0), cy: Y(-7), r: S(7.5), class: 'head' }, chick);
+	el('path', { d: `M ${X(-1)} ${Y(-14.2)} q ${S(-1)} ${S(-3)} ${S(-3)} ${S(-3.5)} M ${X(.5)} ${Y(-14.4)} q ${S(.5)} ${S(-3)} ${S(2.5)} ${S(-3.8)}`, class: 'tuft' }, chick);
+	el('circle', { cx: X(-2.6), cy: Y(-8.5), r: S(1.2), class: 'eye' }, chick);
+	el('polygon', { points: `${X(-7)},${Y(-7.8)} ${X(-11)},${Y(-6.4)} ${X(-7)},${Y(-5)}`, class: 'beak' }, chick);
+	el('path', { d: `M ${X(-8.6)} ${Y(0)} Q ${X(-9)} ${Y(11)} ${X(0)} ${Y(11.5)} Q ${X(9)} ${Y(11)} ${X(8.6)} ${Y(0)} L ${X(6)} ${Y(-2.5)} L ${X(3.5)} ${Y(.5)} L ${X(1)} ${Y(-2.8)} L ${X(-1.5)} ${Y(.5)} L ${X(-4)} ${Y(-2.5)} L ${X(-6.5)} ${Y(.5)} Z`, class: 'lower' }, g);
+	// the cap lifts from the egg's top onto the head: its pose there is the path's own, the lift the group's
+	const cap = el('g', { class: 'cap' }, g);
+	cap.style.transformOrigin = `${X(0)}px ${Y(-14)}px`;
+	el('path', { d: `M ${X(-6)} ${Y(-13)} Q ${X(0)} ${Y(-22)} ${X(6)} ${Y(-13)} L ${X(4)} ${Y(-11.5)} L ${X(2)} ${Y(-13.5)} L ${X(0)} ${Y(-11.5)} L ${X(-2)} ${Y(-13.5)} L ${X(-4)} ${Y(-11.5)} Z`, transform: `rotate(18 ${X(0)} ${Y(-14)})` }, cap);
+	g.style.setProperty('--rise', `${S(7)}px`);
+}
+
+/**
  * A nest to put on the page.
  * @param {string} cls the place: band, mini, end, day
  */
@@ -58,14 +88,15 @@ export function createNest(cls) {
 	const ringE = el('ellipse', { cx: 96, cy: 90, rx: 44, ry: 11, class: 'ring' }, svg);
 	const hollow = el('ellipse', { cx: 96, class: 'hollow' }, svg);
 	const back = el('g', {}, svg), decoBack = el('g', {}, svg);
-	const egg = el('ellipse', { cx: 64, class: 'egg' }, svg);
+	const egg = el('g', { class: 'egg' }, svg);
 	const b = bird(svg);
 	const wall = el('path', { class: 'wall' }, svg);
 	const front = el('g', {}, svg), decoFront = el('g', {}, svg);
 	let shown = null, timers = [], pose = 'none', last = '', prev = null;
 
 	const setPose = p => { pose = p; b.setAttribute('class', `bird ${p}`); };
-	function paint(m, fresh) {
+	let eggAt = '';
+	function paint(m, fresh, hatch = false) {
 		svg.setAttribute('viewBox', m.box.join(' '));
 		branch.style.display = m.branch ? '' : 'none';
 		ringE.style.display = m.empty ? '' : 'none';
@@ -82,8 +113,11 @@ export function createNest(cls) {
 		putD(decoBack, m.decoBack); putD(decoFront, m.decoFront);
 		egg.style.display = m.egg ? '' : 'none';
 		if (m.egg) {
-			setAttrs(egg, { cy: m.egg.cy, rx: m.egg.rx, ry: m.egg.ry, transform: `rotate(-12 64 ${m.egg.cy})` });
-			egg.classList.toggle('new', fresh && !(shown && shown.egg));
+			const at = JSON.stringify(m.egg);
+			if (at !== eggAt) { eggDraw(egg, m.egg); eggAt = at; }
+			// hatched, unless it hatches now: the whole egg, a wobble, the cap lifts, the chick (1 s)
+			egg.setAttribute('class', `egg ${hatch ? 'hatching' : 'hatched'}${fresh && !hatch && !(shown && shown.egg) ? ' new' : ''}`);
+			if (hatch) timers.push(setTimeout(() => egg.setAttribute('class', 'egg hatching wobble'), 150), setTimeout(() => egg.setAttribute('class', 'egg hatched open'), 650));
 		}
 		wall.style.display = m.wall ? '' : 'none';
 		if (m.wall) wall.setAttribute('d', m.wall);
@@ -93,16 +127,22 @@ export function createNest(cls) {
 		el: svg,
 		/**
 		 * Show a state. grow: a word was found in play: the bird carries a stick over, tucks it in
-		 * and goes back (0.8 s); play never waits for it.
+		 * and goes back (0.8 s); play never waits for it. hatch: the Kopfnuss was just solved: its
+		 * egg hatches (about 1 s; with reduced motion the chick is just there).
 		 */
-		set(state, { grow = false } = {}) {
+		set(state, { grow = false, hatch = false } = {}) {
 			// the page renders on every move of the finger: only a change restarts the bird
 			const key = JSON.stringify(state);
-			if (key === last) return;
+			if (key === last && !hatch) return;
 			last = key;
 			timers.forEach(clearTimeout); timers = [];
 			const m = model(state), before = prev;
 			prev = state;
+			if (hatch && m.egg && !reduced()) {
+				paint(m, false, true);
+				setPose(state.bird);
+				return;
+			}
 			// a word that moves the share brings something, even where the rounding shows nothing new
 			// (a Kopfnuss's 24 decorations)
 			const more = shown && (m.count > shown.count || m.decoCount > shown.decoCount || (m.egg && !shown.egg)
@@ -122,4 +162,3 @@ export function createNest(cls) {
 		},
 	};
 }
-function setAttrs(e, a) { for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); }

@@ -47,10 +47,13 @@ test('the model grows with progress: ring, wall, opening, egg', () => {
 	const half = nest.model({ progress: 0.5, egg: true });
 	assert.equal(half.count, 32);
 	assert.equal(half.back.length + half.front.length, 32);
-	assert.ok(!half.empty && half.wall.startsWith('M ') && !half.hollow && half.egg && half.egg.rx === 7);
+	assert.ok(!half.empty && half.wall.startsWith('M ') && !half.hollow && half.egg && half.egg.rx === 7 && half.egg.cx === 72);
 	const full = nest.model({ progress: 1, bird: 'home', crop: true });
 	assert.ok(full.hollow && full.count === 64);
 	assert.deepEqual(full.box, [28, 29.2, 140, 78.8]);
+	// the chick, hatched, gets room above
+	assert.deepEqual(nest.model({ progress: 1, bird: 'home', crop: true, egg: true }).box, [28, 19.2, 140, 88.8]);
+	assert.equal(nest.model({ progress: 1, bird: 'home', crop: true, egg: true, small: true }).egg.cx, 70);
 	assert.equal(nest.model({ progress: 2 }).count, 64);
 	assert.equal(nest.model({ progress: 'x' }).count, 0);
 	assert.equal(nest.model({ progress: 0.4, egg: true }).egg, null);	// no egg in half a nest

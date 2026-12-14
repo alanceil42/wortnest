@@ -2286,10 +2286,12 @@ if (part('nest')) {
 		await ctx.close();
 	}
 
-	// the Kopfnuss: the day's whole nest; its freed lines decorate it; at its solve the egg
-	if (slice('main')) {
-		const tag = 'nest Kopfnuss';
-		const { ctx, page, errors } = await open({ ctx: { isMobile: true, hasTouch: true }, state: stateWith([TODAY]) });
+	// the Kopfnuss: the day's whole nest; its freed lines decorate it; at its solve the egg, which
+	// hatches on the end screen (with reduced motion the chick is just there; that run dark, wide)
+	for (const motion of ['no-preference', 'reduce']) {
+		const tag = `nest Kopfnuss${motion === 'reduce' ? ', reduced motion, dark, 1280' : ''}`;
+		if (!slice(motion === 'reduce' ? 'reduce' : 'main')) continue;
+		const { ctx, page, errors } = await open({ ctx: motion === 'reduce' ? { reducedMotion: motion, colorScheme: 'dark', viewport: { width: 1280, height: 800 } } : { isMobile: true, hasTouch: true }, state: stateWith([TODAY]) });
 		await page.click('#bKn');
 		await page.waitForTimeout(300);
 		await page.click('#pausecard');
@@ -2301,10 +2303,31 @@ if (part('nest')) {
 		const d1 = await count(page, '#play svg.nest .dc');
 		check(pr1 > 0 && d1 === Math.round(pr1 * nestCore.DECOS), `${tag}: ${w1} decorates it (the words' and lines' share of ${nestCore.DECOS})`, `${d1} for ${pr1.toFixed(3)}`);
 		await shot(page, { path: `${SHOTS}/nest-kopfnuss.png` });
+		// the end screen's egg as it changes
+		await page.evaluate(() => { window.__eggs = []; new MutationObserver(ms => ms.forEach(m => { if (m.target.matches('svg.nest.end .egg')) window.__eggs.push(m.target.getAttribute('class')); })).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] }); });
 		await solveRest(page, st, found);
-		await page.clock.runFor(1100);
+		await page.clock.runFor(1000);
+		const eggIs = sel => page.evaluate(s => { const e = document.querySelector(s); const on = x => !!e.querySelector(x) && getComputedStyle(e.querySelector(x)).display !== 'none'; return { cls: e.getAttribute('class'), whole: on('.whole'), chick: on('.chick') && on('.lower') && on('.cap') }; }, sel);
+		const e0 = await eggIs('#eNest .egg');
 		check(await view(page) === 'end' && await count(page, '#eNest .dc') === nestCore.DECOS && await shown(page, '#eNest .egg') && await pose(page, '#eNest svg.nest') === 'home', `${tag}: solved: the end screen's nest decorated, the egg, the bird in it`);
-		await shot(page, { path: `${SHOTS}/nest-kopfnuss-end.png`, fullPage: true });
+		if (motion === 'reduce') check(!e0.whole && e0.chick, `${tag}: no hatch: the chick is there`, JSON.stringify(e0));
+		else {
+			check(e0.cls === 'egg hatching' ? e0.whole && !e0.chick : /wobble/.test(e0.cls), `${tag}: first the whole egg`, JSON.stringify(e0));
+			await page.clock.runFor(700);
+			const e2 = await eggIs('#eNest .egg'), seen = await page.evaluate(() => window.__eggs.join(' | '));
+			check(!e2.whole && e2.chick && /open/.test(e2.cls), `${tag}: … the cap lifts, the chick`, JSON.stringify(e2));
+			check(/egg hatching \| egg hatching wobble \| egg hatched open$/.test(seen), `${tag}: … in that order: the egg, a wobble, the chick`, seen);
+			await page.waitForTimeout(500);	// the animations run on the browser's own time
+		}
+		// the chick clear of the bird's beak
+		const clear = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); return Math.min(r('#eNest .bird .beak').left, r('#eNest .bird .body').left) - Math.max(r('#eNest .egg .head').right, r('#eNest .egg .cap').right); });
+		check(clear >= 0, `${tag}: the chick clear of the bird`, `${clear.toFixed(1)} px`);
+		await shot(page, { path: `${SHOTS}/nest-kopfnuss-end${motion === 'reduce' ? '-dark' : ''}.png`, fullPage: true });
+		// the Archiv: the chick, no hatch
+		await page.click('#end [data-open="archive"]');
+		const ar = await eggIs(`#month [data-day="${TODAY}"] .egg`);
+		check(!ar.whole && ar.chick && /hatched/.test(ar.cls), `${tag}: the Archiv: the chick in the day's nest`, JSON.stringify(ar));
+		await shot(page, { path: `${SHOTS}/nest-kopfnuss-archiv${motion === 'reduce' ? '-dark' : ''}.png` });
 		check(!errors.length, `${tag}: no errors in the console`, errors.join(' | '));
 		await ctx.close();
 	}

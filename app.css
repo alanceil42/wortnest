@@ -208,7 +208,25 @@ svg.nest { display: block; overflow: visible; }
 .nest .st { stroke-linecap: round; }
 .nest .c0 { stroke: var(--n0); } .nest .c1 { stroke: var(--n1); } .nest .c2 { stroke: var(--n2); } .nest .c3 { stroke: var(--n3); }
 .nest .wall { fill: var(--n-wall); }
-.nest .egg { fill: #fbf4e4; stroke: #c9b38f; stroke-width: 1.2; }
+/* the Kopfnuss's egg, speckled, outlined as the bird; once hatched the chick in the lower shell, the
+   cap on its head. The hatch: the egg wobbles, then the cap lifts and the chick comes up (1 s) */
+.nest .egg { stroke: #2a2620; stroke-width: 1.3; stroke-linejoin: round; }
+.nest .egg .shell { fill: #f1e2c2; }
+.nest .egg .spot { fill: #8a5a2b; stroke: none; }
+.nest .egg .shine { fill: #fff; opacity: .8; stroke: none; }
+.nest .egg .head { fill: #f6d55c; }
+.nest .egg .tuft { fill: none; stroke-width: 1.1; stroke-linecap: round; }
+.nest .egg .eye { fill: #2a2620; stroke: none; }
+.nest .egg .beak { fill: #e08a1e; stroke-width: 1; }
+.nest .egg .lower, .nest .egg .cap { fill: #fbf4e4; }
+.nest .egg.hatched .whole, .nest .egg.hatching :is(.chick, .lower, .cap) { display: none; }
+.nest .egg.wobble .whole { animation: wobble .5s ease-in-out; }
+.nest .egg.open .chick { animation: rise .35s ease-out; }
+.nest .egg.open .cap { animation: lift .35s ease-out; }
+.nest .egg.open .lower { animation: nestin .1s; }
+@keyframes wobble { 20% { transform: rotate(-9deg); } 45% { transform: rotate(8deg); } 70% { transform: rotate(-5deg); } 90% { transform: rotate(2deg); } }
+@keyframes rise { from { transform: translateY(var(--rise)); } }
+@keyframes lift { from { transform: translateY(var(--rise)) rotate(-18deg); } }
 .nest .moss .a { fill: #6f8445; } .nest .moss .b { fill: #95a862; }
 .nest .berry .a { fill: #c8452f; stroke: #7a2416; stroke-width: .7; } .nest .berry .b { fill: #d4573f; stroke: #7a2416; stroke-width: .7; }
 .nest .flower .a { fill: #6d93c4; } .nest .flower .b { fill: #f2d27a; }
@@ -217,7 +235,8 @@ svg.nest { display: block; overflow: visible; }
 /* the bird: 1.3 times the first drawing; beside the nest, tucking a stick in (place), in the nest (home) */
 .nest .bird { transform-origin: 187px 99px; transform: scale(1.3); transition: transform .2s ease-in-out, opacity .2s; }
 .nest .bird.place { transform: rotate(-26deg) scale(1.3); }
-.nest .bird.home { transform: translate(-88px, -7px) scale(1.3); }
+.nest .bird.home { transform: translate(-74px, -7px) scale(1.3); }
+.nest.day .bird.home { transform: translate(-78px, -7px) scale(1.3); }	/* the Archiv's: its bigger egg sits further in */
 .nest .bird.none { opacity: 0; }
 .nest .bird .body { fill: #f3e4c6; stroke: #2a2620; stroke-width: 1.3; }
 .nest .bird .tail { fill: #8a5a2b; stroke: #2a2620; stroke-width: 1.3; stroke-linejoin: round; }
@@ -405,7 +424,7 @@ td.n { color: var(--muted); width: 1.5em; }
 	.ln { transition: opacity .35s; }
 	.ln.gone { transform: none; }
 	.nest .bird, .nest .bird .carry { transition: none; }
-	.nest .new { animation: none; }
+	.nest .new, .nest .egg * { animation: none !important; }
 }
 /* the iPad and wider: a wider column */
 @media (min-width: 700px) {
