@@ -20,7 +20,6 @@ import { homeScreenStep, isIPad, holdPageMove } from '../core/platform.js';
 import { loadState, saveState, storageOk, errorStore } from './store.js';
 import { startIntro } from './intro.js';
 import * as upd from './update.js';
-import { removeOldName } from './cleanup.js';
 import { startErrorLog, environment, jsFeatures, layoutFacts, saveFile } from '../../vendor/xxl-scorer/src/ui/debug.js';
 import { makeReport, reportFileName } from '../../vendor/xxl-scorer/src/core/debugreport.js';
 import { imprintLink } from '../../vendor/xxl-scorer/src/core/imprint.js';
@@ -1159,7 +1158,6 @@ function inScroller(el) {
 // ---------- start ----------
 async function main() {
 	if (await upd.takeWaiting()) return;	// a release that waited takes over now
-	removeOldName(upd.note);	// the earlier name's worker, caches and keys (src/ui/cleanup.js)
 	let loaded;
 	const after = new Promise(res => { loaded = res; });	// the page's own loads: puzzles and explanations
 	upd.startUpdates({ ready: () => { updateReady = true; offerUpdate(); }, busy: () => !!gameRuns(), log: m => errorLog.add('update', m), workerError: m => errorLog.add('worker', m), after });

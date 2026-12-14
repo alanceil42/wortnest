@@ -5,7 +5,7 @@
 //	node tools/ui-check.mjs
 //	SHOTS=dir             screenshots there (default: wortnest-ui in the system's temp folder, each run anew)
 //	ONLY=looks,play,...   some parts only (looks, play, gloss, intro, runout, storage, offline, dates, kopfnuss, end,
-//	                      a11y, input, nest, cleanup)
+//	                      a11y, input, nest)
 //	SLICE=x               with ONLY=one part: one slice of it (looks: 390 820 1180 land ipad; gloss: main 402 1280; nest: main reduce;
 //	                      kopfnuss: first 402-light 402-dark 1280-light 1280-dark; offline: update load start race)
 //	BACKUP=/path.json     also import a real backup and compare, with play; BACKUP_DAY=date
@@ -53,7 +53,7 @@ const PART_TIMEOUT = 1000 * (Number(process.env.PART_TIMEOUT) || 180);
 if (!process.env.ONLY && JOBS > 1) {
 	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'],
 		['kopfnuss', 'first'], ['kopfnuss', '402-light'], ['kopfnuss', '402-dark'], ['kopfnuss', '1280-light'], ['kopfnuss', '1280-dark'],
-		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['intro'], ['storage'], ['runout,dates'], ['end'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce'], ['cleanup']];
+		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['intro'], ['storage'], ['runout,dates'], ['end'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce']];
 	const first = ['offline update', 'offline load', 'play', 'gloss main'];
 	const order = groups.map((g, k) => k).sort((a, b) => ((first.indexOf(groups[a].join(' ')) + 1) || 99) - ((first.indexOf(groups[b].join(' ')) + 1) || 99));
 	const outs = groups.map(() => '');
@@ -132,11 +132,8 @@ const deployOf = root => { if (!deploys.has(root)) deploys.set(root, deploys.siz
 /** what the server sent per path since the last served.clear(): { full: 200s, same: 304s } */
 const served = new Map();
 const count = (path, k) => { const c = served.get(path) || { full: 0, same: 0 }; c[k]++; served.set(path, c); };
-// other sites on the same origin (the cleanup part): path -> [type, body]; a path not there is a 404
-const NEIGHBOURS = new Map();
 const server = createServer((req, res) => {
 	const u = new URL(req.url, 'http://x');
-	if (NEIGHBOURS.has(u.pathname)) { const [type, body] = NEIGHBOURS.get(u.pathname); res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' }); res.end(body); return; }
 	if (!u.pathname.startsWith('/wortnest/')) { res.writeHead(404); res.end(); return; }
 	if (HANG && HANG.test(u.pathname)) { held.push(res); return; }
 	if (SLOW && SLOW.re.test(u.pathname) && !req.slowed) { req.slowed = true; setTimeout(() => server.emit('request', req, res), SLOW.ms); return; }
@@ -2333,67 +2330,6 @@ if (part('nest')) {
 		check(!errors.length, `${tag}: no errors in the console`, errors.join(' | '));
 		await ctx.close();
 	}
-}
-
-// ---------- the earlier name's leftovers (src/ui/cleanup.js) ----------
-// A browser that ran the game under its earlier name at ../wortnetz/ (a worker that serves it
-// offline, its caches, its keys) and another project on the same origin (a worker at
-// /xxl-scorer/, its cache, key and IndexedDB; names close to the old ones): the first start
-// removes the old name's, and only those.
-if (part('cleanup')) {
-	const sw = (cache, keep) => `const C = '${cache}';
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['./'])).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
-${keep}`;
-	const site = (keys, extra = '') => `<!doctype html><meta charset="utf-8"><title>old</title><p>old</p><script>
-${keys.map(k => `localStorage.setItem(${JSON.stringify(k)}, '{"x":1}');`).join('\n')}
-${extra}
-window.__reg = navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => true);
-</script>`;
-	const OLD_KEYS = ['wortnetz.state', 'wortnetz.errors', 'wortnetz.updatetrace', 'wortnetz.release'];
-	const OTHER_KEYS = ['xxl-scorer.settings', 'wortnetzer', 'my.wortnetz.state'];
-	const html = 'text/html; charset=utf-8';
-	NEIGHBOURS.set('/wortnetz/', [html, site(OLD_KEYS)]);
-	NEIGHBOURS.set('/wortnetz/sw.js', [TYPES['.js'], sw('wortnetz-29e426e', '')]);
-	NEIGHBOURS.set('/xxl-scorer/', [html, site(OTHER_KEYS, `const q = indexedDB.open('xxl-scorer', 1); q.onupgradeneeded = () => q.result.createObjectStore('rows'); q.onsuccess = () => q.result.close(); caches.open('my-wortnetz');`)]);
-	NEIGHBOURS.set('/xxl-scorer/sw.js', [TYPES['.js'], sw('xxl-scorer-v1', '')]);
-	const origin = new URL(BASE).origin;
-	const { ctx, page, errors } = await open({ url: `${origin}/xxl-scorer/` });
-	check(await page.evaluate(() => window.__reg), 'cleanup: the neighbour\'s worker is in');
-	await page.goto(`${origin}/wortnetz/`);
-	check(await page.evaluate(() => window.__reg), 'cleanup: the old name\'s worker is in');
-	const scopes = () => page.evaluate(() => navigator.serviceWorker.getRegistrations().then(rs => rs.map(r => new URL(r.scope).pathname).sort()));
-	const keys = () => page.evaluate(() => Object.keys(localStorage).sort());
-	const dbs = () => page.evaluate(() => (indexedDB.databases ? indexedDB.databases().then(d => d.map(x => x.name)) : Promise.resolve(['xxl-scorer'])));
-	// the old address gone from the server: its worker still serves it offline
-	NEIGHBOURS.delete('/wortnetz/');
-	const before = await page.goto(`${origin}/wortnetz/`);
-	check(before && before.status() === 200 && (await page.textContent('body')).includes('old'), 'cleanup: before: the old address, gone from the server, still opens from its worker', before ? `${before.status()}` : 'no response');
-	check(JSON.stringify(await scopes()) === '["/wortnetz/","/xxl-scorer/"]' && (await cacheNames(page)).some(c => c.startsWith('wortnetz-')), 'cleanup: before: both workers, both caches', JSON.stringify([await scopes(), await cacheNames(page)]));
-
-	await page.goto(BASE);
-	await ready(page);
-	const said = () => page.evaluate(() => localStorage.getItem('wortnest.updatetrace') || '');
-	for (const until = Date.now() + 8000; Date.now() < until && !(await said()).includes('the old name'); ) await page.waitForTimeout(100);
-	const sc = await scopes(), cn = await cacheNames(page), ks = await keys();
-	check(!sc.includes('/wortnetz/') && sc.includes('/xxl-scorer/'), 'cleanup: the old name\'s worker gone, the neighbour\'s kept', JSON.stringify(sc));
-	check(!cn.some(c => c.startsWith('wortnetz-')) && cn.includes('xxl-scorer-v1') && cn.includes('my-wortnetz'), 'cleanup: caches starting "wortnetz" gone; the neighbour\'s and a near name\'s kept', JSON.stringify(cn));
-	check(OLD_KEYS.every(k => !ks.includes(k)) && OTHER_KEYS.every(k => ks.includes(k)) && ks.includes('wortnest.updatetrace'), 'cleanup: the old keys gone; the neighbour\'s, near names and this game\'s kept', JSON.stringify(ks));
-	check((await dbs()).includes('xxl-scorer'), 'cleanup: the neighbour\'s IndexedDB kept', JSON.stringify(await dbs()));
-	const line = (await said()).match(/the old name's [^"]*removed/);
-	check(!!line && /worker \/wortnetz\//.test(line[0]) && /caches wortnetz-29e426e/.test(line[0]) && OLD_KEYS.every(k => line[0].includes(k)), 'cleanup: the update trace (in the debug report) says what was removed', line ? line[0] : await said());
-	const after = await page.goto(`${origin}/wortnetz/`);
-	check(after && after.status() === 404, 'cleanup: after: the old address no longer opens (the server\'s 404)', after ? `${after.status()}` : 'no response');
-	await page.goto(BASE);
-	await ready(page);
-	await page.waitForTimeout(500);
-	check(((await said()).match(/the old name's/g) || []).length === 1, 'cleanup: a second start finds nothing and says nothing');
-	// the 404s are the old address's, asked for on purpose
-	const errs = errors.filter(e => !/status of 404/.test(e));
-	check(!errs.length, 'cleanup: no errors in the console', errs.join(' | '));
-	await ctx.close();
-	NEIGHBOURS.clear();
 }
 
 await browser.close();

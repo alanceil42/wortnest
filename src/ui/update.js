@@ -30,7 +30,7 @@ const trace = (() => {
 		return [];
 	}
 })();
-export function note(what) {
+function note(what) {
 	trace.push(`${new Date().toISOString().slice(0, 19).replace('T', ' ')} ${what}`);
 	if (trace.length > TRACE_CAP) trace.splice(0, trace.length - TRACE_CAP);
 	try { localStorage.setItem(TRACE, JSON.stringify(trace)); } catch { /* the trace must never become the error */ }
