@@ -50,6 +50,7 @@ let endG = null;	// what the end screen shows
 let view = 'play';	// play | end | over | intro
 let rot = 0, VIEW = g.rotation(0).view, CELL = g.rotation(0).cell;
 let vis = { nodes: new Set(), edges: new Set(), found: [] };
+let chipsMeasured = -1;	// how many chips --chips was measured for
 /** the board as the game now has it, and the words found at that moment (for the nest) */
 const see = () => { vis = { ...g.visible(G), found: [...G.found] }; };
 // T: the finger on the board (core/touch.js); down: when the word's first letter was touched, downAt: the last touch
@@ -205,6 +206,10 @@ function render() {
 	$('hintN').classList.toggle('zero', !G.hints);
 	$('bHint').setAttribute('aria-label', `Tipp, noch ${G.hints}`);
 	$('chips').replaceChildren(...G.found.map(w => chip(w, '')), ...G.bonus.map(w => chip(w, 'b')));
+	// in the column beside the board the chips hang below it (app.css): the foot goes under them,
+	// measured only when their number changed (not per move while tracing)
+	const nChips = G.found.length + G.bonus.length;
+	if (nChips !== chipsMeasured) { chipsMeasured = nChips; measureChips(); }
 	// a new board stays covered until tapped: the clock starts when the letters show
 	const covered = !G.solved && (!!G.pausedBy || !G.startedAt);
 	$('app').classList.toggle('paused', covered);
@@ -1111,8 +1116,9 @@ document.addEventListener('click', e => {
 document.addEventListener('touchstart', () => {}, { passive: true });
 
 // the text size changed (iOS: Settings, Display, Text Size): the tiles follow
+const measureChips = () => document.documentElement.style.setProperty('--chips', `${$('chips').scrollHeight}px`);
 function sizeChanged() {
-	if (G && view === 'play') placeNest();
+	if (G && view === 'play') { placeNest(); measureChips(); }
 	if (Math.abs(textScale() - drawnScale) < 0.01) return;
 	if (G && view === 'play') { draw(); render(); }
 	if (intro) intro.redraw();

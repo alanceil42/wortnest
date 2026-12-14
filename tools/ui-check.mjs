@@ -6,7 +6,7 @@
 //	SHOTS=dir             screenshots there (default: wortnest-ui in the system's temp folder, each run anew)
 //	ONLY=looks,play,...   some parts only (looks, play, gloss, intro, runout, storage, offline, dates, kopfnuss, end,
 //	                      a11y, input, nest)
-//	SLICE=x               with ONLY=one part: one slice of it (looks: 390 820 1180 land ipad; gloss: main 402 1280; nest: main reduce;
+//	SLICE=x               with ONLY=one part: one slice of it (looks: 390 820 1180 land ipad grow; gloss: main 402 1280 gutter; nest: main reduce;
 //	                      kopfnuss: first 402-light 402-dark 1280-light 1280-dark; offline: update load start race)
 //	BACKUP=/path.json     also import a real backup and compare, with play; BACKUP_DAY=date
 //	BROWSER=webkit        Playwright's WebKit instead of Chromium (CHROME is then ignored)
@@ -51,9 +51,9 @@ if (process.env.BROWSER && !WEBKIT && process.env.BROWSER !== 'chromium') throw 
 const JOBS = Number(process.env.JOBS) || (WEBKIT ? Math.min(4, availableParallelism()) : availableParallelism());
 const PART_TIMEOUT = 1000 * (Number(process.env.PART_TIMEOUT) || 180);
 if (!process.env.ONLY && JOBS > 1) {
-	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'],
+	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['looks', 'grow'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'],
 		['kopfnuss', 'first'], ['kopfnuss', '402-light'], ['kopfnuss', '402-dark'], ['kopfnuss', '1280-light'], ['kopfnuss', '1280-dark'],
-		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['intro'], ['storage'], ['runout,dates'], ['end'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce']];
+		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['gloss', 'gutter'], ['intro'], ['storage'], ['runout,dates'], ['end'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce']];
 	const first = ['offline update', 'offline load', 'play', 'gloss main'];
 	const order = groups.map((g, k) => k).sort((a, b) => ((first.indexOf(groups[a].join(' ')) + 1) || 99) - ((first.indexOf(groups[b].join(' ')) + 1) || 99));
 	const outs = groups.map(() => '');
@@ -535,6 +535,33 @@ if (part('looks') && slice('ipad')) for (const [w, h] of [[1180, 788], [820, 114
 		await ctx.close();
 	}
 }
+// found words fill the chips under the nest: in the column beside the board (a desktop, an iPad on
+// its side) the word bar and the nest keep their place and new chip lines grow downward; on a
+// phone held upright the same. Three lines of chips, or every word but the last.
+if (part('looks') && slice('grow')) for (const [w, h] of [[1440, 900], [1180, 820], [402, 874]]) {
+	const { ctx, page, errors } = await open({ ctx: { viewport: { width: w, height: h } }, state: stateWith() });
+	await page.click('#pausecard');
+	const st = await W(page);
+	const lines = () => page.evaluate(() => new Set([...document.querySelectorAll('#chips > *')].map(c => Math.round(c.getBoundingClientRect().top))).size);
+	const where = async () => ({ wb: (await box(page, '.wordbar')).y, nest: (await box(page, '#nestBand')).y, board: (await box(page, 'svg.board')).y });
+	const first = await where();
+	const words = Object.entries(st.targets).sort((a, b) => a[0].length - b[0].length || (a[0] < b[0] ? -1 : 1)).slice(0, -1);
+	let moved = 0, k = 0;
+	for (const [, t] of words) {
+		await drag(page, t.paths[0]);
+		await page.clock.runFor(1000);
+		k++;
+		const now = await where();
+		moved = Math.max(moved, ...['wb', 'nest', 'board'].map(x => Math.abs(now[x] - first[x])));
+		if (await lines() >= 3) break;
+	}
+	const n = await lines();
+	check(n >= 2 && moved < 0.5 && !errors.length, `land grow ${w}x${h}: ${k} words, ${n} lines of chips: word bar, nest and board still`, `moved ${moved.toFixed(1)} px`);
+	const ch = await boxes(page, '#chips > *'), ft = await box(page, '#foot');
+	check(ft.y >= Math.max(...ch.map(c => c.b)), `land grow ${w}x${h}: the foot under the chips`, `foot ${Math.round(ft.y)}, chips to ${Math.round(Math.max(...ch.map(c => c.b)))}`);
+	await shot(page, { path: `${SHOTS}/grow-${w}x${h}.png` });
+	await ctx.close();
+}
 // a short window narrower than 560 px: one column, the board under the word bar
 if (part('looks') && slice('land')) {
 	const { ctx, page } = await open({ ctx: { viewport: { width: 540, height: 400 } }, state: stateWith() });
@@ -703,11 +730,12 @@ const glossOf = page => page.evaluate(() => window.__wortnest.gloss());
 const glossDone = page => page.waitForFunction(() => { const g = window.__wortnest.gloss(); return g.files && g.done >= g.files; }, null, { timeout: 8000 }).then(() => true, () => false);
 // WebKit applies only -webkit-user-select (its userSelect stays "auto"); the page sets both
 const userSelect = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e) return ''; const c = getComputedStyle(e); return c.webkitUserSelect || c.userSelect; }, sel);
-/** a game of today with its first (shortest) word found; route: Playwright routes for the gloss files */
+/** a game of today with its first (shortest) word found; route: Playwright routes for the gloss files;
+ * desktop: no phone emulation (classic scrollbars) */
 async function glossGame(o = {}) {
 	// a route doesn't see what the service worker fetches: once it controls the page, the files would
 	// come anyway, depending on which is first. So no worker where a route takes files away
-	const r = await open({ ctx: { colorScheme: o.scheme || 'light', isMobile: true, hasTouch: true, ...(o.viewport && { viewport: o.viewport }), ...(o.route && { serviceWorkers: 'block' }) }, state: stateWith(), init: TOUCH, route: o.route });
+	const r = await open({ ctx: { colorScheme: o.scheme || 'light', isMobile: !o.desktop, hasTouch: !o.desktop, ...(o.viewport && { viewport: o.viewport }), ...(o.route && { serviceWorkers: 'block' }) }, state: stateWith(), init: TOUCH, route: o.route });
 	await r.page.click('#pausecard');
 	const st = await W(r.page);
 	const words = Object.entries(st.targets).sort((a, b) => a[0].length - b[0].length || (a[0] < b[0] ? -1 : 1));
@@ -773,6 +801,30 @@ if (part('gloss')) for (const scheme of ['light', 'dark']) for (const width of [
 	await shot(o.page, { path: `${SHOTS}/gloss-card-${width}-${scheme}.png`, fullPage: true });
 	check(!o.errors.length, `gloss looks: no errors, ${width} ${scheme}`, o.errors.join(' | '));
 	await o.ctx.close();
+}
+// classic scrollbars (macOS with a mouse, Windows; Chromium without Playwright's --hide-scrollbars):
+// the end screen that starts to scroll when a word card opens doesn't move sideways. Chromium only:
+// Playwright's WebKit has overlay scrollbars, as Safari without a mouse
+if (part('gloss') && slice('gutter') && !WEBKIT) {
+	const own = browser;
+	browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, ignoreDefaultArgs: ['--hide-scrollbars'] });
+	try {
+		const o = await glossGame({ viewport: { width: 1280, height: 900 }, desktop: true });
+		for (const [w, t] of o.words) if (!(await W(o.page)).found.includes(w) && !(await W(o.page)).solved) await drag(o.page, t.paths[0]);
+		await o.page.clock.runFor(1100);
+		// just as high as the end screen: the card makes it scroll
+		const hgt = await o.page.evaluate(() => document.documentElement.scrollHeight);
+		await o.page.setViewportSize({ width: 1280, height: hgt + 2 });
+		await o.page.waitForTimeout(100);
+		const before = { t: await box(o.page, '#eTiles'), f: await box(o.page, '#eFound'), bar: await o.page.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'overflow:scroll;width:100px;height:50px;position:absolute'; document.body.append(d); const w = d.offsetWidth - d.clientWidth; d.remove(); return w; }) };
+		await o.page.click(`#eFound [data-gloss="${o.w1}"]`);
+		await o.page.waitForTimeout(100);
+		const scrolls = await o.page.evaluate(() => document.documentElement.scrollHeight > innerHeight);
+		const t = await box(o.page, '#eTiles'), f = await box(o.page, '#eFound');
+		const moved = Math.max(Math.abs(t.x - before.t.x), Math.abs(f.x - before.f.x));
+		check(before.bar > 0 && scrolls && moved < 0.5 && !o.errors.length, 'gloss: classic scrollbars: the card makes the end screen scroll, nothing moves sideways', `scrollbar ${before.bar} px, moved ${moved.toFixed(1)} px`);
+		await o.ctx.close();
+	} finally { await browser.close(); browser = own; }
 }
 if (part('gloss') && slice('main')) {
 	// the files fail: the chips still answer, "not loaded"; a word the dictionary lacks says so
