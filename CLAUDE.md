@@ -41,9 +41,8 @@ generator), written for someone who codes.
   under the prefix "wortnest", the service worker's scope stays /wortnest/, and the page refuses
   to run inside another site's frame. There is never a repository named alanceil42.github.io:
   its site would sit at / and its service worker could take over every project's pages.
-- A change to what is kept or to the backup file must still read every older backup file: those
-  of version 2 (1.0) and later in full, those of the game's earlier name (kind "wortnetz-backup",
-  before 2.0) too; version 1 files open without an error and keep the days from the fresh start
-  (2026-12-12) on, as version 1 storage does.
+- A change to what is kept or to the backup file must still read every older backup file of
+  kind "wortnest-backup" (2.0 on) in full. Files of the game's earlier name and of version 1 are
+  no longer read.
 - Docs: tables padded for reading in vi. Bash: indent with tabs.
 - Plain JavaScript modules, no build step, no dependencies at run time.

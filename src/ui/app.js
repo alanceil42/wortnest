@@ -903,7 +903,7 @@ $('fImport').addEventListener('change', async e => {
 	if (f.size > rec.BACKUP_MAX_BYTES) { toast(rec.BACKUP_TOO_BIG, { warn: true }); return; }
 	let text;
 	try { text = await f.text(); } catch (err) { toast('Datei nicht lesbar.', { warn: true }); return; }
-	const b = rec.readBackup(text, id => BYID.has(id));
+	const b = rec.readBackup(text);
 	if (!b.ok) { toast(b.error, { warn: true }); return; }
 	importBackup(b);
 });

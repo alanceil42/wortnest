@@ -7,6 +7,14 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.0.2 - 2026-12-14
+
+Nothing changes in the game.
+
+- Backup files from before 2.0 (the game's earlier name, wortnetz, and version 1 from before
+  1.0) are no longer read: import shows "Keine Wortnest-Sicherung.". Export a new backup from
+  Wortnest if you still have only an old one.
+
 ## 2.0.1 - 2026-12-14
 
 Nothing changes in the game.

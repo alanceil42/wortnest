@@ -1077,26 +1077,6 @@ if (part('storage')) {
 		await ctx.close();
 	}
 	{
-		// storage of version 1 (before the fresh start): the days from FRESH on kept, older days, the
-		// numbered Kopfnüsse and the skips dropped without a word (storage takes version 2 at the next save)
-		const v1 = JSON.parse(stateWith([rec.FRESH]));
-		delete v1.v; delete v1.factor0;
-		const fresh = DAYS.get(rec.FRESH).id, old = 'b00000000a1', oldKn = 'b00000000a2';
-		v1.solves[old] = { ...v1.solves[fresh], puzzle: old, date: '2026-12-10', at: '2026-12-10T09:30:00.000Z', formula: 3, ratio: 0.7 };
-		v1.solves[oldKn] = { ...v1.solves[fresh], puzzle: oldKn, date: undefined, at: '2026-12-11T09:30:00.000Z', kopfnuss: 3 };
-		v1.skipped = { 4: '2026-12-11T19:00:00.000Z' };
-		const { ctx, page, errors } = await open({ state: JSON.stringify(v1) });
-		await page.waitForTimeout(300);
-		const kept = await page.evaluate(() => window.__wortnest.state());
-		check(await view(page) === 'play' && (await W(page)).date === TODAY && !(await vis(page, '#toast')), 'storage: version 1: today\'s board, no notice');
-		check(kept.v === 2 && Object.keys(kept.solves).join() === fresh && !('skipped' in kept) && kept.factor0 && kept.factor0.n === 1, 'storage: version 1: the day from the fresh start kept, older days, Kopfnüsse and skips gone, the factor as factor0', JSON.stringify({ v: kept.v, solves: Object.keys(kept.solves), factor0: kept.factor0 }));
-		await page.click('.gbar [data-open="archive"]');
-		const cal = await calendar(page), c = cal.days.find(d => d.day === rec.FRESH);
-		check(!!c && c.ok && /: gelöst in \d+:\d\d$/.test(c.label), 'storage: version 1: the Archiv shows that day solved', c && c.label);
-		check(!errors.length, 'storage: version 1 without errors', errors.join(' | '));
-		await ctx.close();
-	}
-	{
 		// a save the browser refuses: told once, again only after a save worked in between
 		const SAY = 'Nicht gespeichert: Der Browser nimmt nichts mehr an. Einstellungen, Backup, Exportieren sichert deine Lösungen.';
 		const { ctx, page } = await open({ ctx: { isMobile: true, hasTouch: true }, state: stateWith() });

@@ -65,7 +65,7 @@ export function readSolves(texts) {
 	const by = new Map();
 	for (const t of texts) {
 		const j = JSON.parse(t);
-		if (!j || !['wortnest', 'wortnetz'].includes(j.app) || !j.solves) throw new Error('not a Wortnest backup or debug report');
+		if (!j || j.app !== 'wortnest' || !j.solves) throw new Error('not a Wortnest backup or debug report');
 		const list = Array.isArray(j.solves) ? j.solves : Object.values(j.solves);
 		for (const s of list) {
 			if (!s || typeof s.puzzle !== 'string' || !(s.active > 0)) continue;
