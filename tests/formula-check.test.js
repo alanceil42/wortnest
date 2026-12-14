@@ -57,8 +57,8 @@ test('the year: the last batch, its median and ranks', () => {
 	near(y.rank(y.median), (y.n - 1) / 2 / y.n, 1e-9);
 });
 
-test('solves are read from a backup (list or map) and a debug report, the earlier winning; files of the earlier name too', () => {
-	const a = { app: 'wortnetz', solves: [{ puzzle: 'b1', at: '2026-12-03T10:00:00.000Z', active: 100000 }] };
+test('solves are read from a backup (list or map) and a debug report, the earlier winning', () => {
+	const a = { app: 'wortnest', solves: [{ puzzle: 'b1', at: '2026-12-03T10:00:00.000Z', active: 100000 }] };
 	const b = { app: 'wortnest', solves: {
 		b1: { puzzle: 'b1', at: '2026-12-04T10:00:00.000Z', active: 50000 },	// a later solve: loses
 		b2: { puzzle: 'b2', at: '2026-12-04T10:00:00.000Z', active: 60000 },
@@ -68,6 +68,7 @@ test('solves are read from a backup (list or map) and a debug report, the earlie
 	assert.deepEqual([...s.keys()].sort(), ['b1', 'b2']);
 	assert.equal(s.get('b1').active, 100000);
 	assert.throws(() => readSolves(['{"app":"other","solves":[]}']), /not a Wortnest/);
+	assert.throws(() => readSolves(['{"app":"wortnetz","solves":[]}']), /not a Wortnest/);
 });
 
 test('the score: typical miss at a fixed and a fitted factor, r of the logs', () => {

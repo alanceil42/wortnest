@@ -12,15 +12,13 @@
 // "kopfnuss": true: it counts for Gelöst and Gespielt, never for the factor (its ratios are kept all
 // the same) nor the streak.
 //
-// Version 2 (1.0) starts fresh on FRESH: storage or a backup file of version 1 keeps only what was
-// played on the days from FRESH on (the Kopfnüsse of 1.0's predecessor aside), and the factor of
-// the days before it, as factor0 {f, n}: n solves of ratio f in front of the newest solves, until
-// FACTOR_N newer ones have pushed it out. Version 2 reads every file of version 2 and later in full.
+// factor0 {f, n}: the factor of the days before 1.0's fresh start (2026-12-12), carried along in
+// storage and backups: n solves of ratio f in front of the newest solves, until FACTOR_N newer ones
+// have pushed it out. Every backup file of version 2 and later reads in full.
 
 import { factorOf, ratios, FORMULA, FACTOR_N } from './timing.js';
 
 export const STATE_VERSION = 2;
-export const FRESH = '2026-12-12';	// day 1 of 1.0
 export const GAMES_MAX = 120;	// games kept for the debug report, the newest last
 export const DEFAULT_FILE_NAME = 'wortnest-{date}';
 // Limits for what a backup file (or storage) may bring: far above real play (a solve takes about
@@ -46,7 +44,7 @@ export function emptyState() {
 		started: idMap(),	// puzzle id -> first start (ISO): "Gespielt"
 		games: [],	// every game's record, for the debug report
 		current: idMap(),	// puzzle id -> unsolved game snapshot (resumes after a reload)
-		factor0: null,	// {f, n}: the factor brought from version 1, in front of the solves
+		factor0: null,	// {f, n}: the factor from before 1.0, in front of the solves
 		settings: { hideTime: false, fileName: '', details: false },
 		intro: null,	// ISO: when the first run (welcome, example puzzle) was done or skipped
 		inFile: idMap(),	// puzzle id -> true: its solve is in a backup file (exported or imported)
@@ -137,93 +135,10 @@ export function cleanSolve(x) {
 	return out;
 }
 
-/**
- * The expected times (today's formula, ms) of the boards of the days before FRESH, by id: their
- * puzzles are gone, and most of their solves were kept before the formula had a number, so the
- * factor brought from version 1 takes their ratios from here, as version 1 took them from the
- * puzzles.
- */
-const V1_EXPECTED = Object.assign(Object.create(null), {
-	b792c8e1986: 166541,	// 2026-11-19
-	b96d2d4f6c0: 243164,	// 2026-11-20
-	bd0696622dc: 147448,	// 2026-11-21
-	b63f10388ca: 311071,	// 2026-11-22
-	b9780205daf: 139544,	// 2026-11-23
-	bf4a8f5578b: 203414,	// 2026-11-24
-	b74aec5d0a0: 163695,	// 2026-11-25
-	bc2f252513c: 370693,	// 2026-11-26
-	bdcacba5254: 94844,	// 2026-11-27
-	b792b509b9d: 191219,	// 2026-11-28
-	bcbb281f37c: 219972,	// 2026-11-29
-	b81d300e7a2: 230186,	// 2026-11-30
-	b040bc98948: 141039,	// 2026-12-01
-	b6dff22bea6: 306963,	// 2026-12-02
-	b23a82b2af9: 193911,	// 2026-12-03
-	b48d539a259: 212271,	// 2026-12-04
-	b5005622002: 171436,	// 2026-12-05
-	b9507b28971: 340177,	// 2026-12-06
-	b8cea947607: 286489,	// 2026-12-07
-	b5723efae87: 194167,	// 2026-12-08
-	b8a642c76cd: 168738,	// 2026-12-09
-	b0d9164902b: 124186,	// 2026-12-10
-	bfc7c1c8f94: 142736,	// 2026-12-11
-});
-
-/**
- * The days a version 1 state or file knows its puzzles by: puzzle id -> date, from its solves, its
- * unfinished games and the debug report's games; and the ids of its Kopfnüsse (they had no date).
- */
-function v1Days(s) {
-	const day = new Map(), kn = new Set();
-	const look = (id, date, isKn) => {
-		if (typeof id !== 'string') return;
-		if (isKn) kn.add(id);
-		else if (typeof date === 'string' && DATE.test(date) && !day.has(id)) day.set(id, date);
-	};
-	if (isObj(s.solves)) for (const [k, v] of Object.entries(s.solves)) if (isObj(v)) look(k, v.date, v.kopfnuss != null);
-	if (Array.isArray(s.solves)) for (const v of s.solves) if (isObj(v)) look(v.puzzle, v.date, v.kopfnuss != null);
-	if (isObj(s.current)) for (const [k, v] of Object.entries(s.current)) if (isObj(v)) look(k, v.date, v.kopfnuss != null);
-	if (Array.isArray(s.games)) for (const g of s.games) if (isObj(g)) look(g.puzzle, g.date, g.kopfnuss != null);
-	return { day, kn };
-}
-
-/**
- * Version 1 (storage or a backup file) as version 2: the solves, starts, unfinished games and
- * games of the days from FRESH on; their Kopfnüsse, skips and everything older dropped, without a
- * word (1.0 starts fresh). The factor of the days before FRESH, as version 1 had it (their ratios by
- * today's formula, V1_EXPECTED) comes along as factor0, for those of them in version 1's window (its
- * newest FACTOR_N); the solves kept count on their own, so the factor goes on as it was.
- * known(id): a puzzle the page has, for a start no solve or game dates (a file has no games).
- */
-export function fromV1(s, known = () => false) {
-	const { day, kn } = v1Days(s);
-	const keep = id => !kn.has(id) && (day.has(id) ? day.get(id) >= FRESH : known(id));
-	const out = { ...s, v: STATE_VERSION };
-	const pick = o => (isObj(o) ? Object.fromEntries(Object.entries(o).filter(([k]) => keep(k))) : {});
-	const old = Array.isArray(s.solves) ? s.solves : isObj(s.solves) ? Object.values(s.solves) : [];
-	const solves = old.map(cleanSolve).filter(c => c && !kn.has(c.puzzle) && c.date);
-	// version 1's window: its newest FACTOR_N solves with a ratio; the days before FRESH among them
-	// make factor0, the kept ones count on their own, so the factor goes on as version 1 had it
-	const ratio = c => (V1_EXPECTED[c.puzzle] ? c.ms / V1_EXPECTED[c.puzzle] : c.formula === FORMULA ? c.ratio : undefined);
-	const win = solves.sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).map(c => [c, ratio(c)])
-		.filter(([, r]) => Number.isFinite(r) && r > 0).slice(-FACTOR_N);
-	const f = factorOf(win.filter(([c]) => c.date < FRESH).map(([, r]) => r));
-	out.factor0 = f.n ? f : null;
-	const kept = solves.filter(c => c.date >= FRESH);
-	out.solves = Array.isArray(s.solves) ? kept : Object.fromEntries(kept.map(c => [c.puzzle, c]));
-	out.started = pick(s.started);
-	out.current = pick(s.current);
-	out.inFile = pick(s.inFile);
-	out.games = Array.isArray(s.games) ? s.games.filter(g => isObj(g) && g.kopfnuss == null && typeof g.date === 'string' && g.date >= FRESH) : [];
-	delete out.skipped;
-	return out;
-}
-
 /** a state read back from storage, whatever it holds */
 export function cleanState(s) {
 	const st = emptyState();
 	if (!isObj(s)) return st;
-	if (!(s.v >= 2)) s = fromV1(s);
 	if (isObj(s.solves)) {
 		const ok = idEntries(s.solves).map(([k, v]) => [k, cleanSolve(v)]).filter(([k, c]) => c && c.puzzle === k);
 		for (const [k, c] of newest(ok, c => c.at)) st.solves[k] = c;
@@ -266,7 +181,7 @@ export function ratiosNow(s, puzzleOf) {
 
 /**
  * The factor of the expected times: from the first solves' ratios, the newest FACTOR_N, behind
- * factor0's n times f (the factor brought from version 1; the time's ratio only, not the active
+ * factor0's n times f (the factor from before 1.0; the time's ratio only, not the active
  * time's); with before (a time), from the solves kept before it only (the factor a stored solve
  * was compared with).
  */
@@ -310,8 +225,6 @@ export const unsaved = st => Object.keys(st.solves).filter(k => !st.inFile[k]);
 // ---------- the backup file ----------
 
 export const BACKUP_KIND = 'wortnest-backup';
-/** the kinds read: this one and the game's earlier name's, whose backups stay readable for good */
-export const BACKUP_KINDS_READ = Object.freeze([BACKUP_KIND, 'wortnetz-backup']);
 export const BACKUP_VERSION = 2;
 export const BACKUP_TOO_BIG = 'Datei zu groß für eine Wortnest-Sicherung.';
 
@@ -334,19 +247,17 @@ export function markExported(st, now = new Date()) {
 
 /**
  * A backup file's text read: {solves, started, factor0, settings} or an error in German for the
- * toast. A file of version 1 brings what storage of version 1 keeps (fromV1, no error).
- * @param {(id: string) => boolean} [known] a puzzle the page has (a version 1 file's starts)
+ * toast. Version 2 and later only.
  * @returns {{ok: true, solves: object[], started: object, factor0: object|null, settings: object} | {ok: false, error: string}}
  */
-export function readBackup(text, known) {
+export function readBackup(text) {
 	if (typeof text !== 'string' || text.length > BACKUP_MAX_BYTES) return { ok: false, error: BACKUP_TOO_BIG };
 	let j;
 	try { j = JSON.parse(text); } catch { return { ok: false, error: 'Keine JSON-Datei.' }; }
-	if (!isObj(j) || !BACKUP_KINDS_READ.includes(j.kind)) return { ok: false, error: 'Keine Wortnest-Sicherung.' };
+	if (!isObj(j) || j.kind !== BACKUP_KIND || !(j.v >= 2)) return { ok: false, error: 'Keine Wortnest-Sicherung.' };
 	if (j.v > BACKUP_VERSION) return { ok: false, error: 'Sicherung einer neueren Version.' };
 	if ((Array.isArray(j.solves) && j.solves.length > ENTRIES_MAX) || (isObj(j.started) && Object.keys(j.started).length > ENTRIES_MAX))
 		return { ok: false, error: BACKUP_TOO_BIG };
-	if (!(j.v >= 2)) j = fromV1(j, known);
 	const solves = (Array.isArray(j.solves) ? j.solves : []).map(cleanSolve).filter(Boolean);
 	const started = idMap();
 	if (isObj(j.started)) for (const [k, v] of idEntries(j.started)) if (when(v)) started[k] = v;

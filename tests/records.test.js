@@ -107,14 +107,13 @@ test('backup: the dot shows solves in no file; an export clears it', () => {
 	assert.deepEqual(rec.unsaved(st), [id(7)]);
 });
 
-test('backup: a file of the earlier name (kind wortnetz-backup) reads as one of this name', () => {
+test('backup: only this name\'s kind, version 2 and later; the earlier name\'s files and version 1 are refused', () => {
 	const solves = [{ puzzle: id(1), at: '2026-11-19T08:00:00.000Z', ms: 1000, active: 1000, date: '2026-11-19' }];
-	const old = rec.readBackup(JSON.stringify({ app: 'wortnetz', kind: 'wortnetz-backup', v: 2, solves, started: {}, settings: { hideTime: true } }));
-	const now = rec.readBackup(JSON.stringify({ app: 'wortnest', kind: 'wortnest-backup', v: 2, solves, started: {}, settings: { hideTime: true } }));
-	assert.ok(old.ok && now.ok);
-	assert.deepEqual(old, now);
+	const file = (kind, v) => JSON.stringify({ app: 'wortnest', kind, v, solves, started: {}, settings: { hideTime: true } });
+	assert.ok(rec.readBackup(file('wortnest-backup', 2)).ok);
 	assert.equal(rec.backupJson(rec.emptyState()).kind, 'wortnest-backup');
-	assert.equal(rec.readBackup('{"kind":"wortnetz-other","v":2}').ok, false);
+	for (const [kind, v] of [['wortnetz-backup', 2], ['wortnetz-backup', 1], ['wortnest-backup', 1], ['wortnest-backup', undefined]])
+		assert.deepEqual(rec.readBackup(file(kind, v)), { ok: false, error: 'Keine Wortnest-Sicherung.' }, `${kind} v${v}`);
 });
 
 test('backup: a file anyone could have edited: wrong kind, junk fields and bad words are dropped', () => {
@@ -354,69 +353,6 @@ test("stored games' events: a list of objects, whatever storage held (the debug 
 	assert.equal(long.games[0].events.length, rec.EVENTS_MAX);
 });
 
-// 1.0's fresh start: storage and backup files of version 1 keep only the days from FRESH on, and
-// the factor as it stood, as factor0.
-
-/** version 1 as 0.8 kept it: two old days, the fresh day, a numbered Kopfnuss, a skip */
-function v1State() {
-	const old1 = P(id(1), '2026-12-10'), old2 = P(id(2), '2026-12-11'), day1 = P(id(3), rec.FRESH);
-	const s = (p, at, ms, extra = {}) => ({ ...solveOf(p, { at, ms, date: p.date }), ...extra });
-	return {
-		solves: {
-			[id(1)]: s(old1, '2026-12-10T08:00:00.000Z', 60000),
-			[id(2)]: { ...s(old2, '2026-12-11T08:00:00.000Z', 90000), formula: 2, ratio: 50 },	// an older formula: not in the factor
-			[id(3)]: s(day1, '2026-12-12T08:00:00.000Z', 80000),
-			[id(4)]: { ...s(P(id(4)), '2026-12-12T09:00:00.000Z', 400000), date: undefined, kopfnuss: 7 },
-		},
-		started: { [id(1)]: '2026-12-10T07:59:00.000Z', [id(3)]: '2026-12-12T07:59:00.000Z', [id(4)]: '2026-12-12T08:30:00.000Z', [id(5)]: '2026-12-12T10:00:00.000Z', [id(6)]: '2026-12-09T10:00:00.000Z' },
-		current: { [id(5)]: { date: rec.FRESH, startedAt: '2026-12-12T10:00:00.000Z', events: [] }, [id(6)]: { date: '2026-12-09', startedAt: '2026-12-09T10:00:00.000Z', events: [] } },
-		games: [{ id: 'g1', puzzle: id(1), date: '2026-12-10', events: [] }, { id: 'g3', puzzle: id(3), date: rec.FRESH, events: [] }, { id: 'g4', puzzle: id(4), date: null, kopfnuss: 7, events: [] }],
-		inFile: { [id(1)]: true, [id(3)]: true },
-		skipped: { 8: '2026-12-11T19:00:00.000Z' },
-		settings: { hideTime: true, fileName: 'netz', details: true, vibration: false },
-		intro: '2026-11-20T08:00:00.000Z',
-		lastExport: '2026-12-12T08:05:00.000Z',
-	};
-}
-/** factor0 of v1State: in version 1's window, the days before FRESH with a ratio of today's formula (one) */
-const v1Factor = v => factorOf([v.solves[id(1)].ratio]);
-
-test('storage of version 1: the days from FRESH on kept, everything older and the Kopfnüsse dropped, the factor as factor0', () => {
-	const v = v1State();
-	const st = rec.cleanState(JSON.parse(JSON.stringify(v)));
-	assert.equal(st.v, rec.STATE_VERSION);
-	assert.deepEqual(Object.keys(st.solves), [id(3)]);
-	assert.deepEqual(Object.keys(st.started).sort(), [id(3), id(5)], 'an older day\'s start, the Kopfnuss\'s and one without a date gone');
-	assert.deepEqual(Object.keys(st.current), [id(5)]);
-	assert.deepEqual(st.games.map(x => x.id), ['g3']);
-	assert.deepEqual(Object.keys(st.inFile), [id(3)]);
-	assert.equal(st.skipped, undefined);
-	const f = v1Factor(v);
-	assert.equal(f.n, 1, 'an older formula\'s ratio and the kept day aside');
-	assert.deepEqual(st.factor0, f);
-	assert.deepEqual([st.settings, st.intro, st.lastExport], [{ hideTime: true, fileName: 'netz', details: true }, v.intro, v.lastExport]);
-	assert.equal(rec.needsIntro(st), false);
-	assert.deepEqual(JSON.parse(JSON.stringify(rec.cleanState(JSON.parse(JSON.stringify(st))))), JSON.parse(JSON.stringify(st)), 'version 2 reads back as it is');
-	// nothing of version 1 at all: no factor0
-	assert.equal(rec.cleanState({ solves: {} }).factor0, null);
-});
-
-test('a backup file of version 1: the same as its storage, no error; its starts by the puzzles the page has', () => {
-	const v = v1State();
-	const file = { app: 'wortnest', kind: rec.BACKUP_KIND, v: 1, made: '2026-12-12T10:00:00.000Z', solves: Object.values(v.solves), started: v.started, skipped: v.skipped, settings: v.settings };
-	const b = rec.readBackup(JSON.stringify(file), k => k === id(5));
-	assert.ok(b.ok);
-	assert.deepEqual(b.solves.map(s => s.puzzle), [id(3)]);
-	assert.deepEqual(Object.keys(b.started).sort(), [id(3), id(5)]);
-	assert.deepEqual(b.factor0, v1Factor(v));
-	assert.deepEqual(b.settings, { hideTime: true, fileName: 'netz', details: true });
-	assert.deepEqual(Object.keys(rec.readBackup(JSON.stringify(file)).started), [id(3)], 'a start of no known puzzle: gone');
-	const into = rec.emptyState();
-	rec.mergeBackup(into, b);
-	assert.deepEqual(into.factor0, b.factor0);
-	assert.equal(rec.stats(into).solved, 1);
-});
-
 test('factor0: n solves of ratio f in front of the newest, until FACTOR_N newer ones push it out', () => {
 	const st = rec.emptyState();
 	st.factor0 = { f: 2, n: 4 };
@@ -452,26 +388,3 @@ test('factor0 in the backup file: kept, restored; a file without it leaves this 
 	assert.deepEqual(rec.cleanState({ v: 2, factor0: { f: 1.1, n: 3, x: 1 } }).factor0, { f: 1.1, n: 3 });
 });
 
-test('factor0: the factor goes on as version 1 had it; an unnumbered solve of a day before FRESH by its board\'s expected time', () => {
-	// a board of 2026-12-10 (expected 124186 ms by today's formula), its solve kept before the formula had a number
-	const B = 'b0d9164902b';
-	const v = { solves: {} };
-	const r = [];
-	for (let k = 0; k < 12; k++) {
-		const date = `2026-11-${String(19 + k).padStart(2, '0')}`;
-		const s = { puzzle: id(100 + k), date, at: `${date}T08:00:00.000Z`, ms: 60000 + 1000 * k, ratio: 0.5 + k / 20, formula: FORMULA };
-		v.solves[s.puzzle] = s; r.push(s.ratio);
-	}
-	v.solves[B] = { puzzle: B, date: '2026-12-10', at: '2026-12-10T08:00:00.000Z', ms: 99000, ratio: 77 };
-	r.push(99000 / 124186);
-	const day1 = { ...solveOf(P(id(3), rec.FRESH), { at: '2026-12-12T08:00:00.000Z', date: rec.FRESH }) };
-	v.solves[day1.puzzle] = day1;
-	const st = rec.cleanState(JSON.parse(JSON.stringify(v)));
-	assert.equal(st.factor0.n, FACTOR_N - 1, 'the kept day takes its own place in the window');
-	const byId = new Map([[day1.puzzle, P(id(3), rec.FRESH)]]);
-	const v1 = factorOf([...r, day1.ratio]);	// version 1: its newest FACTOR_N
-	const now = rec.factorNow(st, k => byId.get(k));
-	assert.equal(now.n, FACTOR_N);
-	assert.ok(Math.abs(now.f - v1.f) < 1e-12, `${now.f} vs ${v1.f}`);
-	assert.equal(rec.factorNow(st, k => byId.get(k), null, 'ratioActive').n, 1, 'the active time\'s factor: no prior');
-});

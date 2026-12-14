@@ -79,11 +79,11 @@ One object in localStorage, under keys that start with "wortnest.":
     games      the last 120 games' event logs, for the debug report
     settings   hide the time, the backup file's name, the end screen's details
 
-1.0 (version 2) started afresh on 2026-12-12: storage or a backup file of version 1 keeps only
-the days from then on, and the factor of the older days as factor0; the rest goes without a word.
+factor0 is the factor of the days before 1.0's fresh start (2026-12-12), carried along until
+newer solves push it out.
 
 The **backup file** holds solves, starts, factor0 and settings; stats and the factor follow from them.
-Backup files from before 2.0, when the game was called wortnetz (kind "wortnetz-backup"), read the same.
+Only backup files of version 2 (1.0) and later, kind "wortnest-backup" (2.0 on), are read.
 Reading one treats it as a file anyone could have edited: only known fields of the right type,
 words of A-Z and ÄÖÜ, ids and dates of the expected shape, times only as the page writes them
 (toISOString), at most 4 MB and 5000 solves (a year of daily play is about 0.4 MB). The maps keyed
