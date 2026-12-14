@@ -1,5 +1,12 @@
 # Wortnest
 
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/phones-dark.png">
+<img src="docs/phones.png" width="50%" align="right" alt="Wortnest on two phones: the first
+puzzle half played, its nest half built and the bird carrying a stick over; and its end screen,
+the time, the words and the finished nest with the bird in it">
+</picture>
+
 A German word puzzle for every day: 16 letters joined by lines. Trace the hidden words along the
 lines; every word you find takes away the letters and lines no other hidden word needs. A real
 word that isn't one of the hidden ones (a bonus word) takes 10 seconds off your time.
@@ -62,6 +69,9 @@ are made in advance by a Python generator and shipped as JSON, a year at a time.
                                    text sizes, a game, the first run, offline and updates
     bash tools/vendor.sh --check   the vendored files match their pinned commit
     bash tools/public-check.sh     nothing private in the files and the new commits
+
+`node tools/readme-picture.mjs` draws the pictures in this README (docs/phones*.png) and the
+link preview og.png from the page itself (instructions inside).
 
 To look at it locally: `npm run serve`, then <http://localhost:8002/>.
 

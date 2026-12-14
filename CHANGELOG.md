@@ -7,6 +7,20 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.1 - 2026-12-14
+
+- The Kopfnuss's egg is new: speckled, outlined like the bird, beside it in the nest instead of
+  under its beak. At a Kopfnuss's solve it hatches: the egg wobbles, the cap lifts, a chick looks
+  out. Every solved Kopfnuss shows the chick, in the Archiv too, the older ones as well.
+- Replaying a solved day: a stop button beside the light bulb ("Beenden") drops the replay and
+  shows the first solve's end screen with its stats; the toast's "Rückgängig" brings the replay
+  back.
+- Beside the board (computers, an iPad on its side), a new line of found words no longer pushes
+  the word and the nest up: the words grow downward.
+- Where scrollbars take room (a Mac with a mouse, Windows), a page that starts to scroll no
+  longer shifts the board sideways.
+- The link preview in chats shows the game on two phones; the README has the same picture.
+
 ## 2.0.2 - 2026-12-14
 
 Nothing changes in the game.

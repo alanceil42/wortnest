@@ -2,7 +2,7 @@
 // no dialogs; the vendored files are the pinned ones; no third-party code at run time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,10 +41,16 @@ test('no request leaves the site: no http(s) URL in the page code', () => {
 		// address in the head (canonical, link preview), read by search engines and chat apps only
 		const links = ['https://pzlgames.com/games/zanagrams/', 'https://github.com/alanceil42/wortnest',
 			'https://de.wiktionary.org/wiki/', 'https://de.wikipedia.org/wiki/', 'https://creativecommons.org/licenses/by-sa/4.0/',
-			'https://alanceil42.github.io/wortnest/', 'https://alanceil42.github.io/wortnest/icons/icon-512.png'];
+			'https://alanceil42.github.io/wortnest/', 'https://alanceil42.github.io/wortnest/og.png'];
 		const urls = (read(f).match(/https?:\/\/[^\s'"`)]+/g) || []).filter(u => !u.startsWith('http://www.w3.org/') && !links.includes(u));
 		assert.deepEqual(urls, [], f);
 	}
+});
+
+test('the link preview\'s picture is in the repository and published with the page', () => {
+	assert.match(read('index.html'), /<meta property="og:image" content="https:\/\/alanceil42\.github\.io\/wortnest\/og\.png">/);
+	assert.ok(existsSync(join(root, 'og.png')));
+	assert.match(read('.github/workflows/pages.yml'), /git archive [^\n]*\n\s+index\.html [^\n]*\bog\.png\b/);
 });
 
 test('vendored xxl-scorer files match SHA256SUMS at the pinned commit', () => {
