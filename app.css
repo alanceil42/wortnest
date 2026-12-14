@@ -1,0 +1,470 @@
+/* Wortnest: the header over the game bar, the amber palette ("Bernstein"); larger type follows
+   iOS, the first run, the plain end screen, a wider column on the iPad.
+   Light and dark follow the system; the game colours are the same in both. */
+:root {
+	--bg: #f4f1ea;
+	--surface: #fffdf8;
+	--ink: #2a2620;
+	--muted: #6f695d;
+	--line: #e2dccf;
+	--accent: #8a5a2b;
+	--accent-text: #ffffff;
+	--accent-soft: #efe5d8;
+	/* the pressed look of the icon buttons and the clock, which stand on the paper itself: the
+	   accent at 30 % over it (1.5:1; accent-soft would be 1.1:1, too faint to see under a finger) */
+	--pressed: #d4c4b1;
+	--tile: #ebe5d8;
+	/* the board's lines and the letters' rings: 3:1 against the paper, as a graphic one plays by needs */
+	--edge: #8f8676;
+	--trace: #3d7fd6;
+	--good: #2e9a5e;
+	--bonus: #b87412;	/* white letters on it 3.8:1 (large text) */
+	--bad: #d1453f;
+	--on-game: #ffffff;
+	/* the game colours as text (messages, chips, ±): 4.5:1 at least, on the paper and on the
+	   chips' tint; darker than the fills in light mode, lighter in dark mode */
+	--good-text: #1d6e41;
+	--bonus-text: #8a500a;
+	--bad-text: #b0302a;
+	--zero-text: #625c51;	/* the hint badge's 0 on its grey */
+	/* the nest's browns, its wall, the opening and the branch */
+	--n0: #8a5a2b; --n1: #a0703c; --n2: #6e4520; --n3: #b98a52; --n-wall: #74491f; --n-hollow: #4a2f16; --n-branch: #6e4520; --n-tile: #f3e6cf;
+	--f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	color-scheme: light;
+
+	/* Larger type. The root font is the system's body text: 17 px at iOS's default size
+	   (Dynamic Type, below), elsewhere 17 px from the browser's 16 (106.25 %). Sizes are given in
+	   pixels at that size and scaled by the text size against 17:
+	     --t  text: 1px at the default, shrinks with smaller text, grows up to 1.6 (the header
+	          doesn't fit 390 px above that)
+	     --k  buttons, icons, the header: as --t, but never below 1px (a finger stays a finger) */
+	--t: min(calc(1rem / 17), 1.6px);
+	--k: clamp(1px, calc(1rem / 17), 1.6px);
+	/* reading text (sheets, cards, explanations, the end screen's notes) grows on to 2 times: there
+	   --t is this */
+	--t2: min(calc(1rem / 17), 2px);
+	/* what sits above and below the board when it's as big as it gets: the board takes the rest
+	   of the screen's height, so word bar, board and "Noch … Wörter" fit without scrolling */
+	/* the Home Screen app: iOS frosts the top of the page under the status bar, so the page
+	   starts this much lower there (html.home, set by app.js) */
+	--lift: 0px;
+	--chrome: calc(40px + var(--lift) + 46 * var(--k) + max(44 * var(--k), 33.6 * var(--t) + 8px) + 92 * var(--t) + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+	/* the screen's height with Safari's bars shown (svh): the dynamic height (dvh) follows the bars
+	   as they slide in and out on a scroll, and the board and the sheets grew and shrank with them */
+	--sh: 100vh;
+}
+@supports (height: 1svh) { :root { --sh: 100svh; } }
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #181613; --surface: #221f1b; --ink: #ebe6dc; --muted: #a59f92; --line: #38342d;
+		--accent: #d7a56e; --accent-text: #20160b; --accent-soft: #33291e; --pressed: #51412e; --tile: #2e2a24; --edge: #776f62;
+		--good-text: #3db473; --bonus-text: #d98a1e; --bad-text: #e2645d; --zero-text: var(--muted);
+		--n0: #b07a42; --n1: #c48f55; --n2: #94622f; --n3: #d6a86e; --n-wall: #86572a; --n-hollow: #24160a; --n-branch: #94622f; --n-tile: #33291e;
+		color-scheme: dark;
+	}
+}
+html.home { --lift: 20px; }
+/* manipulation: a quick second tap beside a button doesn't zoom the page (the board takes all touches) */
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+/* iOS and iPadOS only (-webkit-touch-callout): the text size set in iOS; macOS Safari knows the
+   keyword too but answers 13 px */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+	html { font: -apple-system-body; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+/* no spring while the page fits the screen (html.fits, set by app.js, which also holds the finger:
+   the Home Screen app doesn't read this); a page taller than the screen springs as usual. A sheet
+   or the word table at its end doesn't hand the pull on to the page */
+html.fits { overscroll-behavior: none; }
+.sheet, #eWords { overscroll-behavior: contain; }
+body {
+	background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: calc(16 * var(--t)); line-height: 1.4;
+	-webkit-tap-highlight-color: transparent; overscroll-behavior: none;
+	padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[hidden] { display: none !important; }
+/* for screen readers only: the live line that says what a word did */
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.sheet h2:focus { outline: none; }	/* it takes the focus when a sheet opens, for screen readers */
+
+.app { max-width: max(480px, calc(480 * var(--t))); margin: 0 auto; padding: calc(6px + var(--lift)) 16px 16px; display: flex; flex-direction: column; gap: 6px; -webkit-user-select: none; user-select: none; }
+
+/* header, as xxl-scorer's; no Backup in it (that is in Settings) */
+.hdr { display: flex; align-items: center; gap: 0; min-height: calc(46 * var(--k)); }
+.name { margin-right: auto; display: flex; align-items: center; gap: 6px; min-width: 0; }
+/* the name and the day: the day goes under the name when both don't fit on one line (large text) */
+.nt { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; }
+.name h1 { font-weight: 700; font-size: min(calc(20 * var(--t)), 9.4vw); letter-spacing: -.01em; margin: 0; line-height: 1.15; }
+.name small { font-size: calc(14 * var(--t)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.2; }
+.name h1, .mark { flex: none; }
+/* narrow screens (320 pt with large text, Safari's page zoom at 175-200 %): the mark, the name, the
+   icon buttons and the clock are capped by the screen's width, so the header and the game bar fit */
+.mark { width: min(calc(30 * var(--k)), 12vw); height: min(calc(30 * var(--k)), 12vw); border-radius: 8px; background: var(--accent); display: grid; place-items: center; flex: none; }
+.hdr .ib, .gbar .ib, .mnav .ib { min-width: min(calc(44 * var(--k)), 18.7vw); }	/* 375 px and wider: full size */
+@media (max-width: 349px) { .hdr .ib, .gbar .ib, .mnav .ib { min-width: min(calc(44 * var(--k)), 15vw); } }
+.hdr svg.i, .gbar svg.i { width: min(calc(22 * var(--k)), 10vw); height: min(calc(22 * var(--k)), 10vw); }
+/* and under 300 px the name gives way to the day, which may take two lines */
+@media (max-width: 300px) {
+	.name h1 { display: none; }
+	.name small { white-space: normal; }
+	.app { padding-left: 12px; padding-right: 12px; }
+	/* the sheets and the end screen: long words hyphenated or broken, rows wrap, so nothing sticks out */
+	.sheet, #end { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
+	#end .btn { min-width: 0; }
+	.khead, .seg { flex-wrap: wrap; }
+}
+.mark svg { width: 73%; height: 73%; }
+.mark line { stroke: var(--accent-text); stroke-width: 2.4; stroke-linecap: round; opacity: .75; }
+.mark circle { fill: var(--accent-text); }
+.ib { min-width: calc(44 * var(--k)); height: calc(44 * var(--k)); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative; }
+.ib:active { background: var(--pressed); }
+.ib:disabled { opacity: .4; cursor: default; }
+.badge { position: absolute; top: 2px; right: 0; min-width: calc(18 * var(--k)); height: calc(18 * var(--k)); border-radius: calc(9 * var(--k)); background: var(--accent); color: var(--accent-text); font-size: calc(12 * var(--k)); font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
+.badge.zero { background: var(--line); color: var(--zero-text); }
+/* "Überspringen" grows only to 18 px: beside the name it must fit 390 px at the largest text */
+.hdr .skip { min-height: calc(36 * var(--k)); font-size: min(calc(14 * var(--t)), 18px); flex: none; white-space: nowrap; }
+/* a Kopfnuss on a phone: the logo alone, so "Kopfnuss vom 13.12." stays whole; with larger text it
+   wraps to a second line rather than being cut */
+@media (max-width: 600px) { .hdr.kn .name h1 { display: none; } }
+.hdr.kn .name small { white-space: normal; overflow: visible; line-height: 1.15; }
+
+/* game bar: archive and rotate, the clock, the hint alone on the right (a miss on rotate spends no hint) */
+.gbar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: min(4px, 1vw); }
+.gbar .gl { display: flex; gap: min(4px, 1vw); }
+.clock { justify-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 4px min(12px, 2vw); border-radius: 12px; font-size: min(calc(24 * var(--t)), 9vw); font-weight: 700; font-variant-numeric: tabular-nums; min-height: calc(44 * var(--k)); }
+.clock .pz { width: .66em; height: .66em; color: var(--muted); }
+.clock:active { background: var(--pressed); }
+.clock.idle { color: var(--muted); }
+.clock.idle .pz { display: none; }
+.clock.notime .pz { width: calc(22 * var(--k)); height: calc(22 * var(--k)); display: inline; color: var(--ink); }
+.clock .flash { color: var(--bonus-text); font-size: .66em; }
+.clock:disabled { cursor: default; }
+
+/* word bar */
+.wordbar { height: calc(64 * var(--t)); min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.word { font-size: calc(26 * var(--t)); font-weight: 800; letter-spacing: .08em; padding: 2px 14px; border-radius: 12px; min-height: 1.45em; line-height: 1.4; color: var(--on-game); transition: background .15s; max-width: 100%; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+.word:empty { padding: 0; }
+.word.trace { background: var(--trace); }
+.word.good { background: var(--good); }
+.word.bonus { background: var(--bonus); }
+.word.bad { background: var(--bad); }
+.word.dup { background: transparent; color: var(--bonus-text); box-shadow: inset 0 0 0 2px var(--bonus); }
+.word.hint { background: transparent; color: var(--accent); letter-spacing: .25em; font-size: calc(24 * var(--t)); }
+.msg { font-size: calc(14 * var(--t)); font-weight: 600; min-height: 1.4em; display: flex; align-items: center; gap: 10px; color: var(--muted); text-align: center; }
+.msg.good { color: var(--good-text); } .msg.bonus, .msg.dup { color: var(--bonus-text); } .msg.bad { color: var(--bad-text); } .msg.hint { color: var(--accent); }
+
+/* board: as wide as the column, as high as the screen leaves (--chrome) */
+.boardwrap { position: relative; display: grid; place-items: center; }
+svg.board { width: min(100%, max(200px, calc(var(--sh) - var(--chrome)))); aspect-ratio: 1; touch-action: none; display: block; }
+svg.board.mini { width: 100%; aspect-ratio: 2; }
+.ln { stroke: var(--edge); stroke-width: 5; stroke-linecap: round; transition: opacity .35s ease-in, transform .35s ease-out; transform-box: fill-box; transform-origin: center; }
+/* a freed line rises, turns (--turn, set by app.js: more for an upright one, alternating sides)
+   and fades on its way to the nest */
+.ln.gone { transform: translateY(-12px) rotate(var(--turn, 12deg)); }
+.tr { stroke: var(--trace); stroke-width: 11; stroke-linecap: round; }
+.tr.ok { stroke: var(--good); } .tr.bo { stroke: var(--bonus); } .tr.no { stroke: var(--bad); }
+.tile circle { fill: var(--tile); stroke: var(--edge); stroke-width: 2; transition: fill .12s; }
+/* the letter's size is the text's font-size attribute (app.js: grows with the text up to 1.35) */
+.tile text { fill: var(--ink); font-family: var(--f-body); font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.tile { transition: opacity .45s; }
+.tile.on circle { fill: var(--trace); stroke: var(--trace); }
+.tile.ok circle { fill: var(--good); stroke: var(--good); }
+.tile.bo circle { fill: var(--bonus); stroke: var(--bonus); }
+.tile.no circle { fill: var(--bad); stroke: var(--bad); }
+.tile.on text, .tile.ok text, .tile.bo text, .tile.no text { fill: var(--on-game); }
+.tile .ring { fill: none; stroke: var(--accent); stroke-width: 4; opacity: 0; }
+.tile.h .ring { opacity: 1; }
+.gone { opacity: 0; pointer-events: none; }
+svg.board.turn { animation: turn .35s ease-out; }
+@keyframes turn { from { transform: rotate(-90deg) scale(.9); opacity: .3; } to { transform: none; opacity: 1; } }
+.pausecard { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+.paused .pausecard { display: flex; }
+/* the day's board only: the example shown from "So geht's" runs while the game waits, paused */
+.paused #play svg.board, .paused #play .wordbar > * { visibility: hidden; }
+.pausecard b { font-size: calc(26 * var(--t)); }
+.pausecard span { color: var(--muted); }
+
+/* status under the board */
+.status { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.left { font-size: calc(17 * var(--t)); font-weight: 700; min-height: 1.4em; text-align: center; }
+/* the nest: a band under the board where the screen has room for it below a full-size board,
+   else a small one beside "Noch N Wörter" (app.js decides, from .room) */
+.lrow { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.nestband { order: -1; display: flex; justify-content: center; }
+.nestband svg.nest { width: 210px; max-width: 100%; }
+.lrow svg.nest { width: 68px; }
+.room { position: fixed; top: 0; left: 0; width: 0; height: calc(var(--sh) - var(--chrome)); visibility: hidden; pointer-events: none; }
+svg.nest { display: block; overflow: visible; }
+.nest .branch line { stroke: var(--n-branch); stroke-linecap: round; }
+.nest .ring { fill: none; stroke: var(--n-branch); stroke-width: 2; stroke-dasharray: 4 6; stroke-linecap: round; opacity: .45; }
+.nest .hollow { fill: var(--n-hollow); opacity: .85; }
+.nest .st { stroke-linecap: round; }
+.nest .c0 { stroke: var(--n0); } .nest .c1 { stroke: var(--n1); } .nest .c2 { stroke: var(--n2); } .nest .c3 { stroke: var(--n3); }
+.nest .wall { fill: var(--n-wall); }
+.nest .egg { fill: #fbf4e4; stroke: #c9b38f; stroke-width: 1.2; }
+.nest .moss .a { fill: #6f8445; } .nest .moss .b { fill: #95a862; }
+.nest .berry .a { fill: #c8452f; stroke: #7a2416; stroke-width: .7; } .nest .berry .b { fill: #d4573f; stroke: #7a2416; stroke-width: .7; }
+.nest .flower .a { fill: #6d93c4; } .nest .flower .b { fill: #f2d27a; }
+.nest .wool path { fill: none; stroke: #efe4cc; stroke-width: 2.6; stroke-linecap: round; }
+.nest .feather .a { fill: #fbf8f1; stroke: #7d7466; stroke-width: 1; } .nest .feather .b { fill: none; stroke: #5e564a; stroke-width: 1.3; stroke-linecap: round; }
+/* the bird: 1.3 times the first drawing; beside the nest, tucking a stick in (place), in the nest (home) */
+.nest .bird { transform-origin: 187px 99px; transform: scale(1.3); transition: transform .2s ease-in-out, opacity .2s; }
+.nest .bird.place { transform: rotate(-26deg) scale(1.3); }
+.nest .bird.home { transform: translate(-88px, -7px) scale(1.3); }
+.nest .bird.none { opacity: 0; }
+.nest .bird .body { fill: #f3e4c6; stroke: #2a2620; stroke-width: 1.3; }
+.nest .bird .tail { fill: #8a5a2b; stroke: #2a2620; stroke-width: 1.3; stroke-linejoin: round; }
+.nest .bird .wing { fill: none; stroke: #8a5a2b; stroke-width: 2.2; stroke-linecap: round; }
+.nest .bird .leg { stroke: #2a2620; stroke-width: 1.8; stroke-linecap: round; }
+.nest .bird .beak { fill: #e08a1e; stroke: #2a2620; stroke-width: 1; stroke-linejoin: round; }
+.nest .bird .eye { fill: #2a2620; }
+.nest .bird .carry { stroke: #a0703c; stroke-width: 3; stroke-linecap: round; opacity: 0; transition: opacity .15s; }
+.nest .bird.carry .carry, .nest .bird.place .carry { opacity: 1; }
+.nest .new { animation: nestin .3s ease-out; }
+@keyframes nestin { from { opacity: 0; } }
+.chips, .wl { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.chip { font-size: calc(13 * var(--t)); font-weight: 700; letter-spacing: .04em; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good-text); }
+.chip.b { background: color-mix(in srgb, var(--bonus) 18%, transparent); color: var(--bonus-text); }
+/* found words are buttons (a tap explains them): the look stays, the hit area is at least 36 px
+   high; neighbours' areas overlap in the 6 px gap, the nearer chip's own box wins */
+.chip, .wl .xw { position: relative; }
+.chip::after, .wl .xw::after { content: ''; position: absolute; inset: -6px -3px; }
+.chip.sel, .wl .xw.sel { box-shadow: 0 0 0 2px var(--accent); }
+/* a Kopfnuss's rare word: outlined inside (the ring outside is the open explanation's) */
+.chip.rare { background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
+.chip.rare.sel { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 2px var(--accent); }
+
+/* cards: the first run, the end of the boards */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.card h2 { margin: 0; font-size: calc(20 * var(--t)); text-wrap: balance; }
+.card h3 { margin: 0; font-size: calc(13 * var(--t)); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.card p { margin: 0; }
+.c { text-align: center; }
+#over, #intro { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+ol.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+.share { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 6px; background: var(--accent-soft); vertical-align: -.35em; }
+.share svg.i { width: 1em; height: 1em; color: var(--trace); }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); }
+.guide { background: var(--accent-soft); border-radius: 14px; padding: 10px 14px; font-weight: 600; text-align: center; min-height: 3.6em; display: grid; place-items: center; }
+.guide small { display: block; font-weight: 400; color: var(--muted); font-size: .9em; }
+.tips p { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.tips p > svg.i { margin-top: .1em; color: var(--accent); }
+.tips p span svg.i { display: inline; vertical-align: -.25em; width: 1.1em; height: 1.1em; margin: 0; }
+.tips .noi { width: calc(22 * var(--k)); }
+#intro .wordbar { height: auto; min-height: calc(46 * var(--t)); }
+
+/* sheets from the bottom: settings, archive, help */
+.scrim { position: fixed; inset: 0; background: rgb(0 0 0 / .35); z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: max(480px, calc(480 * var(--t))); max-height: 88vh; max-height: 88svh; overflow-y: auto; background: var(--bg); border-radius: 18px 18px 0 0; padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px; -webkit-user-select: text; user-select: text; }
+.sheet .top { display: flex; align-items: center; justify-content: space-between; }
+/* a word too long for the line breaks (the heading, a switch's label at the largest text), so the close
+   button and the switches stay on the screen; under 300 px words are hyphenated too */
+.sheet { overflow-wrap: anywhere; }
+.sheet h2 { margin: 0; font-size: calc(20 * var(--t)); text-wrap: balance; }
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.group h3 { margin: 0; font-size: calc(13 * var(--t)); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.note { font-size: calc(13 * var(--t)); color: var(--muted); margin: 0; }
+.group p.text { color: var(--ink); font-size: calc(15 * var(--t)); margin: 0; }
+label.f { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: calc(15 * var(--t)); }
+input[type="text"] { font: inherit; font-size: max(16px, calc(16 * var(--t))); height: calc(44 * var(--k)); border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 12px; width: 100%; }
+.sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; min-height: calc(44 * var(--k)); }
+/* off: the board's line colour (3:1, a control's outline needs it) */
+.sw input { appearance: none; -webkit-appearance: none; width: 50px; height: 30px; border-radius: 15px; background: var(--edge); position: relative; cursor: pointer; transition: background .15s; flex: none; margin: 0; }
+.sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .15s; }
+.sw input:checked { background: var(--accent); }
+.sw input:checked::after { transform: translateX(20px); }
+.btn { min-height: calc(44 * var(--k)); border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.btn:active { background: var(--accent-soft); }
+.btn.pri { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }	/* Export, Debug-Bericht, Teilen while their file or text goes out */
+.two { display: flex; gap: 8px; flex-wrap: wrap; }
+.two .btn { flex: 1 1 8em; }
+/* a solved day's Kopfnuss, under it: indented, dashed */
+.ver { font-size: calc(12 * var(--t)); color: var(--muted); text-align: center; margin: 0; }
+.ver a, .group a { color: var(--accent); }
+.foot { margin-top: calc(18 * var(--k)); }
+
+/* end screen, variant A: time, three tiles, the words; the rest behind Details */
+#end { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+#end h3 { font-size: calc(13 * var(--t)); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+.hero { text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.hero .t { font-size: calc(56 * var(--t)); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.hero .t:empty, .hero .s:empty { display: none; }
+.hero .s { color: var(--muted); }
+.hero .s b.f { color: var(--good-text); } .hero .s b.l { color: var(--bonus-text); }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.st { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; }
+.st .v { font-size: calc(22 * var(--t)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.st .k { font-size: calc(12 * var(--t)); color: var(--muted); -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
+.dtog { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-weight: 600; min-height: calc(44 * var(--k)); }
+.dtog svg.i { transition: transform .2s; }
+.dtog.open svg.i { transform: rotate(180deg); }
+.det { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 18px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.row h3 { margin: 0 !important; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 2px; gap: 2px; }
+.seg button { padding: 6px 10px; border-radius: 8px; font-size: calc(14 * var(--t)); color: var(--muted); }
+.seg button.sel { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+/* the table of times grows only to 1.25 times (five columns on 390 px), and scrolls by itself before the page would */
+#eWords { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: min(calc(16 * var(--t)), 20px); }
+th { font-size: calc(12 * var(--t)); color: var(--muted); font-weight: 600; text-align: right; padding: 4px 6px; }
+th:nth-child(2), td:nth-child(2) { text-align: left; }
+td { padding: 7px 5px; text-align: right; border-top: 1px solid var(--line); }
+td.w { font-weight: 700; letter-spacing: .04em; }
+td.n { color: var(--muted); width: 1.5em; }
+.fast { color: var(--good-text); } .slow { color: var(--bonus-text); }
+.tl { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.tlrow { display: grid; grid-template-columns: 7.5em 1fr; align-items: center; gap: 8px; font-size: calc(13 * var(--t)); }
+.tlrow .w { font-weight: 700; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track { position: relative; height: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.track .e { position: absolute; top: 1px; width: 3px; height: 12px; background: var(--muted); border-radius: 2px; }
+.track .y { position: absolute; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-left: -5px; }
+.track .y.slow { background: var(--bonus); }
+.track .bar { position: absolute; top: 6px; height: 2px; background: color-mix(in srgb, var(--ink) 25%, transparent); }
+.axis { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; font-size: calc(11 * var(--t)); color: var(--muted); margin-top: 4px; }
+.axis div:last-child { display: flex; justify-content: space-between; }
+.legend { font-size: calc(12 * var(--t)); color: var(--muted); display: flex; gap: 14px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-right: 4px; vertical-align: -1px; }
+.legend i.e { width: 3px; border-radius: 2px; background: var(--muted); }
+#eBonus .wl { justify-content: flex-start; }
+.wl .xw { font-size: calc(13 * var(--t)); font-weight: 700; letter-spacing: .04em; padding: 3px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+.wl .xw.b { color: var(--bonus-text); border-color: transparent; background: color-mix(in srgb, var(--bonus) 18%, transparent); }
+#eDet .note { margin-top: 6px; }
+
+/* word explanations: in the sheet (play) and the card under the chips (after the solve); the
+   text is selectable (Look Up), chips and board are not */
+.gloss { display: flex; flex-direction: column; gap: 8px; }
+/* #end: over the end screen's small-caps headings */
+.gloss h3, #end .gloss h3 { margin: 2px 0 0; font-size: calc(14 * var(--t)); font-weight: 600; color: var(--muted); text-transform: none; letter-spacing: normal; }
+.gloss ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: calc(15 * var(--t)); line-height: 1.4; }
+.gloss .n { color: var(--muted); font-size: .85em; font-variant-numeric: tabular-nums; }
+.gloss .src { margin: 4px 0 0; font-size: calc(12 * var(--t)); color: var(--muted); }
+.gloss a { color: inherit; }
+.gcard { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); text-align: left; -webkit-user-select: text; user-select: text; }
+/* the rare word's meaning on a Kopfnuss's end screen, open; the card of the day's Kopfnuss, outlined */
+.rarecard { padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; -webkit-user-select: text; user-select: text; }
+#end .rarecard > h3 { margin: 0; }
+.rarecard .rw { font-size: calc(20 * var(--t)); font-weight: 800; }
+.kcard { background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.khead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.khead h2 { margin: 0; font-size: calc(18 * var(--t)); font-weight: 800; }
+.khead span { color: var(--muted); font-size: calc(14 * var(--t)); }
+.kcard p { margin: 0; }
+#end .gcard > h3 { margin: 0 0 4px; font-size: calc(16 * var(--t)); letter-spacing: .04em; color: var(--ink); text-transform: none; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btns .btn { flex: 1 1 8em; }
+.btns.acts .btn { flex: 1 1 auto; }
+.btns .btn.ic { flex: none; padding: 0; width: calc(44 * var(--k)); }
+
+/* toast at the bottom, with an action where there is one: Undo, "Neu laden" */
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 12px 10px 16px; border-radius: 12px; font-size: calc(14 * var(--t)); z-index: 40; width: max-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 12px; }
+.toast.warn { background: var(--bad); color: #fff; }
+.toast .btn { min-height: calc(36 * var(--k)); background: transparent; color: inherit; border-color: currentColor; flex: none; }
+
+/* pressed: last, over each one's own background */
+.chip:active, .wl .xw:active, .dtog:active, .seg button:active, .pausecard:active { background: var(--accent-soft); }
+
+/* reading text grows on to 2 times (--t2): the sheets' content, cards, explanations, the end
+   screen's notes; the header, the game bar, the board and the end screen's figures stay at 1.6 */
+.sheet > *, .card, .kcard, .rarecard, .gcard, #end .note, #eCmp { --t: var(--t2); }
+:where(.sheet > *, .card, .kcard, .rarecard, .gcard) { font-size: calc(16 * var(--t)); }
+/* the Archiv's month: a nest per day, a tile behind the solved ones */
+.month { display: flex; flex-direction: column; gap: 10px; }
+/* the month's name, the weekdays and the days on one line at Safari's 200 %: sizes capped by the width */
+.mnav { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.mnav h3 { margin: 0; font-size: min(calc(17 * var(--t)), 5.6vw); font-weight: 700; white-space: nowrap; min-width: 0; text-align: center; }
+.mnav .ib:disabled { opacity: .3; cursor: default; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 6px; column-gap: 4px; }
+.cal .wd { text-align: center; font-size: min(calc(13 * var(--t)), 6vw); font-weight: 700; color: var(--muted); white-space: nowrap; }
+.cal .cd { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-height: 50px; padding: 5px 0 4px; border-radius: 10px; font-size: min(calc(13 * var(--t)), 6vw); font-weight: 600; min-width: 0; white-space: nowrap; }
+.cal .cd.ok { background: var(--n-tile); }
+/* muted only without a puzzle; a day to play has its number in ink and a solid ring (3:1, about 1.5 px) */
+.cal .cd.off { color: var(--muted); }
+.cal .nest .ring { stroke: var(--edge); stroke-dasharray: none; opacity: 1; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.cal .cd.cur { box-shadow: inset 0 0 0 2px var(--accent); }
+.cal .cd svg.nest { width: 44px; max-width: 100%; }
+.cal button.cd:active { background: var(--accent-soft); }
+/* the branch reaches past the nest's box: on a narrow screen it ends at the column's edge */
+.enest { display: flex; justify-content: center; overflow-x: clip; }
+.enest svg.nest { width: 200px; max-width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+	.tile, .sw input, .sw input::after, .word, .dtog svg.i { transition: none; }
+	svg.board.turn { animation: none; }
+	/* a freed line only fades; the bird stays put, new sticks just appear */
+	.ln { transition: opacity .35s; }
+	.ln.gone { transform: none; }
+	.nest .bird, .nest .bird .carry { transition: none; }
+	.nest .new { animation: none; }
+}
+/* the iPad and wider: a wider column */
+@media (min-width: 700px) {
+	.app { padding-top: calc(16px + var(--lift)); max-width: max(576px, calc(576 * var(--t))); }
+	.sheet { max-width: max(576px, calc(576 * var(--t))); }
+}
+/* a phone on its side (and a short, wide window): the board on the right, as high as the screen; the
+   header, the game bar, the word bar and what is left in a column beside it. The example the same,
+   its board beside the guide. Sheets, the end screen and the cards stay one column. From 560 px
+   wide: narrower, the column doesn't fit beside the smallest board. An iPad on its side (and a
+   big window wider than high) the same, with the additions in the block after this one. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px), (orientation: landscape) and (min-width: 900px) and (min-height: 501px) {
+	html.home { --lift: 0px; }	/* no status bar on the side */
+	.app { padding-top: 6px; }
+	/* the board: the screen's height less 6 px above and below, leaving the column 240 px or more
+	   (more with larger text); the column as wide as on a phone held upright at most */
+	:root { --b: max(200px, min(calc(var(--sh) - 12px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 48px - 240 * var(--k)))); }
+	.app:has(> #play:not([hidden])) { position: relative; max-width: calc(var(--b) + 16px + max(480px, 480 * var(--t))); padding-right: calc(32px + var(--b)); }
+	/* taken out of the column by position, not display: contents (WebKit then loses the main landmark) */
+	#play .boardwrap { position: absolute; right: 16px; top: 6px; width: var(--b); }
+	#play svg.board { width: 100%; }
+	/* the nest in the column, under "Noch N Wörter" */
+	#play .nestband { order: 1; }
+	#play .chips { order: 2; }
+	#play .nestband svg.nest { width: 160px; }
+	/* a toast under the column: in the middle it would lie on the board's letters (an import's Undo
+	   stays 8 s) */
+	.app:has(> #play:not([hidden])) ~ .toast { left: calc(16px + env(safe-area-inset-left, 0px)); transform: none; max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - var(--b) - 64px); }
+	/* the column is narrow: a Kopfnuss shows the logo alone, as on a phone held upright */
+	.hdr.kn .name h1 { display: none; }
+}
+/* the example on a phone on its side: the board (twice as wide as high) right of the guide, the word
+   and what is left. An iPad keeps it in one column, as upright: it fits, and beside the guide the
+   board would grow twice as wide as the book's */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+	.app:has(> #intro:not([hidden]) > .boardwrap) {
+		max-width: none;
+		--ib: min(calc(2 * (var(--sh) - 26px - 46 * var(--k) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))), calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 48px - 240 * var(--k)));
+	}
+	#intro:has(> .boardwrap) { display: grid; grid-template-columns: minmax(0, 1fr) var(--ib); column-gap: 16px; row-gap: 10px; align-content: start; padding-top: 0; }
+	#intro:has(> .boardwrap) > .boardwrap { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+	#intro:has(> .boardwrap) > :not(.boardwrap) { grid-column: 1; }
+}
+/* an iPad on its side: a book, the column left, the board right, both in the middle of the screen.
+   The board at most 560 px (a finger's travel across it), else the screen's height less 32 px
+   above and below, else the width the column needs beside it (a small iPad, larger text). The
+   word sits halfway between the game bar and "Noch …", at the height of the board's middle. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 501px) {
+	/* the iPad keeps its status bar on its side, and from the Home Screen iOS's frosted strip under it */
+	html.home { --lift: 20px; }
+	.app { padding-top: calc(16px + var(--lift)); }
+	:root { --b: min(560px, calc(var(--sh) - 64px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 64px - 420 * var(--k))); }
+	.app:has(> #play:not([hidden])) { max-width: calc(var(--b) + 48px + 420 * var(--k)); padding-top: 6px; padding-right: calc(48px + var(--b)); margin-top: max(calc(10px + var(--lift)), calc((var(--sh) - var(--b)) / 2 - 12px)); min-height: calc(var(--b) + 6px); }
+	#play { flex: 1; display: flex; flex-direction: column; }
+	#play .wordbar { margin: auto 0; }
+	#play .word { font-size: calc(36 * var(--t)); }
+	#play .status { margin-top: 0; }
+	#play .nestband svg.nest { width: 240px; }
+	/* the toast in the middle under the column (the book sits in the middle of the screen) */
+	.app:has(> #play:not([hidden])) ~ .toast { left: calc(env(safe-area-inset-left, 0px) + (100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - var(--b)) / 2 - 16px); transform: translateX(-50%); max-width: calc(420 * var(--k) - 16px); }
+}
+
+/* the page inside another site's frame (app.js, framed) */
+.framed { margin: 24px 16px; font-size: calc(17 * var(--t)); text-align: center; }

@@ -1,0 +1,65 @@
+// What the device is (src/core/platform.js): the first run's Home Screen step only in Safari on
+// iPhone and iPad and not from the Home Screen. Real
+// user agents, with the touch points and the standalone flag as the browser reports them.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { homeScreenStep, isIPad, holdPageMove } from '../src/core/platform.js';
+
+const UA = {
+	iphoneSafari18: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1',
+	// iOS 26 keeps "18_6" in the user agent; Version/ says 26
+	// iOS 27 keeps "18_7" in the user agent; Version/ says 27
+	iphoneSafari27: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1',
+	iphoneSafari26: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+	// iPadOS asks for the desktop site by default: a Mac's user agent, but a touch screen
+	ipadDesktop: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+	ipadMobile: 'Mozilla/5.0 (iPad; CPU OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.7 Mobile/15E148 Safari/604.1',
+	iphoneChrome: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/138.0.7204.156 Mobile/15E148 Safari/604.1',
+	iphoneFirefox: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/141.0 Mobile/15E148 Safari/605.1.15',
+	iphoneEdge: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 EdgiOS/138.3351.83 Mobile/15E148 Safari/605.1.15',
+	androidChrome: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36',
+	macChrome: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36',
+};
+const env = (ua, maxTouchPoints, standalone = false) => ({ ua: UA[ua], maxTouchPoints, standalone });
+
+test('Home Screen step: Safari on iPhone and iPad, not yet from the Home Screen', () => {
+	assert.equal(homeScreenStep(env('iphoneSafari18', 5)), true);
+	assert.equal(homeScreenStep(env('iphoneSafari26', 5)), true);
+	assert.equal(homeScreenStep(env('iphoneSafari27', 5)), true);
+	assert.equal(homeScreenStep(env('ipadDesktop', 5)), true);
+	assert.equal(homeScreenStep(env('ipadMobile', 5)), true);
+});
+
+test('Home Screen step: not when opened from the Home Screen (standalone)', () => {
+	assert.equal(homeScreenStep(env('iphoneSafari26', 5, true)), false);
+	assert.equal(homeScreenStep(env('ipadDesktop', 5, true)), false);
+});
+
+test('Home Screen step: not on a Mac, in other iOS browsers, on Android or a desktop', () => {
+	assert.equal(homeScreenStep(env('ipadDesktop', 0)), false, 'Safari on a Mac: same user agent, no touch screen');
+	assert.equal(homeScreenStep(env('iphoneChrome', 5)), false);
+	assert.equal(homeScreenStep(env('iphoneFirefox', 5)), false);
+	assert.equal(homeScreenStep(env('iphoneEdge', 5)), false);
+	assert.equal(homeScreenStep(env('androidChrome', 5)), false);
+	assert.equal(homeScreenStep(env('macChrome', 0)), false);
+	assert.equal(homeScreenStep({}), false);
+});
+
+test('iPad: where the Share button is', () => {
+	assert.equal(isIPad(env('ipadDesktop', 5)), true);
+	assert.equal(isIPad(env('ipadMobile', 5)), true);
+	assert.equal(isIPad(env('iphoneSafari26', 5)), false);
+	assert.equal(isIPad(env('ipadDesktop', 0)), false);
+});
+
+test('a move is held only while the page fits or a sheet is open, and nothing else would scroll', () => {
+	const t = { fits: true, sheet: false, fingers: 1, zoomed: false, inScroller: false };
+	assert.equal(holdPageMove(t), true);
+	assert.equal(holdPageMove({ ...t, fits: false }), false, 'a page taller than the screen scrolls');
+	assert.equal(holdPageMove({ ...t, fingers: 2 }), false, 'two fingers zoom');
+	assert.equal(holdPageMove({ ...t, zoomed: true }), false, 'zoomed in: the finger moves the view');
+	assert.equal(holdPageMove({ ...t, inScroller: true }), false, 'a long sheet scrolls');
+	assert.equal(holdPageMove({ ...t, fits: false, sheet: true }), true, 'a sheet open: the page behind stays put');
+	assert.equal(holdPageMove({ ...t, fits: false, sheet: true, inScroller: true }), false, 'a sheet open: a long sheet scrolls');
+	assert.equal(holdPageMove({ ...t, fits: false, sheet: true, fingers: 2 }), false, 'a sheet open: two fingers zoom');
+});

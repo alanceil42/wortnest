@@ -1,0 +1,67 @@
+Wortnest
+Copyright 2026 alanceil42 and contributors
+Licensed under the GNU General Public License, version 3 only (LICENSE).
+
+Wortnest is a German version of Zanagrams, an English word game by PZL games
+(https://pzlgames.com/games/zanagrams/). It is not connected to PZL games.
+
+
+The puzzles (puzzles/*.json) and the word lists in gen/ were made with these word data. Their
+words, word frequencies (the "z" values) and word forms come from them:
+
+German word list for word games (enz/german-wordlist)
+    Contributors of https://github.com/enz/german-wordlist (used by Tanglet)
+    Dedicated to the public domain under CC0 1.0 Universal
+    (https://creativecommons.org/publicdomain/zero/1.0/); credited here all the same. It says
+    which strings are German words, with all their inflected forms.
+
+wordfreq
+    Robyn Speer and contributors, https://github.com/rspeer/wordfreq
+    Its word lists are licensed under the Creative Commons Attribution-ShareAlike 4.0
+    International licence (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/);
+    its sources and their credits are listed in wordfreq's README. Wortnest uses the German
+    and English frequencies.
+
+igerman98, German dictionary for Hunspell
+    Copyright (C) 1999-2016 Björn Jacke, https://www.j3e.de/ispell/igerman98/
+    Licensed under the GNU General Public License, version 2 or 3. Used as packaged by
+    dictionary-de 3.0.0 (Titus Wormer, https://github.com/wooorm/dictionaries).
+
+Wiktionary, German nouns
+    Wiktionary contributors, https://de.wiktionary.org/
+    Licensed under CC BY-SA 4.0. Used as the noun table of the Python package german-nouns
+    1.2.5 (https://github.com/gambolputty/german-nouns), which tells singular nouns from
+    plurals for the generator.
+
+The word data themselves are not in this repository; gen/lexicon.py and gen/nouns.py build
+what the generator reads from them.
+
+
+Shipped with the page:
+
+Wiktionary, word explanations
+    Wiktionary contributors, https://de.wiktionary.org/
+    Licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The
+    explanations in puzzles/gloss-*.json are the meanings ("Bedeutungen") of the German
+    Wiktionary, dump of 2026-11-01, as extracted by wiktextract (Tatu Ylonen,
+    https://github.com/tatuylonen/wiktextract) and published by kaikki.org. gen/gloss.py
+    shortened them (at most 3 base forms, 4 meanings each, 200 characters a meaning) and left
+    out names and vulgar meanings, and derogatory meanings where a word has others. The files
+    puzzles/gloss-*.json are licensed under CC BY-SA 4.0 as well. The page names each
+    explanation's Wiktionary entry.
+
+Wikipedia, explanations of rare words
+    Wikipedia contributors, https://de.wikipedia.org/
+    Licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Where
+    Wiktionary has no meaning for a Kopfnuss's rare word, puzzles/gloss-*.json holds the first
+    sentence of the word's German Wikipedia article, from the Kiwix ZIM file
+    wikipedia_de_all_mini_2026-12 (https://www.kiwix.org/), shortened by gen/gloss.py. The page
+    names each such explanation's article.
+
+Lucide icons (the sprite in index.html)
+    https://lucide.dev, lucide-static 1.75.0
+    ISC License. Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part
+    of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+xxl-scorer (vendor/xxl-scorer/: the debug report, backup file names, the Impressum link)
+    https://github.com/alanceil42/xxl-scorer, MIT License, vendor/xxl-scorer/LICENSE

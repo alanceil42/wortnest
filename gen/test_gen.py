@@ -1,0 +1,954 @@
+#!/usr/bin/env python3
+# test_gen.py — the generator's rules; needs the private data (--data or
+# WORTNEST_DATA, default ../wortnest-private/gen). Run by tools/test.sh.
+#	python3 gen/test_gen.py              the tests in one process per CPU (--jobs N: N)
+#	python3 gen/test_gen.py Class.test   these only, in this process (unittest's arguments)
+import os, subprocess, sys, unittest
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import gen
+
+DATA = os.environ.get('WORTNEST_DATA', os.path.join(HERE, '..', '..', 'wortnest-private', 'gen'))
+gen.load(DATA)
+
+# every test's temp folders under one, removed when the run ends (the forked workers share it; the
+# temp folder may be in memory)
+import atexit, shutil, tempfile
+tempfile.tempdir = tempfile.mkdtemp(prefix='wortnest-gen-')
+atexit.register(shutil.rmtree, tempfile.tempdir, True)
+
+
+class Targets(unittest.TestCase):
+	def test_base_forms_in(self):
+		# nouns Hunspell stores as stem + ending
+		for w in ('MEINUNG', 'WOHNUNG', 'ZEITUNG', 'KUPPLUNG', 'AUGE', 'KATZE', 'NOTE', 'MARKE'):
+			self.assertTrue(w in gen.TARGET, w)
+
+	def test_plurals_and_inflections_out(self):
+		for w in ('JAHRE', 'DINGE', 'GESETZE', 'GESETZES', 'HÜTE', 'GRÜNDE', 'THEMEN', 'ÄSTE', 'KÜHE',
+				'SCHIFFE', 'BRICHT', 'TRAF', 'GALT', 'EICH'):
+			self.assertFalse(w in gen.TARGET, w)
+
+	def test_verb_forms_listed_as_nouns_out(self):
+		# Wiktionary lists them as nouns too, Hunspell reads them as verb or adjective forms
+		for w in ('SCHAUTE', 'FÜHRE', 'NEUE', 'DEUTSCHE', 'NICHTS'):
+			self.assertFalse(w in gen.TARGET, w)
+
+	def test_infinitives_that_are_plurals_stay(self):
+		# TRAGEN, WARTEN are also some noun's plural; the verb wins
+		for w in ('TRAGEN', 'WARTEN', 'SUCHEN', 'FÜHREN'):
+			self.assertTrue(w in gen.TARGET, w)
+
+	def test_sharp_s_words(self):
+		# wordfreq folds ß into ss; the lexicon tries both (lexicon.py)
+		for w in ('STRASSE', 'GROSS', 'FUSS', 'WEISS'):
+			self.assertTrue(w in gen.LEX, w)
+		for w in ('STRASSE', 'FUSS'):
+			self.assertTrue(w in gen.TARGET, w)
+
+	def test_participles(self):
+		# without Hunspell's adjective flag too (0.2); infinitives in GE- stay
+		for w in ('GEKLICKT', 'GEGUCKT', 'GEHOLFEN', 'NACHGEGANGEN', 'ANGEDACHT'):
+			self.assertFalse(w in gen.TARGET, w)
+		for w in ('GEHÖREN', 'GEWINNEN', 'GESTATTEN', 'BEKANNT', 'GESUND'):
+			self.assertTrue(w in gen.TARGET, w)
+
+	def test_zu_infinitives(self):
+		# a rule instead of bonusonly.txt entries; hinzu- verbs of their own stay
+		for w in ('ANZULEGEN', 'ABZUSEHEN', 'AUFZUHÖREN', 'ZUZUGEBEN', 'HINZUZUFÜGEN'):
+			self.assertFalse(w in gen.TARGET, w)
+		for w in ('HINZUGEBEN', 'HINZUKOMMEN', 'ANZUG', 'AUSZUG'):
+			self.assertTrue(w in gen.TARGET, w)
+
+	def test_names(self):
+		self.assertTrue('FREUDE' in gen.TARGET)            # read as Freud + e, a noun all the same
+		for w in ('PRAGER', 'LONDONER', 'BERLINS', 'JOHANNES', 'DARMSTADT', 'BODENSEE'):
+			self.assertFalse(w in gen.LEX, w)
+		self.assertFalse('BACHMANN' in gen.TARGET)     # a compound Wiktionary lacks: a bonus word at most
+
+	def test_compounds(self):
+		self.assertTrue('BLEISTIFT' in gen.TARGET)         # a compound Wiktionary has
+		for w in ('BAHNHOFS', 'FACHKRÄFTEN', 'ZEITRAUMS', 'MITGLIEDERN'):
+			self.assertFalse(w in gen.TARGET, w)
+
+	def test_compound_parts_out(self):
+		# igerman98 keeps Zeige-, Sende- as compound parts; 0.1 took them for stems
+		for w in ('ZEIGE', 'SENDE', 'WERBE', 'PUNKTE', 'TEILE', 'GEISTER', 'ALTEN'):
+			self.assertFalse(w in gen.TARGET, w)
+
+	def test_short_imperatives(self):
+		# bonus words, never targets (0.2.2): LIEG was rejected on 2026-11-22
+		for w in ('LIEG', 'BEKOMM', 'VERLIER', 'TRENN', 'LERN'):
+			self.assertTrue(w in gen.LEX and w not in gen.TARGET, w)
+		# GEB, NEHM: gib, nimm; ABHOL, ANGEH: separable; ÖFFN, RECHN: needs -e; MÖCHT, BRÄUCHT: no
+		# imperative. The rule makes none of them (the word list has some as spoken first persons)
+		imp = {x for x, stem in gen.short_imperatives()}
+		for w in ('NEHM', 'ABHOL', 'ANGEH', 'MITBRING', 'ÖFFN', 'RECHN', 'MÖCHT', 'BRÄUCHT', 'BITT'):
+			self.assertFalse(w in imp, w)
+		for w in ('ÖFFN', 'RECHN'):
+			self.assertFalse(w in gen.LEX, w)
+
+	def test_allow_list(self):
+		# found when traced, never targets: sailing words the word list lacks
+		for w in ('BETING', 'VORSTAG', 'MEERRETTICH'):
+			self.assertTrue(w in gen.LEX and w not in gen.TARGET, w)
+		# LIEK (rejected on 2026-11-22) and its fellows are in the word list now
+		for w in ('LIEK', 'BRIE', 'GAFFEL', 'KLAMPE', 'FIEREN', 'SEEMEILE'):
+			self.assertTrue(w in gen.LEX, w)
+
+	def test_four_letter_bonus_only(self):
+		# 2026-11-22: GEIL, SOLI and others are words, never targets
+		for w in ('GEIL', 'SOLI', 'KITA', 'LIES', 'USER', 'ORAL', 'SARG'):
+			self.assertTrue(w in gen.LEX and w not in gen.TARGET, w)
+
+	def test_bad_from_data(self):
+		self.assertFalse(os.path.exists(os.path.join(HERE, 'disallow.txt')), 'disallow.txt belongs in the data folder')
+		self.assertTrue(gen.bad('NAZI') and gen.bad('NAZIS'))
+		self.assertFalse('NAZI' in gen.LEX)
+
+	def test_bad_exact(self):
+		# disallow-exact.txt: the word only, where a prefix would take real words with it
+		self.assertFalse(os.path.exists(os.path.join(HERE, 'disallow-exact.txt')), 'it belongs in the data folder')
+		self.assertTrue(gen.bad('ASSI') and gen.bad('TÜRK'))
+		self.assertFalse(gen.bad('ASSISTENT') or gen.bad('TÜRKE') or gen.bad('FISTEL'))
+
+
+class WordList(unittest.TestCase):
+	# the Scrabble-style word list is the base (lexicon.py); wordfreq and Hunspell fill its gaps
+	def test_words_hunspell_lacks(self):
+		# ZEDER was rejected on 2026-11-28: igerman98 lacks it; the word list has it
+		for w in ('ZEDER', 'MINZE', 'HUMMEL', 'REIHER', 'ILTIS', 'SCHLEHE'):
+			self.assertTrue(w in gen.LEX, w)
+
+	def test_rarer_simple_nouns(self):
+		# simple nouns down to NOUN_FLOOR; compounds and other words keep 3.0
+		for w in ('ZEDER', 'ILTIS', 'QUALLE', 'ERBSE'):
+			self.assertTrue(w in gen.TARGET, w)
+		self.assertLess(gen.LEX['ZEDER'][0], 3.0)
+
+	def test_names_the_list_lacks_or_holds(self):
+		# not in the list: no word (JAPAN, EUROPA, CHRISTIAN were targets of 0.2)
+		for w in ('JAPAN', 'EUROPA', 'CHRISTIAN', 'JOHANN'):
+			self.assertFalse(w in gen.LEX, w)
+		# in the list, but Wiktionary has them only as names
+		for w in ('LAURA', 'SEEHOFER', 'SOLINGEN'):
+			self.assertFalse(w in gen.LEX, w)
+
+	def test_gaps_of_the_list(self):
+		# the list lacks some verbs and attested compounds; the 0.2 lexicon's reading stays
+		for w in ('HINBEKOMMEN', 'APFELKUCHEN'):
+			self.assertTrue(w in gen.TARGET, w)
+
+	def test_inflections_from_the_list(self):
+		# every form is a word; targets stay base forms
+		for w in ('ZEDERN', 'SCHWÄCHST', 'BEKUNDE'):
+			self.assertTrue(w in gen.LEX and w not in gen.TARGET, w)
+
+	def test_pick_weight(self):
+		# off by default; on, common words weigh 1 and rare ones fade out
+		self.assertEqual(gen.pick_weight(1.0), 1.0)
+		sd, gen.PICK_SD = gen.PICK_SD, 0.4
+		try:
+			self.assertGreater(gen.pick_weight(4.0), 0.99)
+			self.assertAlmostEqual(gen.pick_weight(gen.PICK_MID), 0.5)
+			self.assertLess(gen.pick_weight(1.5), 0.01)
+		finally:
+			gen.PICK_SD = sd
+
+
+class Themes(unittest.TestCase):
+	def test_groups(self):
+		self.assertGreaterEqual(len(gen.THEMES), 50)
+		for name, window, words in gen.THEMES:
+			self.assertGreaterEqual(len(words), 8, name)
+			self.assertLessEqual(len(words), 14, name)
+
+	def test_theme_words_are_targets(self):
+		self.assertTrue(gen.THEME <= gen.TARGET)
+		for w in ('TULPE', 'MÖWE', 'DÜNE', 'BUCHE'):         # rare, or a verb form first: by hand
+			self.assertTrue(w in gen.THEME, w)
+
+	def test_windows(self):
+		import datetime
+		w = dict((n, win) for n, win, ws in gen.THEMES)['Advent']
+		self.assertTrue(gen.in_window(w, datetime.date(2026, 12, 3)))
+		self.assertFalse(gen.in_window(w, datetime.date(2027, 1, 3)))
+		self.assertTrue(gen.in_window(('12-01', '02-28'), datetime.date(2027, 1, 3)))
+
+
+class Seeds(unittest.TestCase):
+	def test_same_seed_same_board(self):
+		# tries only, no wall time; and no dependence on Python's hash seed
+		# the two hash seeds side by side
+		runs = [subprocess.Popen([sys.executable, os.path.join(HERE, 'gen.py'), '--board', '501', '--data', DATA],
+			stdout=subprocess.PIPE, text=True, env=dict(os.environ, PYTHONHASHSEED=hs, MAX_TRIES='300')) for hs in ('1', '2')]
+		ids = []
+		for p in runs:
+			out = p.communicate()[0]
+			self.assertEqual(p.returncode, 0)
+			ids.append(out.split('"id": "')[1][:11])
+		self.assertEqual(ids[0], ids[1])
+
+	def test_redo_changes_only_its_day(self):
+		# after a list fix only the days with a slip get new boards
+		import json, tempfile
+		out = tempfile.mkdtemp()
+		env = dict(os.environ, MAX_TRIES='150')
+		g = [sys.executable, os.path.join(HERE, 'gen.py'), '--data', DATA, '--out', out]
+		# the first run's explanations: the redo's are read below
+		subprocess.run(g + ['--days', '3', '--start', '2030-03-02'], capture_output=True, env=dict(env, NO_GLOSS='1'), check=True)
+		f = os.path.join(out, 'batch-2030-03-02.json')
+		before = json.load(open(f, encoding='utf-8'))['days']
+		subprocess.run(g + ['--redo', '2030-03-03'], capture_output=True, env=env, check=True)
+		after = json.load(open(f, encoding='utf-8'))['days']
+		self.assertEqual([d['id'] for d in after][::2], [d['id'] for d in before][::2])
+		self.assertNotEqual(after[1]['id'], before[1]['id'])
+		self.assertEqual(after[1]['redo'], 1)
+		self.assertEqual(after[1]['theme']['group'], before[1]['theme']['group'])
+		self.assertEqual(len({d['headline'] for d in after}), 3)
+		# the redo ends with the batch's word explanations (gloss.py)
+		idx = json.load(open(os.path.join(out, 'index.json'), encoding='utf-8'))['batches']
+		self.assertEqual(idx[0]['gloss'], 'gloss-2030-03-02.json')
+		words = json.load(open(os.path.join(out, idx[0]['gloss']), encoding='utf-8'))['words']
+		self.assertTrue({w for d in after for w in list(d['targets']) + d['bonus']} <= set(words))
+		# and the index names both files' sums, the redone batch's and its explanations'
+		self.assertEqual(idx[0]['sha256'], {'batch-2030-03-02.json': sha256_of(f), 'gloss-2030-03-02.json': sha256_of(out, idx[0]['gloss'])})
+
+
+class Cores(unittest.TestCase):
+	def test_core(self):
+		# targets holding the word, plus those holding it not at their start
+		self.assertEqual(gen.core(['POST', 'POSTEN', 'VORPOSTEN', 'APOSTEL', 'HAUS']), 5)
+		self.assertEqual(gen.core(['HAUS', 'HAUSTÜR', 'BAUM']), 1)
+		self.assertEqual(gen.core(['HAUS', 'BAUM']), 0)
+
+	def test_score_rewards_a_core(self):
+		base = ['HAUS', 'BAUM', 'TIER', 'MAUS', 'LAMPE', 'STUHL', 'TISCH']
+		a = gen.score(base + ['POST', 'POSTEN', 'APOSTEL'], {})
+		b = gen.score(base + ['POST', 'RAST', 'KISTE'], {})
+		self.assertEqual(a - b, gen.CORE_W * 3)            # the core's 3 points (POSTEN, APOSTEL: families of their own)
+
+	def test_redo_jobs(self):
+		# days in parallel: no headline or theme pair twice, and a second run gives the same boards
+		import json, shutil, tempfile
+		out = tempfile.mkdtemp()
+		env = dict(os.environ, MAX_TRIES='100', NO_GLOSS='1')      # no explanations: none read here
+		g = [sys.executable, os.path.join(HERE, 'gen.py'), '--data', DATA]
+		subprocess.run(g + ['--out', out, '--days', '4', '--start', '2030-04-01'], capture_output=True, env=env, check=True)
+		days = '2030-04-01,2030-04-02,2030-04-03,2030-04-04'
+		ids = []
+		# the two runs side by side, a process per day each
+		runs = []
+		for k in range(2):
+			o = tempfile.mkdtemp(); shutil.rmtree(o); shutil.copytree(out, o)
+			runs.append((o, subprocess.Popen(g + ['--out', o, '--redo', days, '--jobs', '4'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)))
+		for o, p in runs:
+			stdout = p.communicate()[0]
+			self.assertEqual(p.returncode, 0, stdout)
+			self.assertIn('round 1: 4 days', stdout)
+			after = json.load(open(os.path.join(o, 'batch-2030-04-01.json'), encoding='utf-8'))['days']
+			self.assertEqual([d['redo'] for d in after], [1] * 4)
+			self.assertEqual(len({d['headline'] for d in after}), 4)
+			pairs = [p for d in after for p in gen.pairs_of(d['theme']['words'])]
+			self.assertEqual(len(pairs), len(set(pairs)))
+			ids.append([d['id'] for d in after])
+		self.assertEqual(ids[0], ids[1])
+
+
+class Kopfnuss(unittest.TestCase):
+	"""gen.py --kopfnuss: the rare words' rules, the plan that hands them out, and every served day's
+	Kopfnuss ("kn"; no rare word is written here: players read this repository)"""
+	PUZZLES = os.path.join(HERE, '..', 'puzzles')
+
+	def served(self):
+		"""[(batch, its gloss words, day)] for every day of the served batches"""
+		import json
+		out = []
+		for fn, b in gen.batches(self.PUZZLES):
+			g = json.load(open(os.path.join(self.PUZZLES, f"gloss-{b['start']}.json"), encoding='utf-8'))['words']
+			out += [(b, g, d) for d in b['days']]
+		return out
+
+	def test_rare_rules(self):
+		for w in ('HAUS', 'KATZE', 'ZEDER'):             # targets: never the rare word
+			self.assertFalse(gen.rare_ok(w), w)
+		self.assertFalse(gen.rare_ok('XYZQ'))           # not in the lexicon
+		rare = [w for w in gen.LEX if gen.rare_ok(w)]
+		self.assertGreater(len(rare), 100)
+		for w in rare:
+			self.assertTrue(4 <= len(w) <= 9 and w in gen.NOUNS and w not in gen.TARGET, w)
+			self.assertLess(gen.LEX[w][0], gen.KN_ZIPF)
+		# kopfnuss-skip.txt: never handed out, though the lexicon's rules would take them
+		for w in gen.KN_SKIP:
+			self.assertFalse(gen.rare_ok(w), w)
+			self.assertTrue(gen.rare_ok(w, skip=False), w)
+
+	def test_rare_meaning(self):
+		ok = gen.rare_gloss_ok
+		self.assertTrue(ok('BAUM', [['Baum', 'Substantiv', ['[1] eine Pflanze']]]))
+		self.assertTrue(ok('STRASSE', [['Straße', 'Substantiv', ['[1] ein Weg']]]))
+		self.assertFalse(ok('BAUM', None))
+		self.assertFalse(ok('BAUM', [['Baum', 'Verb', ['[1] x']]]))                   # no noun
+		self.assertFalse(ok('BÄUME', [['Baum', 'Substantiv', ['[1] x']]]))            # a base form's
+		self.assertFalse(ok('BAUM', [['Baum', 'Substantiv', ['[1] abwertend: x']]]))
+		self.assertFalse(ok('BAUM', [['Baum', 'Substantiv', ['[1] x']], ['Baum', 'Adjektiv', ['[2] abwertend: y']]]))
+		# a people, a nation, a faith: by the first meaning
+		for m in ('[1] Staatsbürger von X', '[1] Einwohner von X', '[1] Angehöriger eines Volkes',
+				'[1] Anhänger des X', '[1] Person, die dem X anhängt', '[1] ein germanischer Volksstamm',
+				'[1] Person, die aus der X stammt'):
+			self.assertFalse(ok('BAUM', [['Baum', 'Substantiv', [m]]]), m)
+		self.assertTrue(ok('BAUM', [['Baum', 'Substantiv', ['[1] Folie aus Zinn', '[2] Einwohner']]]))
+		# German Wikipedia's lead, for a word Wiktionary lacks: the article may be the word's own only
+		self.assertTrue(ok('ZWERGAAL', [['Aal', 'Substantiv', ['ein Fisch'], 'Wikipedia']]))      # the article a redirect leads to
+		self.assertFalse(ok('ZWERGAAL', [['Aal', 'Substantiv', ['ein Fisch']]]))
+
+	def test_plan(self):
+		import datetime
+		# made-up words: never used first, in the given order; then the one used longest ago, at least
+		# KN_GAP days after its last use; with none that free the gap shrinks by KN_GAP_STEP
+		day = lambda k: (datetime.date(2030, 1, 1) + datetime.timedelta(k)).isoformat()
+		plan = gen.kn_plan([day(50 * k) for k in range(6)], ['A', 'B', 'C'], {}, set())
+		self.assertEqual([(w, n) for _, w, n, _ in plan], [('A', 1), ('B', 1), ('C', 1), ('A', 2), ('B', 2), ('C', 2)])
+		self.assertEqual([s for *_, s in plan], [None, None, None, 150, 150, 150])
+		plan = gen.kn_plan([day(0), day(50), day(100)], ['A', 'B'], {}, set())
+		self.assertEqual([(w, s) for _, w, _, s in plan], [('A', None), ('B', None), ('A', 100)], 'the gap down to 100')
+		plan = gen.kn_plan([day(0), day(1)], ['A', 'B', 'C'], {'A': ['2029-12-01'], 'B': ['2029-06-01']}, {'C'})
+		self.assertEqual([(w, n, s) for _, w, n, s in plan], [('B', 2, 214), ('A', 2, 32)], 'C has no board: never; short: the gap shrinks')
+		with self.assertRaises(SystemExit): gen.kn_plan([day(0)], ['A'], {}, {'A'})
+		with self.assertRaises(SystemExit): gen.kn_plan([day(0), day(3)], ['A'], {}, set())   # never back within 10 days
+
+	def test_every_day_by_the_rules(self):
+		import datetime as dt
+		days = self.served()
+		self.assertTrue(days)
+		last = {}
+		for b, g, d in days:
+			k = d.get('kn')
+			self.assertTrue(k, d['date'])
+			w = k['rare']
+			self.assertTrue(gen.rare_ok(w), d['date'])
+			self.assertTrue(gen.rare_gloss_ok(w, g.get(w)), d['date'])
+			self.assertEqual([x for x in k['targets'] if x not in gen.TARGET], [w], d['date'])
+			self.assertTrue(gen.KN_LINES <= len(k['edges']) <= gen.KN_MAXLINES, d['date'])
+			self.assertGreater(gen.draft3({tuple(e) for e in k['edges']}, {x: t['paths'] for x, t in k['targets'].items()}), gen.KN_CAP, d['date'])
+			self.assertNotEqual(k['id'], d['id'])
+			day = dt.date.fromisoformat(d['date'])
+			# the served year goes round the words once: the gap's minimum is never reached
+			if w in last: self.assertGreaterEqual((day - last[w]).days, gen.KN_GAP, d['date'])
+			last[w] = day
+		self.assertEqual(len({d['kn']['id'] for _, _, d in days}), len(days))
+
+	def test_same_seed_same_board(self):
+		# a Kopfnuss again from its rare word and its seed (the batch's seed, the word, its use)
+		import hunbonus
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		b, _, d = self.served()[0]
+		k = d['kn']
+		uses = sorted(x['date'] for x in b['days'] if x['kn']['rare'] == k['rare'])
+		self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], uses.index(d['date']) + 1, k.get('redo', 0)))
+		again = gen.kn_board(k['rare'], k['seed'])
+		again.pop('tries')
+		self.assertEqual(again, {x: v for x, v in k.items() if x != 'redo'})
+
+
+class Gloss(unittest.TestCase):
+	import gloss
+
+	def sense(self, g, n='1', tags=(), raw=(), form=None):
+		s = {'glosses': g if isinstance(g, list) else [g], 'sense_index': n, 'tags': list(tags), 'raw_tags': list(raw)}
+		if form: s['tags'].append('form-of'); s['form_of'] = [{'word': form}]
+		return s
+
+	def test_key(self):
+		self.assertEqual(self.gloss.key('Straße'), 'STRASSE')
+		self.assertEqual(self.gloss.key('GRÖẞE'), 'GRÖSSE')
+		self.assertEqual(self.gloss.key('Bär'), 'BÄR')
+
+	def test_meaning(self):
+		m = self.gloss.meaning
+		self.assertEqual(m(self.sense('Gebäude', '2', ['colloquial', 'figurative', 'transitive'])),
+			'[2] umgangssprachlich, übertragen: Gebäude')
+		self.assertEqual(m(self.sense(['Teil', 'Unterseite eines Schiffs'], '4a')), '[4a] Unterseite eines Schiffs')
+		self.assertEqual(m(self.sense('Frucht der Pflanze,^([1]) die wie unter ^([2]) gilt;')),
+			'[1] Frucht der Pflanze, die wie unter [2] gilt')
+		for t in ('vulgar', 'impolite', 'no-gloss'): self.assertIsNone(m(self.sense('x', tags=[t])), t)
+		self.assertIsNone(m(self.sense('x', raw=['beleidigend'])))
+		self.assertIsNone(m(self.sense('x', tags=['derogatory'])))
+		self.assertEqual(m(self.sense('x', tags=['derogatory']), last=True), '[1] abwertend: x')
+		# derogatory by the text alone: out too, and no second label when it is the last
+		self.assertIsNone(m(self.sense('abwertend für ein Getränk', '2', ['casual'])))
+		self.assertEqual(m(self.sense('abwertende Bezeichnung für x', '2', ['casual']), last=True),
+			'[2] salopp: abwertende Bezeichnung für x')
+		self.assertEqual(m(self.sense('Szene, ein abwertender Vorgang', '3')), '[3] Szene, ein abwertender Vorgang')
+		long = m(self.sense('wort ' * 60, ''))
+		self.assertTrue(len(long) <= self.gloss.MAX_CHARS and long.endswith('wort…'), long)
+
+	def test_explain(self):
+		ex = self.gloss.explain
+		haus = {'word': 'Haus', 'pos_title': 'Substantiv', 'senses': [self.sense(f'b{i}', str(i)) for i in range(1, 7)]}
+		form = {'word': 'Häuser', 'pos_title': 'Deklinierte Form', 'senses': [self.sense('Plural', '', form='Haus')]}
+		hau = {'word': 'Haus', 'pos_title': 'Deklinierte Form', 'senses': [self.sense('Genitiv', '', form='Hau')]}
+		self.assertEqual(ex([form], {'Haus': [haus]}), ([['Haus', 'Substantiv', ['[1] b1', '[2] b2', '[3] b3', '[4] b4']]], 'base'))
+		# an own entry wins over a form-of line of the same word
+		self.assertEqual(ex([haus, hau], {'Hau': [haus]})[1], 'own')
+		self.assertEqual(ex([], {}), (None, 'none'))
+		# derogatory only when nothing else; vulgar never
+		mies = {'word': 'mies', 'pos_title': 'Adjektiv', 'senses': [self.sense('schlecht', tags=['derogatory'])]}
+		self.assertEqual(ex([mies], {})[0], [['mies', 'Adjektiv', ['[1] abwertend: schlecht']]])
+		both = dict(mies, senses=mies['senses'] + [self.sense('gut', '2')])
+		self.assertEqual(ex([both], {})[0], [['mies', 'Adjektiv', ['[2] gut']]])
+		self.assertEqual(ex([dict(mies, senses=[self.sense('x', tags=['vulgar'])])], {}), (None, 'none'))
+		self.assertEqual(len(ex([haus] * 5, {})[0]), self.gloss.MAX_ENTRIES)
+
+	def test_index(self):
+		# the dump's German lines by key, in the dump's order; made anew when the dump changes
+		import gzip, json, tempfile
+		d = tempfile.mkdtemp()
+		path = os.path.join(d, 'dump.jsonl.gz')
+		def dump(entries):
+			with gzip.open(path, 'wt', encoding='utf-8') as f:
+				for e in entries: f.write(json.dumps(e, ensure_ascii=False) + '\n')
+		e = lambda w, lang='de', n=1: {'word': w, 'lang_code': lang, 'n': n}
+		dump([e('Straße'), e('Strasse', n=2), e('Straße', 'en'), e('Haus'), e('Straße', n=3)])
+		ix = self.gloss.Index(path)
+		got = lambda k, w=None: [json.loads(l)['n'] for l in ix.lines(k, w)]
+		self.assertEqual(got('STRASSE'), [1, 2, 3])
+		self.assertEqual(got('STRASSE', 'Straße'), [1, 3])
+		self.assertEqual(got('BAUM'), [])
+		dump([e('Baum')])
+		self.assertEqual([json.loads(l)['word'] for l in self.gloss.Index(path).lines('BAUM')], ['Baum'])
+
+	@unittest.skipUnless(os.path.exists(os.path.join(DATA, 'dewiktionary-2026-11-01.jsonl.gz')), 'no Wiktionary dump')
+	def test_batch_coverage_and_same_bytes(self):
+		# the batch of 2026-12-12 by the rules: nearly every target, most bonus words; a second run
+		# gives the files in puzzles/ byte for byte
+		import json, shutil, tempfile
+		out = tempfile.mkdtemp()
+		puz = os.path.join(HERE, '..', 'puzzles')
+		for f in os.listdir(puz): shutil.copy(os.path.join(puz, f), out)
+		for f in os.listdir(out):
+			if f.startswith('gloss-'): os.remove(os.path.join(out, f))
+		self.gloss.run(out, DATA)
+		for f in sorted(os.listdir(puz)):
+			with open(os.path.join(puz, f), 'rb') as x, open(os.path.join(out, f), 'rb') as y:
+				self.assertEqual(x.read(), y.read(), f)
+		b = json.load(open(os.path.join(puz, 'batch-2026-12-12.json'), encoding='utf-8'))
+		g = json.load(open(os.path.join(puz, 'gloss-2026-12-12.json'), encoding='utf-8'))['words']
+		T = {w for d in b['days'] for w in d['targets']}
+		B = {w for d in b['days'] for w in d['bonus']} - T
+		self.assertGreaterEqual(sum(1 for w in T if g[w]), 2156)
+		self.assertGreaterEqual(sum(1 for w in B if g[w]), 3315)
+
+
+class Preview(unittest.TestCase):
+	"""gen/preview.py: fresh boards apart from puzzles/, a site copy, the server"""
+	PUZZLES = os.path.join(HERE, '..', 'puzzles')
+
+	def snapshot(self):
+		import hashlib
+		return {fn: hashlib.sha1(open(os.path.join(self.PUZZLES, fn), 'rb').read()).hexdigest()
+			for fn in sorted(os.listdir(self.PUZZLES))}
+
+	def test_boards_and_site(self):
+		import datetime, json, tempfile, hunbonus, preview
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		before = self.snapshot()
+		tries, gen.MAX_TRIES = gen.MAX_TRIES, 150
+		try:
+			today = datetime.date(2027, 3, 2)
+			batch = preview.make_batch(2, 7, self.PUZZLES, today=today, log=lambda s: None)
+			again = preview.make_batch(2, 7, self.PUZZLES, today=today, log=lambda s: None)
+		finally:
+			gen.MAX_TRIES = tries
+		self.assertEqual([d['date'] for d in batch['days']], ['2027-03-01', '2027-03-02'])
+		self.assertEqual([d['id'] for d in batch['days']], [d['id'] for d in again['days']])   # a seed, the same boards
+		avoid, pairs = preview.used(self.PUZZLES)
+		for d in batch['days']:
+			self.assertNotIn(d['headline'], avoid)             # no real day's headline shown early
+			self.assertFalse(gen.pairs_of(d['theme']['words']) & pairs)
+		srv = tempfile.mkdtemp()
+		site = preview.write_site(srv, batch)
+		site = preview.write_site(srv, batch)                  # a second run replaces the first
+		self.assertEqual(sorted(os.listdir(srv)), ['wortnest'])
+		idx = json.load(open(os.path.join(site, 'puzzles', 'index.json'), encoding='utf-8'))
+		self.assertEqual(idx['batches'], [{'file': 'batch-2027-03-01.json', 'start': '2027-03-01', 'days': 2}])
+		self.assertEqual(sorted(os.listdir(os.path.join(site, 'puzzles'))), ['batch-2027-03-01.json', 'index.json'])
+		# not archived: the worker runs as "dev", network first, so a new board shows on reload
+		self.assertIn("'$Format:%h$'", open(os.path.join(site, 'sw.js'), encoding='utf-8').read())
+		for f in ('index.html', 'src/ui/app.js', 'vendor/xxl-scorer/src/ui/debug.js', 'icons/icon-192.png'):
+			self.assertTrue(os.path.isfile(os.path.join(site, f)), f)
+		# the recorder: in the copy only, before the page's script; the repository's page has none
+		html = open(os.path.join(site, 'index.html'), encoding='utf-8').read()
+		self.assertIn('<script src="preview-record.js"></script>\n' + preview.APP_TAG, html)
+		self.assertIn(preview.RECORD_PATH, open(os.path.join(site, 'preview-record.js'), encoding='utf-8').read())
+		self.assertNotIn('preview-record', open(os.path.join(HERE, '..', 'index.html'), encoding='utf-8').read())
+		self.assertEqual(self.snapshot(), before)               # puzzles/ untouched
+		# --show: a recorded game on a preview board, word by word; games on other boards left out
+		boards = os.path.join(srv, 'boards.json'); record = os.path.join(srv, 'record.json')
+		preview.remember(boards, batch)
+		d = batch['days'][1]; w = sorted(d['targets'])[0]
+		json.dump({'games': [{'puzzle': 'b00000000000', 'events': []}, {'puzzle': d['id'], 'startedAt': '2027-03-02T10:00:00Z',
+			'events': [{'t': 0, 'ty': 'start'}, {'t': 4200, 'ty': 'word', 'w': w, 'res': 'target', 'path': [0, 1, 2, 3]},
+				{'t': 9000, 'ty': 'hint', 'w': w, 'k': 1}]}], 'current': {}}, open(record, 'w', encoding='utf-8'))
+		text = preview.show(preview.fetch_json(1, preview.RECORD_PATH, record), preview.fetch_json(1, preview.BOARDS_PATH, boards))
+		self.assertTrue(text.startswith(f"2027-03-02 {d['id']}"), text)
+		self.assertIn(f'0:04  {w}', text)
+		self.assertIn('0:09  hint', text)
+		self.assertNotIn(f' {w} ', text.split('not found:')[1] + ' ')
+		self.assertNotIn('b00000000000', text)
+
+	def test_server(self):
+		import tempfile, threading, urllib.error, urllib.request, preview
+		srv = tempfile.mkdtemp()
+		os.makedirs(os.path.join(srv, 'wortnest', 'src'))
+		open(os.path.join(srv, 'wortnest', 'src', 'a.js'), 'w').write('export {};\n')
+		record = os.path.join(srv, 'record.json')
+		s = preview.make_server(srv, 0, 'right', record)
+		t = threading.Thread(target=s.serve_forever); t.start()
+		base = f'http://127.0.0.1:{s.server_address[1]}'
+		try:
+			with urllib.request.urlopen(base + '/wortnest/src/a.js') as r:
+				self.assertEqual(r.headers['Content-Type'], 'text/javascript')   # module scripts need it
+				self.assertEqual(r.headers['Cache-Control'], 'no-cache')
+			# the record: only from the page's own origin, only JSON
+			post = lambda body, origin: urllib.request.urlopen(urllib.request.Request(base + preview.RECORD_PATH,
+				data=body, method='POST', headers={'Origin': origin}))
+			self.assertEqual(post(b'{"games": []}', base).status, 204)
+			self.assertEqual(open(record).read(), '{"games": []}')
+			# read back through the server: --show works from a shell with another temp folder
+			port = s.server_address[1]
+			self.assertEqual(preview.fetch_json(port, preview.RECORD_PATH, None), {'games': []})
+			with self.assertRaises(urllib.error.HTTPError) as e: urllib.request.urlopen(base + preview.BOARDS_PATH)
+			self.assertEqual(e.exception.code, 404)                  # no boards.json yet
+			for body, origin, code in ((b'{"x": 1}', 'http://elsewhere.example', 403), (b'{"x": 1}', None, 403), (b'not json', base, 400)):
+				with self.assertRaises(urllib.error.HTTPError) as e:
+					post(body, origin) if origin else urllib.request.urlopen(urllib.request.Request(base + preview.RECORD_PATH, data=body, method='POST'))
+				self.assertEqual(e.exception.code, code)
+			self.assertEqual(open(record).read(), '{"games": []}')
+			stop = lambda tok: urllib.request.urlopen(urllib.request.Request(base + preview.STOP_PATH, data=tok, method='POST'))
+			with self.assertRaises(urllib.error.HTTPError) as e: stop(b'wrong')
+			self.assertEqual(e.exception.code, 403)
+			self.assertEqual(stop(b'right').status, 204)
+			t.join(5)
+			self.assertFalse(t.is_alive())
+		finally:
+			if t.is_alive(): s.shutdown()
+			s.server_close()
+
+
+class Cap(unittest.TestCase):
+	def test_draft3_as_the_page(self):
+		"""the page's expected time (src/core/timing.js) on the test fixture: 370.693 s at factor 1"""
+		import json
+		with open(os.path.join(HERE, '..', 'tests', 'fixtures', 'day-2026-11-26.json'), encoding='utf-8') as f:
+			d = json.load(f)
+		t = gen.draft3({tuple(e) for e in d['edges']}, {w: x['paths'] for w, x in d['targets'].items()})
+		self.assertAlmostEqual(t, 370.693, places=2)
+		self.assertGreater(t, gen.HARD_CAP, 'that day (2026-11-26) was one past the cap')
+
+
+class Check(unittest.TestCase):
+	"""gen/check.py on a copy of the served batch cut to its first days, broken one way at a time:
+	each break its message and exit 1. check.py runs in this process with gen.load stubbed (the
+	lexicon is loaded already). No word is named here: players read this repository."""
+	PUZZLES = os.path.join(HERE, '..', 'puzzles')
+	DAYS = 8
+
+	@classmethod
+	def setUpClass(cls):
+		import json
+		idx = json.load(open(os.path.join(cls.PUZZLES, 'index.json'), encoding='utf-8'))
+		cls.entry = idx['batches'][0]
+		b = json.load(open(os.path.join(cls.PUZZLES, cls.entry['file']), encoding='utf-8'))
+		b['days'] = b['days'][:cls.DAYS]
+		cls.batch = b
+		cls.gloss = json.load(open(os.path.join(cls.PUZZLES, cls.entry['gloss']), encoding='utf-8'))
+		cls.ruled = [k for k, d in enumerate(b['days']) if d['date'] >= gen.rules_from()]
+
+	def copy(self):
+		"""(batch, index, gloss) to break, deep copies"""
+		import copy
+		idx = {'v': 1, 'batches': [dict({k: v for k, v in self.entry.items() if k != 'sha256'}, days=self.DAYS)]}
+		return copy.deepcopy(self.batch), idx, copy.deepcopy(self.gloss)
+
+	def run_check(self, batch, idx, gloss, extra=(), more=None):
+		"""check.py --puzzles <a temp folder with these> -> (exit code, output)"""
+		import contextlib, io, json, runpy, shutil, tempfile
+		d = tempfile.mkdtemp()
+		files = dict(more or {}, **{self.entry['file']: batch, 'index.json': idx})
+		if gloss is not None: files[self.entry['gloss']] = gloss
+		try:
+			for fn, x in files.items():
+				with open(os.path.join(d, fn), 'w', encoding='utf-8') as f: json.dump(x, f, ensure_ascii=False)
+			# an entry without sums gets those of the files as written (a test that breaks them sets its own)
+			for i in idx['batches']:
+				if 'sha256' not in i:
+					i['sha256'] = {f: sha256_of(d, f) for f in (i['file'], i.get('gloss')) if f and os.path.exists(os.path.join(d, f))}
+			with open(os.path.join(d, 'index.json'), 'w', encoding='utf-8') as f: json.dump(idx, f, ensure_ascii=False)
+			argv, load, buf = sys.argv, gen.load, io.StringIO()
+			sys.argv = ['check.py', '--puzzles', d, '--data', DATA] + list(extra)
+			gen.load = lambda data: None
+			try:
+				with contextlib.redirect_stdout(buf):
+					try:
+						runpy.run_path(os.path.join(HERE, 'check.py'), run_name='__main__')
+						code = 0
+					except SystemExit as e:
+						code = e.code
+			finally:
+				sys.argv, gen.load = argv, load
+			return code, buf.getvalue()
+		finally:
+			shutil.rmtree(d)
+
+	def broken(self, regex, b, idx, g, **kw):
+		code, out = self.run_check(b, idx, g, **kw)
+		self.assertEqual(code, 1, out)
+		self.assertRegex(out, regex)
+		self.assertIn('check: FAILED', out)
+
+	def test_ok(self):
+		code, out = self.run_check(*self.copy())
+		self.assertEqual(code, 0, out)
+		self.assertIn(f"{self.entry['file']}: {self.DAYS} days checked (1 as played", out)
+		self.assertIn(f"{self.DAYS} Kopfnüsse checked", out)
+
+	def test_days(self):
+		k, j = self.ruled[1], self.ruled[2]
+		b, idx, g = self.copy(); b['days'][k]['date'] = b['days'][j]['date']
+		self.broken(rf'day {k} of the batch should be', b, idx, g)
+		# the cap: a day with its Kopfnuss's board (hard by the rules) is over it
+		b, idx, g = self.copy(); d = b['days'][k]
+		d['edges'], d['targets'] = d['kn']['edges'], d['kn']['targets']
+		self.broken(rf"{d['date']}: expected \d+ s, over the cap of {gen.HARD_CAP} s", b, idx, g)
+
+	def test_headlines_and_themes(self):
+		plain = [k for k in self.ruled if not self.batch['days'][k].get('easy')]
+		k, j = plain[1], plain[0]
+		b, idx, g = self.copy(); b['days'][k]['headline'] = b['days'][j]['headline']
+		self.broken(r'headline \S+ again \(first ', b, idx, g)
+		b, idx, g = self.copy(); b['days'][k]['theme'] = b['days'][j]['theme']
+		self.broken(r'theme pair \S+\+\S+ again \(first ', b, idx, g)
+		b, idx, g = self.copy(); del b['days'][k]['theme']
+		self.broken(rf"{b['days'][k]['date']}: no theme", b, idx, g)
+		b, idx, g = self.copy(); b['days'][k]['theme']['group'] = 'Keine solche Gruppe'
+		self.broken(r'theme group Keine solche Gruppe not in themes.txt', b, idx, g)
+		b, idx, g = self.copy(); th = b['days'][k]['theme']; th['words'] = th['words'][:1]
+		self.broken(r'not 2-3 of its words as targets', b, idx, g)
+		three = [k for k in self.ruled if len(self.batch['days'][k]['theme']['words']) == 3]
+		self.assertTrue(three, 'a day with three theme words in the copy')
+		b, idx, g = self.copy(); th = b['days'][three[0]]['theme']; th['words'] = th['words'][:2]
+		self.broken(r'recorded .*, the board has more of its words', b, idx, g)
+		# an easy day's headline needs its two parts as targets
+		b, idx, g = self.copy(); d = b['days'][k]
+		d['easy'] = True; d['headline'] = next(w for w in sorted(d['targets']) if not gen.split_compound(w))
+		self.broken(r'headline \S+ without its parts', b, idx, g)
+
+	def test_words(self):
+		k = self.ruled[0]
+		stop = min(gen.STOP)
+		for word, regex in ((stop, r'is on bonusonly.txt'), ('QXQXQ', r'QXQXQ not in the lexicon')):
+			b, idx, g = self.copy(); t = b['days'][k]['targets']
+			t[word] = dict(next(iter(t.values())))            # a real target's paths: the cap check reads them
+			self.broken(regex, b, idx, g)
+		b, idx, g = self.copy(); b['days'][k]['bonus'].append('NAZIS')
+		self.broken(r'NAZIS matches disallow.txt', b, idx, g)
+		# allow.txt: a sailing word that turned into a target
+		b, idx, g = self.copy()
+		gen.TARGET.add('BETING')
+		try:
+			self.broken(r'allow list: BETING is not a bonus word', b, idx, g)
+		finally:
+			gen.TARGET.discard('BETING')
+
+	def test_index_and_gloss(self):
+		import copy, datetime
+		f = self.entry['file']
+		b, idx, g = self.copy(); idx['batches'][0]['days'] += 1
+		self.broken(rf'index.json: {f} has {self.DAYS} days, not {self.DAYS + 1}', b, idx, g)
+		b, idx, g = self.copy()
+		self.broken(r'index.json lists .*, the folder has', b, idx, g, more={'batch-2099-01-01.json': b})
+		# a second batch that starts inside the first
+		b, idx, g = self.copy(); b2 = copy.deepcopy(b)
+		b2['start'] = b['days'][3]['date']
+		for d in b2['days']: d['date'] = str(datetime.date.fromisoformat(d['date']) + datetime.timedelta(3))
+		fn2 = f"batch-{b2['start']}.json"
+		idx['batches'].append({'file': fn2, 'start': b2['start'], 'days': self.DAYS, 'gloss': self.entry['gloss']})
+		self.broken(rf'index.json: {fn2} starts {b2["start"]}, the batch before ends', b, idx, g, more={fn2: b2})
+		b, idx, g = self.copy(); del idx['batches'][0]['gloss']
+		self.broken(rf'index.json: {f} has no gloss file', b, idx, g)
+		b, idx, g = self.copy()
+		self.broken(rf"{f}'s gloss file \S+ is missing", b, idx, None)
+		b, idx, g = self.copy(); g['batch'] = 'batch-2099-01-01.json'
+		self.broken(rf'not the gloss file of {f}', b, idx, g)
+		b, idx, g = self.copy(); del g['words'][sorted(b['days'][1]['bonus'])[0]]
+		self.broken(rf'1 words of {f} missing', b, idx, g)
+		b, idx, g = self.copy(); g['pad'] = os.urandom(800 * 1024).hex()
+		self.broken(r'KiB gzip, over 512 KiB', b, idx, g)
+
+	def test_sums(self):
+		# the sha256 the service worker compares: each file's, of its bytes, nothing else named
+		import hashlib, json
+		f, gn = self.entry['file'], self.entry['gloss']
+		real = lambda x: hashlib.sha256(json.dumps(x, ensure_ascii=False).encode()).hexdigest()
+		b, idx, g = self.copy(); idx['batches'][0]['sha256'] = {f: '0' * 64, gn: real(g)}
+		self.broken(rf"index.json: {f}'s sha256 of {f} is off \(gen/gloss.py --sha256\)", b, idx, g)
+		b, idx, g = self.copy(); b['days'][0]['seed'] = -1; idx['batches'][0]['sha256'] = {f: real(self.batch), gn: real(g)}
+		self.broken(rf"sha256 of {f} is off", b, idx, g)
+		b, idx, g = self.copy(); idx['batches'][0]['sha256'] = {f: real(b)}
+		self.broken(rf"index.json: {f}'s sha256 of {gn} is missing", b, idx, g)
+		b, idx, g = self.copy(); idx['batches'][0]['sha256'] = {f: real(b), gn: real(g), 'batch-2099-01-01.json': '0' * 64}
+		self.broken(r"sha256 names other files: \['batch-2099-01-01.json'\]", b, idx, g)
+		b, idx, g = self.copy(); idx['batches'][0]['sha256'] = {f: real(b), gn: real(g)}
+		code, out = self.run_check(b, idx, g)
+		self.assertEqual(code, 0, out)
+
+	def test_kopfnuss(self):
+		k = self.ruled[0]
+		tag = f"{self.batch['days'][k]['date']} Kopfnuss"
+		b, idx, g = self.copy(); del b['days'][k]['kn']
+		self.broken(rf'{tag}: none \(gen.py --kopfnuss\)', b, idx, g)
+		b, idx, g = self.copy(); b['days'][k]['kn']['id'] = 'b00000000000'
+		self.broken(rf"{tag}: id is not the board's", b, idx, g)
+		b, idx, g = self.copy(); kn = b['days'][k]['kn']
+		del kn['targets'][next(w for w in sorted(kn['targets']) if w != kn['rare'])]
+		self.broken(rf'{tag}: targets or lines are not what the board traces', b, idx, g)
+		b, idx, g = self.copy(); kn = b['days'][k]['kn']
+		kn['rare'] = next(w for w in sorted(kn['targets']) if w != kn['rare'])
+		self.broken(rf'{tag}: \S+ is no rare word by the rules', b, idx, g)
+		b, idx, g = self.copy(); g['words'][b['days'][k]['kn']['rare']] = None
+		self.broken(rf'{tag}: \S+ without a usable meaning', b, idx, g)
+		b, idx, g = self.copy(); del g['words'][sorted(b['days'][k]['kn']['bonus'])[0]]
+		self.broken(rf'{tag}: \S+ has no key in the gloss file', b, idx, g)
+		b, idx, g = self.copy(); t = b['days'][k]['kn']['targets']; t[min(gen.STOP)] = dict(next(iter(t.values())))
+		self.broken(rf'{tag}: a target is on bonusonly.txt', b, idx, g)
+		# not a full board: node 0 cut off, the rest as the board then traces (id and targets agree)
+		b, idx, g = self.copy(); kn = b['days'][k]['kn']
+		edges = {tuple(e) for e in kn['edges'] if 0 not in e}
+		e2, t2, _, _ = gen.evaluate(kn['letters'], edges, {kn['rare']})
+		kn['edges'] = sorted(list(e) for e in e2); kn['id'] = gen.board_id(kn['letters'], e2)
+		kn['targets'] = {w: dict(kn['targets'][w], paths=p) for w, p in t2.items()}
+		self.broken(rf'{tag}: not a full board', b, idx, g)
+
+	def test_bonus_lists(self):
+		# --bonus: a stored bonus list against today's lists (a short copy: every board is traced)
+		import hunbonus
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		b, idx, g = self.copy()
+		b['days'] = b['days'][:self.ruled[0] + 1]; idx['batches'][0]['days'] = len(b['days'])
+		code, out = self.run_check(b, idx, g, extra=['--bonus', '--jobs', '1'])
+		self.assertEqual(code, 0, out)
+		self.assertIn(f"{len(b['days']) * 2 - self.ruled[0]} bonus lists checked", out)
+		d = b['days'][self.ruled[0]]
+		gone = d['bonus'].pop(0); d['bonus'].append('QXQXQ')
+		self.broken(rf"{d['date']}: bonus list off: \+\['{gone}'\] -\['QXQXQ'\]", b, idx, g, extra=['--bonus', '--jobs', '1'])
+
+
+def served_copy(days, strip_kn=False):
+	"""a temp out with the served batch's first days and an index.json (no gloss file) -> (out, file name)"""
+	import json, tempfile
+	puz = os.path.join(HERE, '..', 'puzzles')
+	entry = json.load(open(os.path.join(puz, 'index.json'), encoding='utf-8'))['batches'][0]
+	with open(os.path.join(puz, entry['file']), encoding='utf-8') as f: b = json.load(f)
+	b['days'] = b['days'][:days]
+	if strip_kn:
+		for d in b['days']: d.pop('kn', None)
+	out = tempfile.mkdtemp()
+	gen.write_json(os.path.join(out, entry['file']), b, separators=(',', ':'))
+	gen.write_json(os.path.join(out, 'index.json'), {'v': 1, 'batches': [{'file': entry['file'], 'start': b['start'], 'days': days}]}, indent='\t')
+	return out, entry['file']
+
+
+def sha256_of(*path):
+	import hashlib
+	with open(os.path.join(*path), 'rb') as f: return hashlib.sha256(f.read()).hexdigest()
+
+
+def read_json(*path):
+	import json
+	with open(os.path.join(*path), encoding='utf-8') as f: return json.load(f)
+
+
+class Modes(unittest.TestCase):
+	"""gen.py's other modes on a copy of the served batch's first days: --rebonus, --kopfnuss (with
+	--jobs), --kopfnuss-redo, a batch after another; the refusals in this process. No word is named:
+	players read this repository."""
+	ENV = dict(os.environ, MAX_TRIES='100', NO_GLOSS='1')     # no explanations: none read here
+	GEN = [sys.executable, os.path.join(HERE, 'gen.py'), '--data', DATA]
+	REDO_DAY = 0        # test_kopfnuss_redo's day of the two (either finds a board with today's lists)
+
+	def start(self, out, *args):
+		return subprocess.Popen(self.GEN + ['--out', out] + list(args), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=self.ENV)
+
+	def done(self, p, code=0):
+		stdout = p.communicate()[0]
+		self.assertEqual(p.returncode, code, stdout)
+		return stdout
+
+	def board(self, d):
+		return {k: d[k] for k in ('id', 'letters', 'edges', 'targets')}
+
+	def test_rebonus(self):
+		# today's lists back on every day from the rules date on and on its Kopfnuss; boards unchanged;
+		# a day as played keeps its list; a day whose targets changed is refused
+		out, fn = served_copy(3)
+		before = read_json(out, fn)['days']
+		self.assertTrue(before[0]['date'] < gen.rules_from() <= before[1]['date'])
+		b = read_json(out, fn)
+		gone = [b['days'][k]['bonus'].pop(0) for k in (0, 1)]
+		b['days'][1]['bonus'].append('QXQXQ')
+		kgone = b['days'][1]['kn']['bonus'].pop(0)
+		gen.write_json(os.path.join(out, fn), b)
+		bad, _ = served_copy(3)
+		x = read_json(bad, fn); del x['days'][2]['targets'][sorted(x['days'][2]['targets'])[0]]
+		gen.write_json(os.path.join(bad, fn), x)
+		runs = [self.start(out, '--rebonus'), self.start(bad, '--rebonus')]
+		said = self.done(runs[0])
+		self.assertIn(f'wrote {fn}: 1 days changed, 1 bonus words added, 1 removed; 1 Kopfnüsse changed', said)
+		self.assertIn(f"{before[2]['date']}: the targets changed; --redo that day first", self.done(runs[1], 1))
+		after = read_json(out, fn)['days']
+		self.assertEqual([self.board(d) for d in after], [self.board(d) for d in before])
+		# the index's sum follows the batch written (no explanations here: NO_GLOSS)
+		self.assertEqual(read_json(out, 'index.json')['batches'][0]['sha256'], {fn: sha256_of(out, fn)})
+		self.assertEqual(after[1]['bonus'], before[1]['bonus'])
+		self.assertEqual(after[1]['kn']['bonus'], before[1]['kn']['bonus'])
+		self.assertNotIn(gone[0], after[0]['bonus'])            # as played
+		self.assertIn(gone[1], after[1]['bonus']); self.assertIn(kgone, after[1]['kn']['bonus'])
+
+	def test_kopfnuss(self):
+		# a Kopfnuss for each day without one, by the rules, in --jobs processes; a day that has one
+		# keeps it (a board again from its seed: Kopfnuss.test_same_seed_same_board; the plan: test_plan).
+		# KN_TRIES 4000: these boards take at most about 2700 tries; one word of the plan has none
+		# with today's lists (the plan's second round), and costs half the default's time then
+		out, fn = served_copy(3)
+		b = read_json(out, fn)
+		for d in b['days'][1:]: del d['kn']
+		gen.write_json(os.path.join(out, fn), b)
+		p = subprocess.Popen(self.GEN + ['--out', out, '--kopfnuss', '--jobs', '2'], stdout=subprocess.PIPE,
+			stderr=subprocess.STDOUT, text=True, env=dict(self.ENV, KN_TRIES='4000'))
+		self.assertIn(f'wrote {fn}: 2 Kopfnüsse, 2 rare words, 1 without a hard board', self.done(p))
+		days = read_json(out, fn)['days']
+		self.assertEqual(days[0], read_json(served_copy(1)[0], fn)['days'][0])
+		for d in days[1:]:
+			k = d['kn']
+			self.assertTrue(gen.rare_ok(k['rare']), d['date'])
+			self.assertEqual([w for w in k['targets'] if w not in gen.TARGET], [k['rare']], d['date'])
+			self.assertTrue(gen.KN_LINES <= len(k['edges']) <= gen.KN_MAXLINES, d['date'])
+			self.assertGreater(gen.draft3({tuple(e) for e in k['edges']}, {w: t['paths'] for w, t in k['targets'].items()}), gen.KN_CAP)
+			self.assertNotIn('tries', k)
+			self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], 1))
+		self.assertEqual(len({d['kn']['rare'] for d in days}), 3)
+
+	def test_kopfnuss_redo(self):
+		# a new board for the same rare word, its redo count in the seed and recorded; the other day
+		# unchanged (with today's lists this day's word finds one; after a list change it may not)
+		out, fn = served_copy(2)
+		days = read_json(out, fn)['days']
+		day = days[self.REDO_DAY]['date']
+		self.assertIn('redo 1: ', self.done(self.start(out, '--kopfnuss-redo', day)))
+		b = read_json(out, fn)
+		after = b['days']
+		self.assertEqual(after[1 - self.REDO_DAY], days[1 - self.REDO_DAY])
+		k, was = after[self.REDO_DAY]['kn'], days[self.REDO_DAY]['kn']
+		self.assertEqual((k['rare'], k['redo']), (was['rare'], 1))
+		self.assertNotEqual(k['id'], was['id'])
+		self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], 1, 1))
+		self.assertEqual({x: v for x, v in after[self.REDO_DAY].items() if x != 'kn'}, {x: v for x, v in days[self.REDO_DAY].items() if x != 'kn'})
+
+	def test_batch_after_batch(self):
+		# a new batch inside an earlier one cuts it there; no headline or theme pair of the days kept
+		# comes back; index.json lists both, the earlier keeps its gloss entry. One before the earlier's
+		# start is refused (one on the same start is the same file: it replaces it).
+		import datetime
+		out, fn = served_copy(4)
+		idx = read_json(out, 'index.json'); idx['batches'][0]['gloss'] = 'gloss-x.json'
+		gen.write_json(os.path.join(out, 'index.json'), idx, indent='\t')
+		early, _ = served_copy(2)
+		first = read_json(out, fn)
+		start = first['days'][2]['date']
+		before = str(datetime.date.fromisoformat(first['start']) - datetime.timedelta(1))
+		runs = [self.start(out, '--days', '2', '--start', start), self.start(early, '--days', '1', '--start', before)]
+		said = self.done(runs[0])
+		self.assertIn(f'{fn}: cut to 2 days (was 4), the rest is replaced', said)
+		self.assertIn(f'{fn} starts on or after {before}; remove it first', self.done(runs[1], 1))
+		kept = read_json(out, fn)['days']
+		self.assertEqual(kept, first['days'][:2])
+		new = read_json(out, f'batch-{start}.json')
+		self.assertEqual([d['date'] for d in new['days']], [start, str(datetime.date.fromisoformat(start) + datetime.timedelta(1))])
+		self.assertFalse({d['headline'] for d in new['days']} & {d['headline'] for d in kept})
+		pairs = lambda ds: [p for d in ds for p in gen.pairs_of(d['theme']['words'])]
+		self.assertEqual(len(pairs(kept + new['days'])), len(set(pairs(kept + new['days']))))
+		# each with the sums of its files as they are now (the cut one's too; a gloss file not there has none)
+		self.assertEqual(read_json(out, 'index.json')['batches'], [
+			{'file': fn, 'start': first['start'], 'days': 2, 'gloss': 'gloss-x.json', 'sha256': {fn: sha256_of(out, fn)}},
+			{'file': f'batch-{start}.json', 'start': start, 'days': 2, 'sha256': {f'batch-{start}.json': sha256_of(out, f'batch-{start}.json')}}])
+
+	def test_refusals(self):
+		# in this process: each refusal comes before any board is made
+		import argparse, tempfile
+		a = lambda out, **kw: argparse.Namespace(out=out, data=DATA, jobs=1, batch=kw.pop('batch', None), **kw)
+		def refused(regex, f, *args):
+			with self.assertRaises(SystemExit) as e: f(*args)
+			self.assertRegex(str(e.exception.code), regex)
+		refused(r'--kopfnuss: no batch in --out', gen.kopfnuss, a(tempfile.mkdtemp()))
+		out, fn = served_copy(2)
+		refused(r'--kopfnuss: no batch-2099-01-01.json in --out', gen.kopfnuss, a(out, batch='batch-2099-01-01.json'))
+		# every day has one already: nothing to do, the file untouched
+		import contextlib, io
+		buf = io.StringIO()
+		with contextlib.redirect_stdout(buf): gen.kopfnuss(a(out))
+		self.assertEqual(buf.getvalue(), f'{fn}: every day has its Kopfnuss\n')
+		refused(r"--kopfnuss-redo: no Kopfnuss on \['2099-01-01'\]", gen.kopfnuss_redo, a(out), ['2099-01-01'])
+		b = read_json(out, fn); d = b['days'][1]
+		d['kn']['rare'] = sorted(d['kn']['targets'])[0]          # a target: no rare word
+		gen.write_json(os.path.join(out, fn), b)
+		refused(rf"--kopfnuss-redo: {d['date']}'s rare word is no longer one", gen.kopfnuss_redo, a(out), [d['date']])
+		refused(r'--redo: \[.*\] not all in ', gen.redo, a(out), [d['date'], '2099-01-01'])
+
+
+def _tests(suite):
+	for t in suite:
+		if isinstance(t, unittest.TestSuite): yield from _tests(t)
+		else: yield t
+
+
+def _run_one(name):
+	"""one test in a worker (forked: the lexicon loaded once, in the parent)"""
+	import io, time
+	buf = io.StringIO()
+	t0 = time.time()
+	r = unittest.TextTestRunner(stream=buf, verbosity=0).run(unittest.defaultTestLoader.loadTestsFromName(name, sys.modules[__name__]))
+	bad = len(r.failures) + len(r.errors) + len(r.unexpectedSuccesses)
+	return name, r.testsRun, bad, len(r.skipped), time.time() - t0, buf.getvalue() if bad else ''
+
+
+def run_parallel(jobs):
+	"""every test of this file in jobs processes, the slowest first; unittest's last lines (Ran,
+	OK or FAILED), and the whole output of each test that failed"""
+	import multiprocessing, time
+	t0 = time.time()
+	names = [t.id().split('.', 1)[1] for t in _tests(unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__]))]
+	# the slow ones first (runs of gen.py, the gloss files, boards from their seeds), so no
+	# worker starts one last
+	slow = ('Modes.test_kopfnuss', 'Cores.test_redo_jobs', 'Modes.test_kopfnuss_redo', 'Modes.test_rebonus', 'Check.test_bonus_lists', 'Modes.test_batch_after_batch', 'Seeds.test_redo_changes_only_its_day', 'Gloss.test_batch_coverage_and_same_bytes',
+		'Kopfnuss.test_same_seed_same_board', 'Seeds.test_same_seed_same_board', 'Preview.test_boards_and_site')
+	names.sort(key=lambda n: slow.index(n) if n in slow else len(slow))
+	ran = bad = skipped = 0
+	with multiprocessing.get_context('fork').Pool(min(jobs, len(names))) as pool:
+		for name, n, b, sk, dt, out in pool.imap_unordered(_run_one, names):
+			ran += n; bad += b; skipped += sk
+			if out: print(f'{name}:\n{out}', flush=True)
+	print('-' * 70)
+	print(f'Ran {ran} tests in {time.time() - t0:.3f}s ({min(jobs, len(names))} processes)\n')
+	print(('FAILED (failures and errors=%d)' % bad) if bad else 'OK' + (f' (skipped={skipped})' if skipped else ''))
+	return 1 if bad else 0
+
+
+if __name__ == '__main__':
+	args = sys.argv[1:]
+	jobs = os.cpu_count() or 1
+	if args[:1] == ['--jobs']:
+		jobs, args = int(args[1]), args[2:]
+	if args or jobs <= 1:
+		unittest.main(argv=[sys.argv[0]] + args, verbosity=1)
+	sys.exit(run_parallel(jobs))

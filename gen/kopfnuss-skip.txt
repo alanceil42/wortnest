@@ -1,0 +1,12 @@
+# Words never a Kopfnuss's rare word (gen.py --kopfnuss), still words on any board: one that
+# reads badly though the rules take it. One per line, # comments. The members of a people, a
+# nation or a faith stay out by their meaning (gen.py KN_PEOPLE).
+FRESKE	# its meaning carries the dump's reference lines
+MEGÄRE	# demeaning, though not marked so
+PÄDERAST
+# German Wikipedia's lead names another concept, a name or a work (a building, a firm, a film, a
+# person), not the word's meaning (read 2026-12-12)
+APSIDE ATOMIUM DRESSEUR ERKENNER EUROCARD FILTRAT GAUDA HORNVIEH MAGNETIK MAKEFILE MARKUSDOM
+OPUSZAHL SAUSEWIND STURKÖPFE TAGELOHN TOPPSEGEL TRAGIKER WEISSAGER ZURÜSTUNG ZWIRNEREI
+# ... or the right topic, but not quite the word's sense, or too technical to teach it
+ADIABAT GESITTUNG IDIOMATIK KIESSAND LAKONIE REIBRAD TYPOGRAF UMBETTEN URTINKTUR WIRKER
