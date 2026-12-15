@@ -62,7 +62,7 @@ LABELS = [
 	('Bavarian', 'bayrisch'), ('Swabian', 'schwäbisch'),
 ]
 WORD = re.compile(r'^\{"word": "((?:[^"\\]|\\.)*)"')
-# German Wikipedia, for the rare words Wiktionary lacks (wiki())
+# German Wikipedia, for the rare words and known.txt's words Wiktionary lacks (wiki())
 ZIM = 'wikipedia_de_all_mini_2026-12.zim'          # download.kiwix.org/zim/wikipedia/, the lead of every article
 WP = 'Wikipedia'
 WP_SOURCE = 'de.wikipedia.org, Kiwix ZIM wikipedia_de_all_mini_2026-12'
@@ -239,6 +239,12 @@ def batch_words(b):
 	return ws
 
 
+def known():
+	"""known.txt: the hidden words picked by hand"""
+	with open(os.path.join(HERE, 'known.txt'), encoding='utf-8') as f:
+		return {w for l in f for w in l.split('#')[0].split()}
+
+
 def rare_words(b):
 	return {d['kn']['rare'] for d in b['days'] if d.get('kn')}
 
@@ -393,9 +399,9 @@ def run(out, data, names=None, stats=False):
 	batches = {i['file']: json.load(open(os.path.join(out, i['file']), encoding='utf-8')) for i in todo}
 	words = set().union(*(batch_words(b) for b in batches.values()))
 	res, kind = build(words, data)
-	# a Kopfnuss's rare word that Wiktionary lacks: German Wikipedia's lead
+	# a Kopfnuss's rare word or a word of known.txt that Wiktionary lacks: German Wikipedia's lead
 	rare = set().union(*(rare_words(b) for b in batches.values()))
-	for w, e in wiki({w for w in rare if not res[w]}, data).items():
+	for w, e in wiki({w for w in rare | (known() & words) if not res[w]}, data).items():
 		if e: res[w], kind[w] = e, 'wikipedia'
 	apply_fixes(res, fixes(os.path.join(HERE, 'gloss-fix.txt')))
 	for i in todo:

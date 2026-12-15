@@ -149,7 +149,7 @@ gloss.py writes each batch's explanations (puzzles/gloss-<start>.json, named in 
 the sha256 of both files; `gloss.py --sha256` sets only the sums) from the German Wiktionary's
 dump as wiktextract reads it: a word's own entry, else the base forms it is listed under; no
 names, no vulgar meanings, derogatory ones only when nothing else is left.
-A rare word Wiktionary lacks gets the lead sentence of German Wikipedia's article, read offline
+A rare word or a word of known.txt that Wiktionary lacks gets the lead sentence of German Wikipedia's article, read offline
 from a Kiwix file (redirects followed, disambiguation pages out), the source named under it.
 gen.py reruns it for a new or changed batch, and check.py fails when the two drift apart.
 

@@ -82,6 +82,8 @@ GEN = 'g4'
 MIN_GAP = 28         # days before a theme group comes back (a seasonal one: SEASON_GAP)
 SEASON_GAP = 6
 KNOWN_ZIPF = 3.0     # what a known.txt word counts as at least: frequency lists under-count food and fashion
+KNOWN_PICK = int(os.environ.get('KNOWN_PICK', 20))   # so many times as likely as another word to be tried for a day: they are
+                     # few among the 13,000 words to fill one with (20: on about every tenth day)
 NOUN_FLOOR = 2.0     # the Zipf a simple noun target needs (other targets: 3.0)
 EASY_PROBE = 1000    # an easy board's pairing of headline and group is dropped if these tries keep none
 HARD_CAP = 291       # s: no board whose expected time (draft3, the page's formula) is over 1.5 x the median
@@ -609,7 +611,7 @@ def day_search(days, avoid=frozenset(), pairs=frozenset(), jobs=1):
 	rules = {'maxlines': DAY_LINES, 'busy': DAY_BUSY, 'cap': HARD_CAP, 'corew': CORE_W, 'corecap': CORE_CAP,
 		'pick': DAY_PICK, 'probe': EASY_PROBE, 'fill': DAY_FILL, 'threads': jobs}
 	text = [f'o {k} {v}' for k, v in rules.items()] + [f't {w} {f(w)}' for w in sorted(TARGET - DAYOUT)]
-	text += [f'b {w}' for w in sorted(LEX) if w not in TARGET or w in DAYOUT] + [f'p {w}' for w in POOL]
+	text += [f'b {w}' for w in sorted(LEX) if w not in TARGET or w in DAYOUT] + [f'p {w}' for w in POOL for _ in range(KNOWN_PICK if w in KNOWN else 1)]
 	text += [f'a {w}' for w in sorted(avoid)] + [f'x {a} {b}' for a, b in sorted(pairs)]
 	keys, res, todo = list(days), {}, dict(days)
 	while todo:

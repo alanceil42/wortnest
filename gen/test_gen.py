@@ -162,12 +162,14 @@ class Days(unittest.TestCase):
 		self.assertEqual(gen.busiest({(0, 1), (1, 2), (1, 5)}), 3)
 
 	def test_known(self):
-		# known.txt: targets by hand, none a bonus word of allow.txt too, each with an entry in Wiktionary
+		# known.txt: targets by hand, none a bonus word of allow.txt too, each with an entry in Wiktionary or an article in Wikipedia
 		import gloss
 		self.assertEqual(gen.KNOWN - gen.TARGET, set())
 		self.assertEqual(gen.KNOWN & (gen.ALLOW | gen.STOP), set())
 		expl, _ = gloss.build(set(gen.KNOWN), DATA)
-		self.assertEqual([w for w in sorted(gen.KNOWN) if not expl[w]], [])
+		wp = gloss.wiki({w for w in gen.KNOWN if not expl[w]}, DATA)
+		self.assertEqual(gloss.known(), gen.KNOWN)
+		self.assertEqual([w for w in sorted(gen.KNOWN) if not (expl[w] or wp[w])], [])
 
 	def test_rust_search(self):
 		"""day.rs: the same boards in one thread and in four, days and easy days, each passing day_check

@@ -13,7 +13,7 @@ that are not released yet collect under "Unreleased".
   short words hardly anybody uses are bonus words there, no longer hidden ones.
 - Harder Kopfnüsse, from the same day on: rarer words, and no other hidden word inside the rare one
   that would give it away.
-- New rare words for the Kopfnüsse: about 650 picked by hand, words worth knowing from nature, crafts,
+- New rare words for the Kopfnüsse: about 620 picked by hand, words worth knowing from nature, crafts,
   history, music and the kitchen, instead of specialist terms. No rare word comes twice in a year.
 - Loan words count: about 200 more bonus words (food, yoga, Japan, music, currencies), and the ones
   everybody knows can be hidden words.

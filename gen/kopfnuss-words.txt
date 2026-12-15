@@ -1,5 +1,5 @@
 # The rare words of the Kopfnüsse, picked by hand (2026-12-15): worth knowing, as met in a book, a museum,
-# nature, a craft or a kitchen; no pure specialist terms (medicine, chemistry), no peoples or faiths. Nouns
+# nature, a craft or a kitchen; no pure specialist terms (medicine, chemistry, linguistics, verse), no peoples or faiths. Nouns
 # of the DWDS's headword list with a meaning in Wiktionary or Wikipedia, each meaning read. gen.py takes
 # them in an order from the batch's seed, those with no target inside. One or more per line, # comments.
 
@@ -62,10 +62,10 @@ MOSAIZIST MÄNADE NURAGE OREADE OSSUARIUM PARZE REMTER RISALIT SUKKOT SYLPHE TET
 VOLUTE VOUTE ZIBORIUM
 
 # language, writing, thinking
-ABSUD AFFIX ANAKOLUTH ANANYM ANAPHER ANAPÄST ANTIFON APOKRYPH APORIE APPROCHE ARABIST ARGOT ASSONANZ BYLINE
-CHIASMUS DAKTYLUS DEIXIS DIGLOSSIE ELISION EPIGONE EPISKOP ERRATUM ETYMON EUPHONIE EXONYM FAZETIE GASEL
-GRÄZIST HOMONYMIE IDIOLEKT JEREMIADE KONJEKTUR LEXEM LINEATUR METONYMIE MÄRE PANEGYRIK PARAPHE PROSODIK
-REGIOLEKT SCHOLIE SERIFE SIBILANT SOPHISMUS SPATIUM SPONDEUS SUADA THRENODIE TRILOG TROCHÄUS VIRGEL VOLAPÜK
+ABSUD ANTIFON APOKRYPH APORIE APPROCHE ARABIST ARGOT BYLINE
+EPIGONE EPISKOP ERRATUM FAZETIE
+GRÄZIST JEREMIADE LINEATUR MÄRE PANEGYRIK PARAPHE
+SERIFE SOPHISMUS SPATIUM SUADA TRILOG VIRGEL VOLAPÜK
 XENIE ÄNIGMA
 
 # people, manners, feelings
