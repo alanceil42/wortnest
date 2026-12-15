@@ -7,7 +7,7 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
-## 2.1 - 2026-12-14
+## 2.2 - 2026-12-15
 
 - Easier days, from 16.12.2026 on: fewer lines between the letters, at most four at one letter, and
   short words hardly anybody uses are bonus words there, no longer hidden ones.
