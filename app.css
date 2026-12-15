@@ -65,7 +65,9 @@
 }
 html.home { --lift: 20px; }
 /* manipulation: a quick second tap beside a button doesn't zoom the page (the board takes all touches) */
-html { font-size: 106.25%; -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+/* the scrollbar's room kept where scrollbars take room (macOS with a mouse, Windows): a page that
+   starts to scroll (a word card on the end screen) doesn't shift sideways. Overlay scrollbars: nothing */
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; touch-action: manipulation; scrollbar-gutter: stable both-edges; }
 /* iOS and iPadOS only (-webkit-touch-callout): the text size set in iOS; macOS Safari knows the
    keyword too but answers 13 px */
 @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
@@ -100,7 +102,9 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 /* the name and the day: the day goes under the name when both don't fit on one line (large text) */
 .nt { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; }
 .name h1 { font-weight: 700; font-size: min(calc(20 * var(--t)), 9.4vw); letter-spacing: -.01em; margin: 0; line-height: 1.15; }
-.name small { font-size: calc(14 * var(--t)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.2; }
+/* the day ("Mi 03.12.2026 · Archiv") goes under the name first; where even that line is too narrow
+   (large text on a small screen) it wraps between its words, never cut */
+.name small { font-size: calc(14 * var(--t)); color: var(--muted); max-width: 100%; line-height: 1.2; }
 .name h1, .mark { flex: none; }
 /* narrow screens (320 pt with large text, Safari's page zoom at 175-200 %): the mark, the name, the
    icon buttons and the clock are capped by the screen's width, so the header and the game bar fit */
@@ -111,12 +115,11 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 /* and under 300 px the name gives way to the day, which may take two lines */
 @media (max-width: 300px) {
 	.name h1 { display: none; }
-	.name small { white-space: normal; }
 	.app { padding-left: 12px; padding-right: 12px; }
 	/* the sheets and the end screen: long words hyphenated or broken, rows wrap, so nothing sticks out */
 	.sheet, #end { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
 	#end .btn { min-width: 0; }
-	.khead, .seg { flex-wrap: wrap; }
+	.seg { flex-wrap: wrap; }
 }
 .mark svg { width: 73%; height: 73%; }
 .mark line { stroke: var(--accent-text); stroke-width: 2.4; stroke-linecap: round; opacity: .75; }
@@ -128,14 +131,14 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 .badge.zero { background: var(--line); color: var(--zero-text); }
 /* "Überspringen" grows only to 18 px: beside the name it must fit 390 px at the largest text */
 .hdr .skip { min-height: calc(36 * var(--k)); font-size: min(calc(14 * var(--t)), 18px); flex: none; white-space: nowrap; }
-/* a Kopfnuss on a phone: the logo alone, so "Kopfnuss vom 13.12." stays whole; with larger text it
-   wraps to a second line rather than being cut */
+/* a Kopfnuss on a phone: the logo alone, so "Kopfnuss vom 13.12.2026" stays on one line; with larger
+   text it wraps to a second line */
 @media (max-width: 600px) { .hdr.kn .name h1 { display: none; } }
-.hdr.kn .name small { white-space: normal; overflow: visible; line-height: 1.15; }
+.hdr.kn .name small { line-height: 1.15; }
 
 /* game bar: archive and rotate, the clock, the hint alone on the right (a miss on rotate spends no hint) */
 .gbar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: min(4px, 1vw); }
-.gbar .gl { display: flex; gap: min(4px, 1vw); }
+.gbar .gl, .gbar .gr { display: flex; gap: min(4px, 1vw); }
 .clock { justify-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 4px min(12px, 2vw); border-radius: 12px; font-size: min(calc(24 * var(--t)), 9vw); font-weight: 700; font-variant-numeric: tabular-nums; min-height: calc(44 * var(--k)); }
 .clock .pz { width: .66em; height: .66em; color: var(--muted); }
 .clock:active { background: var(--pressed); }
@@ -206,7 +209,26 @@ svg.nest { display: block; overflow: visible; }
 .nest .st { stroke-linecap: round; }
 .nest .c0 { stroke: var(--n0); } .nest .c1 { stroke: var(--n1); } .nest .c2 { stroke: var(--n2); } .nest .c3 { stroke: var(--n3); }
 .nest .wall { fill: var(--n-wall); }
-.nest .egg { fill: #fbf4e4; stroke: #c9b38f; stroke-width: 1.2; }
+/* the Kopfnuss's egg, speckled, outlined as the bird; once hatched the chick in the lower shell, the
+   cap on its head. The hatch: the egg wobbles, then the cap lifts and the chick comes up (1 s) */
+.nest .egg { stroke: #2a2620; stroke-width: 1.3; stroke-linejoin: round; }
+.nest .egg .shell { fill: #f1e2c2; }
+.nest .egg .spot { fill: #8a5a2b; stroke: none; }
+.nest .egg .shine { fill: #fff; opacity: .8; stroke: none; }
+.nest .egg .head { fill: #f6d55c; }
+.nest .egg .tuft { fill: none; stroke-width: 1.1; stroke-linecap: round; }
+.nest .egg .eye { fill: #2a2620; stroke: none; }
+.nest .egg .beak { fill: #e08a1e; stroke-width: 1; }
+.nest .egg .lower, .nest .egg .cap { fill: #fbf4e4; }
+.nest .egg.hatched .whole, .nest .egg.hatching :is(.chick, .lower, .cap) { display: none; }
+.nest .egg.wobble .whole { animation: wobble .9s ease-in-out; }
+.nest .egg.open .chick { animation: rise .4s ease-out; }
+.nest .egg.open .cap { animation: lift .65s ease-in-out; }
+.nest .egg.open .lower { animation: nestin .1s; }
+@keyframes wobble { 10% { transform: rotate(-15deg); } 25% { transform: rotate(13deg); } 42% { transform: rotate(-15deg); } 58% { transform: rotate(13deg); } 75% { transform: rotate(-10deg); } 90% { transform: rotate(5deg); } }
+@keyframes rise { from { transform: translateY(var(--rise)); } }
+/* the cap pops up off the egg, turns and lands on the chick's head */
+@keyframes lift { 0% { transform: translateY(var(--rise)) rotate(-18deg); } 45% { transform: translateY(var(--pop)) rotate(-60deg); } 100% { transform: none; } }
 .nest .moss .a { fill: #6f8445; } .nest .moss .b { fill: #95a862; }
 .nest .berry .a { fill: #c8452f; stroke: #7a2416; stroke-width: .7; } .nest .berry .b { fill: #d4573f; stroke: #7a2416; stroke-width: .7; }
 .nest .flower .a { fill: #6d93c4; } .nest .flower .b { fill: #f2d27a; }
@@ -215,8 +237,29 @@ svg.nest { display: block; overflow: visible; }
 /* the bird: 1.3 times the first drawing; beside the nest, tucking a stick in (place), in the nest (home) */
 .nest .bird { transform-origin: 187px 99px; transform: scale(1.3); transition: transform .2s ease-in-out, opacity .2s; }
 .nest .bird.place { transform: rotate(-26deg) scale(1.3); }
-.nest .bird.home { transform: translate(-88px, -7px) scale(1.3); }
+.nest .bird.home { transform: translate(-74px, -7px) scale(1.3); }
+.nest.day .bird.home { transform: translate(-78px, -7px) scale(1.3); }	/* the Archiv's: its bigger egg sits further in */
 .nest .bird.none { opacity: 0; }
+/* the flight home at a solve (1.5 s, src/ui/nest.js FLIGHT): in from the right, slowing down, a dip,
+   up over the rim and down into the nest, the body giving a little as it lands; the wings flap
+   and fold over the rim */
+.nest .bird .spread { display: none; fill: #a0703c; stroke: #2a2620; stroke-width: 1.3; stroke-linejoin: round; transform-origin: 189px 84px; }
+.nest .bird .far { fill: #8a5a2b; }
+.nest .bird .bd { transform-origin: 187px 90px; }
+.nest .flying .spread { display: inline; animation: flap .15s ease-in-out 8 alternate, fold .12s 1.2s ease-in forwards; }
+.nest .flying .wing { animation: nestin .12s 1.26s both; }
+.nest .flying { animation: flyin 1.5s cubic-bezier(.25, .55, .45, 1) both; }
+.nest .flying .bd { animation: swoop 1.5s ease-in-out both; }
+@keyframes flyin { from { transform: translateX(105px); opacity: 0; } 12% { opacity: 1; } 85%, to { transform: none; } }
+@keyframes swoop {
+	0% { transform: translateY(-34px) rotate(-8deg); }
+	32% { transform: translateY(-12px) rotate(0deg); }
+	66% { transform: translateY(-27px) rotate(14deg); }
+	90% { transform: translateY(2px) scale(1.05, .92); }
+	100% { transform: none; }
+}
+@keyframes fold { to { transform: rotate(50deg) scale(.5); opacity: 0; } }
+@keyframes flap { from { transform: rotate(8deg); } to { transform: rotate(20deg) scaleY(-.55); } }
 .nest .bird .body { fill: #f3e4c6; stroke: #2a2620; stroke-width: 1.3; }
 .nest .bird .tail { fill: #8a5a2b; stroke: #2a2620; stroke-width: 1.3; stroke-linejoin: round; }
 .nest .bird .wing { fill: none; stroke: #8a5a2b; stroke-width: 2.2; stroke-linecap: round; }
@@ -354,7 +397,7 @@ td.n { color: var(--muted); width: 1.5em; }
 #end .rarecard > h3 { margin: 0; }
 .rarecard .rw { font-size: calc(20 * var(--t)); font-weight: 800; }
 .kcard { background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
-.khead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.khead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; }	/* the day under the title when both don't fit */
 .khead h2 { margin: 0; font-size: calc(18 * var(--t)); font-weight: 800; }
 .khead span { color: var(--muted); font-size: calc(14 * var(--t)); }
 .kcard p { margin: 0; }
@@ -403,7 +446,7 @@ td.n { color: var(--muted); width: 1.5em; }
 	.ln { transition: opacity .35s; }
 	.ln.gone { transform: none; }
 	.nest .bird, .nest .bird .carry { transition: none; }
-	.nest .new { animation: none; }
+	.nest .new, .nest .egg * { animation: none !important; }
 }
 /* the iPad and wider: a wider column */
 @media (min-width: 700px) {
@@ -459,11 +502,16 @@ td.n { color: var(--muted); width: 1.5em; }
 	.app:has(> #play:not([hidden])) { max-width: calc(var(--b) + 48px + 420 * var(--k)); padding-top: 6px; padding-right: calc(48px + var(--b)); margin-top: max(calc(10px + var(--lift)), calc((var(--sh) - var(--b)) / 2 - 12px)); min-height: calc(var(--b) + 6px); }
 	#play { flex: 1; display: flex; flex-direction: column; }
 	#play .wordbar { margin: auto 0; }
+	/* found words add chip lines downward, below the board's bottom edge if need be (the page then
+	   scrolls a little): taking room in the column, they pushed the word bar and the nest up a line */
+	#play .chips { height: 0; }
+	#play .chips::after { content: ""; flex-basis: 100%; height: 10px; }
+	.app:has(> #play:not([hidden])) > .foot { position: relative; top: var(--chips, 0px); }	/* moved, not taking room in the column */
 	#play .word { font-size: calc(36 * var(--t)); }
 	#play .status { margin-top: 0; }
 	#play .nestband svg.nest { width: 240px; }
 	/* the toast in the middle under the column (the book sits in the middle of the screen) */
-	.app:has(> #play:not([hidden])) ~ .toast { left: calc(env(safe-area-inset-left, 0px) + (100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - var(--b)) / 2 - 16px); transform: translateX(-50%); max-width: calc(420 * var(--k) - 16px); }
+	.app:has(> #play:not([hidden])) ~ .toast { left: calc(env(safe-area-inset-left, 0px) + (100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - var(--b)) / 2 - 16px); transform: translateX(-50%); max-width: calc(420 * var(--k) - 16px); }
 }
 
 /* the page inside another site's frame (app.js, framed) */

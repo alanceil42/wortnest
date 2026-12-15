@@ -8,7 +8,7 @@
 import * as g from '../core/game.js';
 import * as tc from '../core/touch.js';
 import { expected, ratios, fmt, fmtClock, FORMULA } from '../core/timing.js';
-import { berlinDate, toMidnight, dayMap, reached, streak, shortDay, runOut, longDate, dayMonth, monthGrid, monthsOf, spokenDay } from '../core/days.js';
+import { berlinDate, toMidnight, dayMap, reached, streak, shortDay, runOut, longDate, localDate, monthGrid, monthsOf, spokenDay } from '../core/days.js';
 import * as nest from '../core/nest.js';
 import { createNest } from './nest.js';
 import * as rec from '../core/records.js';
@@ -50,6 +50,7 @@ let endG = null;	// what the end screen shows
 let view = 'play';	// play | end | over | intro
 let rot = 0, VIEW = g.rotation(0).view, CELL = g.rotation(0).cell;
 let vis = { nodes: new Set(), edges: new Set(), found: [] };
+let chipsMeasured = -1;	// how many chips --chips was measured for
 /** the board as the game now has it, and the words found at that moment (for the nest) */
 const see = () => { vis = { ...g.visible(G), found: [...G.found] }; };
 // T: the finger on the board (core/touch.js); down: when the word's first letter was touched, downAt: the last touch
@@ -204,7 +205,12 @@ function render() {
 	$('hintN').textContent = G.hints;
 	$('hintN').classList.toggle('zero', !G.hints);
 	$('bHint').setAttribute('aria-label', `Tipp, noch ${G.hints}`);
+	$('bStop').hidden = !G.replay || G.solved;
 	$('chips').replaceChildren(...G.found.map(w => chip(w, '')), ...G.bonus.map(w => chip(w, 'b')));
+	// in the column beside the board the chips hang below it (app.css): the foot goes under them,
+	// measured only when their number changed (not per move while tracing)
+	const nChips = G.found.length + G.bonus.length;
+	if (nChips !== chipsMeasured) { chipsMeasured = nChips; measureChips(); }
 	// a new board stays covered until tapped: the clock starts when the letters show
 	const covered = !G.solved && (!!G.pausedBy || !G.startedAt);
 	$('app').classList.toggle('paused', covered);
@@ -235,7 +241,7 @@ setInterval(() => { if (G && G.startedAt && !G.solved && !ST.settings.hideTime) 
 // ---------- the nest ----------
 // It grows by the words found and the lines they free, as the board shows them (vis, after the
 // word's flash: the words of the same moment). A Kopfnuss shows its day's finished nest, and its
-// words decorate it; at its solve the egg.
+// words decorate it; at its solve the egg, which hatches on the end screen.
 const playNest = createNest('play');
 function nestOf(G) {
 	const pr = nest.progress(G.p, vis.found || []);
@@ -302,10 +308,13 @@ function showView(v) {
 }
 const dayLabel = date => (date === TODAY ? shortDay(date) : `${shortDay(date)} · Archiv`);
 /** the header's words for a board: its day, or "Kopfnuss vom 13.12." */
-const boardLabel = p => (p.kopfnuss ? `Kopfnuss vom ${dayMonth(p.date)}` : dayLabel(p.date));
+const boardLabel = p => (p.kopfnuss ? `Kopfnuss vom ${longDate(p.date)}` : dayLabel(p.date));
 /** the header's words; a Kopfnuss's longer ones take the place of the name on a phone (app.css) */
 function setDay(text, kopfnuss = false) {
-	$('day').textContent = text;
+	// a break allowed before the year: on the narrowest screens with large text "14.12.2026" alone is
+	// wider than the header's room, and "Mi 14.12." over "2026" reads better than a cut
+	const parts = text.split(/(?<=\d\d\.\d\d\.)(?=\d{4})/);
+	$('day').replaceChildren(...parts.flatMap((t, i) => (i ? [document.createElement('wbr'), t] : [t])));
 	document.querySelector('.hdr').classList.toggle('kn', kopfnuss);
 }
 
@@ -366,7 +375,7 @@ function openToday() {
 	}
 	const first = [...DAYS.keys()][0];
 	showView('play');
-	say('', first ? `Das erste Rätsel kommt am ${+first.slice(8, 10)}.${+first.slice(5, 7)}.` : 'Keine Rätsel gefunden.', '', true);
+	say('', first ? `Das erste Rätsel kommt am ${longDate(first)}.` : 'Keine Rätsel gefunden.', '', true);
 }
 
 function leaveGame() {
@@ -510,6 +519,22 @@ function flash(p, cls, then) {
 // ---------- hint, rotate ----------
 /** when the last hint was given: a second tap within a second is a double tap, not a second hint */
 let hintAt = -Infinity;
+// a replay ends without finishing it: back to the first solve's end screen (an old board looked at,
+// its stats seen); the toast's Rückgängig puts the replay back where it was
+$('bStop').addEventListener('click', () => {
+	if (!G || !G.replay || G.solved) return;
+	const p = day, solve = ST.solves[p.id];
+	let snap = null;
+	if (G.startedAt) { g.pause(G, 'leave', now()); g.leave(G, now()); snap = g.snapshot(G, now()); }
+	delete ST.current[p.id];
+	save();
+	G = null;
+	if (solve) showStored(p, solve); else openPuzzle(p);
+	toast('Wiederholung beendet.', { action: { label: 'Rückgängig', run: () => {
+		if (snap) { ST.current[p.id] = snap; save(); }
+		openPuzzle(p, { fresh: !snap });
+	} } });
+});
 $('bHint').addEventListener('click', () => {
 	if (!G || G.solved || G.pausedBy || !G.startedAt) return;
 	if (now() - hintAt < 1000) return;
@@ -530,8 +555,8 @@ $('bRotate').addEventListener('click', () => {
 // ---------- solved: the end screen (0.2: variant A with Details) ----------
 function solved() {
 	const done = G;
-	const pre = rec.factorNow(ST, puzzleOf);
-	if (!done.replay && !ST.solves[done.puzzle]) {
+	const pre = rec.factorNow(ST, puzzleOf), first = !done.replay && !ST.solves[done.puzzle];
+	if (first) {
 		const at = new Date();
 		const { ratio, ratioActive } = ratios(done.p, done.final, done.active);
 		// a Kopfnuss never counts for the streak (no onTime), and the factor leaves it out. A day's
@@ -549,7 +574,8 @@ function solved() {
 	delete ST.current[done.puzzle];
 	rec.keepGame(ST, gameRecord(done));
 	save();
-	setTimeout(() => { if (G === done) showEnd({ ...solveView(done), factorBefore: pre }); }, 900);
+	// the bird flies home into the finished nest; at a Kopfnuss's first solve its egg then hatches
+	setTimeout(() => { if (G === done) showEnd({ ...solveView(done), factorBefore: pre, arrive: true, hatch: first && !!done.kopfnuss }); }, 900);
 }
 const solveView = G => ({ p: G.p, date: G.date, found: G.found, foundAt: G.foundAt, bonus: G.bonus, hints: g.hintsUsed(G), tries: G.tries, final: G.final, replay: G.replay });
 function showStored(p, s) {
@@ -565,7 +591,7 @@ function showEnd(e) {
 	endG = e;
 	setDay(boardLabel(e.p), !!e.p.kopfnuss);
 	const hide = ST.settings.hideTime;
-	const on = e.stored && e.at ? (() => { const d = berlinDate(new Date(e.at)); return `am ${+d.slice(8, 10)}.${+d.slice(5, 7)}.`; })() : '';
+	const on = e.stored && e.at ? (() => { const d = berlinDate(new Date(e.at)); return `am ${longDate(d)}`; })() : '';
 	if (hide) {
 		$('eTitle').textContent = e.replay ? 'Wiederholung' : on ? `Gelöst ${on}` : '';
 		$('eTime').textContent = 'Gelöst!';
@@ -577,7 +603,8 @@ function showEnd(e) {
 	const third = e.p.kopfnuss ? [s.kopfnuss, plural(s.kopfnuss, 'Kopfnuss', 'Kopfnüsse')] : [days, plural(days, 'Tag Serie', 'Tage Serie')];
 	$('eTiles').innerHTML = [[e.found.length, plural(e.found.length, 'Wort', 'Wörter')], [e.hints, plural(e.hints, 'Tipp', 'Tipps')], third].map(tileHtml).join('');
 	if (!$('eNest').firstChild) $('eNest').append(endNest.el);
-	endNest.set(keptNest(e.p, { progress: 1, bird: 'home' }));
+	endNest.set(keptNest(e.p, { progress: 1, bird: 'home' }), { hatch: !!e.hatch, arrive: !!e.arrive });
+	e.hatch = e.arrive = false;	// once: the end screen drawn again (a setting changed) shows them at rest
 	const rare = e.p.kopfnuss ? e.p.rare : '';
 	$('eFound').innerHTML = e.found.map(w => chipHtml(w, w === rare ? 'chip rare' : 'chip')).join('') + e.bonus.map(w => chipHtml(w, 'chip b')).join('');
 	rareCard(rare);
@@ -601,7 +628,7 @@ function knCard() {
 	const o = e && !e.p.kopfnuss ? knOffer(e.date) : null;
 	c.hidden = !o;
 	if (!o) return;
-	$('eKnDay').textContent = `vom ${dayMonth(e.date)}`;
+	$('eKnDay').textContent = `vom ${longDate(e.date)}`;
 	const s = o.state === 'solved' ? ST.solves[o.k.id] : null;
 	$('eKnText').textContent = s ? (ST.settings.hideTime ? 'Gelöst.' : `Gelöst in ${fmt(s.ms)}.`) : 'Bonusrätsel: schwereres Rätsel mit einem seltenen Wort.';
 	$('bKn').textContent = s ? 'Ansehen' : o.state === 'resume' ? 'Weiterspielen' : 'Kopfnuss spielen';
@@ -765,7 +792,7 @@ function openSheet(kind, word = '') {
 		h = `<div class="top"><h2 id="sheetTitle">${esc(word)}</h2>${close}</div>${glossHtml(word)}`;
 	} else if (kind === 'settings') {
 		const last = ST.lastExport ? new Date(ST.lastExport) : null;
-		const lastTxt = last ? `Zuletzt gesichert: ${last.getDate()}.${last.getMonth() + 1}., ${last.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}.` : 'Noch nicht gesichert.';
+		const lastTxt = last ? `Zuletzt gesichert: ${localDate(last)}, ${last.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}.` : 'Noch nicht gesichert.';
 		h = `<div class="top"><h2 id="sheetTitle">Einstellungen</h2>${close}</div>
 		<div class="group"><h3>Spiel</h3>
 			<label class="sw" for="sHide">Zeit ausblenden<input type="checkbox" id="sHide" ${ST.settings.hideTime ? 'checked' : ''}></label>
@@ -812,7 +839,7 @@ function openSheet(kind, word = '') {
 	if (kind === 'archive') monthNests();
 }
 // the Archiv: a month of nests; a solved day's sits on a tile with the bird in it, its solved
-// Kopfnuss's decorated with the egg; a tap opens the day (its end screen has the Kopfnuss card)
+// Kopfnuss's decorated, the chick hatched in it; a tap opens the day (its end screen has the Kopfnuss card)
 let archMonth = '';
 function monthHtml(months) {
 	const i = months.indexOf(archMonth), { title, cells } = monthGrid(archMonth);
@@ -893,7 +920,7 @@ async function doExport() {
 	const ok = await saveFile(file);
 	if (!ok) return;
 	rec.markExported(ST); save();
-	if ($('sLast')) { const d = new Date(ST.lastExport); $('sLast').textContent = `Zuletzt gesichert: ${d.getDate()}.${d.getMonth() + 1}., ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}. Sichert deine Lösungen als Datei, zum Aufheben oder für ein anderes Gerät.`; }
+	if ($('sLast')) { const d = new Date(ST.lastExport); $('sLast').textContent = `Zuletzt gesichert: ${localDate(d)}, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}. Sichert deine Lösungen als Datei, zum Aufheben oder für ein anderes Gerät.`; }
 	toast(`Gesichert: ${name}`);
 }
 $('fImport').addEventListener('change', async e => {
@@ -1111,8 +1138,9 @@ document.addEventListener('click', e => {
 document.addEventListener('touchstart', () => {}, { passive: true });
 
 // the text size changed (iOS: Settings, Display, Text Size): the tiles follow
+const measureChips = () => document.documentElement.style.setProperty('--chips', `${$('chips').scrollHeight}px`);
 function sizeChanged() {
-	if (G && view === 'play') placeNest();
+	if (G && view === 'play') { placeNest(); measureChips(); }
 	if (Math.abs(textScale() - drawnScale) < 0.01) return;
 	if (G && view === 'play') { draw(); render(); }
 	if (intro) intro.redraw();

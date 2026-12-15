@@ -6,7 +6,7 @@
 //	SHOTS=dir             screenshots there (default: wortnest-ui in the system's temp folder, each run anew)
 //	ONLY=looks,play,...   some parts only (looks, play, gloss, intro, runout, storage, offline, dates, kopfnuss, end,
 //	                      a11y, input, nest)
-//	SLICE=x               with ONLY=one part: one slice of it (looks: 390 820 1180 land ipad; gloss: main 402 1280; nest: main reduce;
+//	SLICE=x               with ONLY=one part: one slice of it (looks: 390 820 1180 land ipad grow; gloss: main 402 1280 gutter; nest: main reduce;
 //	                      kopfnuss: first 402-light 402-dark 1280-light 1280-dark; offline: update load start race)
 //	BACKUP=/path.json     also import a real backup and compare, with play; BACKUP_DAY=date
 //	BROWSER=webkit        Playwright's WebKit instead of Chromium (CHROME is then ignored)
@@ -26,7 +26,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as rec from '../src/core/records.js';
-import { dayMap, streak, addDays, shortDay, monthGrid } from '../src/core/days.js';
+import { dayMap, streak, addDays, shortDay, longDate, monthGrid } from '../src/core/days.js';
 import { VERSION } from '../src/build.js';
 import { fmt } from '../src/core/timing.js';
 import { hintsText } from '../src/core/share.js';
@@ -51,9 +51,9 @@ if (process.env.BROWSER && !WEBKIT && process.env.BROWSER !== 'chromium') throw 
 const JOBS = Number(process.env.JOBS) || (WEBKIT ? Math.min(4, availableParallelism()) : availableParallelism());
 const PART_TIMEOUT = 1000 * (Number(process.env.PART_TIMEOUT) || 180);
 if (!process.env.ONLY && JOBS > 1) {
-	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'],
+	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['looks', 'grow'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'],
 		['kopfnuss', 'first'], ['kopfnuss', '402-light'], ['kopfnuss', '402-dark'], ['kopfnuss', '1280-light'], ['kopfnuss', '1280-dark'],
-		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['intro'], ['storage'], ['runout,dates'], ['end'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce']];
+		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['gloss', 'gutter'], ['intro'], ['storage'], ['runout,dates'], ['end'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce']];
 	const first = ['offline update', 'offline load', 'play', 'gloss main'];
 	const order = groups.map((g, k) => k).sort((a, b) => ((first.indexOf(groups[a].join(' ')) + 1) || 99) - ((first.indexOf(groups[b].join(' ')) + 1) || 99));
 	const outs = groups.map(() => '');
@@ -535,6 +535,34 @@ if (part('looks') && slice('ipad')) for (const [w, h] of [[1180, 788], [820, 114
 		await ctx.close();
 	}
 }
+// found words fill the chips under the nest: in the column beside the board (a desktop, an iPad on
+// its side) the word bar and the nest keep their place and new chip lines grow downward; on a
+// phone held upright the same. Three lines of chips, or every word but the last.
+if (part('looks') && slice('grow')) for (const [w, h] of [[1440, 900], [1180, 820], [402, 874]]) {
+	const { ctx, page, errors } = await open({ ctx: { viewport: { width: w, height: h } }, state: stateWith() });
+	await page.click('#pausecard');
+	const st = await W(page);
+	const lines = () => page.evaluate(() => new Set([...document.querySelectorAll('#chips > *')].map(c => Math.round(c.getBoundingClientRect().top))).size);
+	const where = async () => ({ wb: (await box(page, '.wordbar')).y, nest: (await box(page, '#nestBand')).y, board: (await box(page, 'svg.board')).y });
+	const first = await where();
+	const words = Object.entries(st.targets).sort((a, b) => a[0].length - b[0].length || (a[0] < b[0] ? -1 : 1)).slice(0, -1);
+	let moved = 0, k = 0;
+	for (const [, t] of words) {
+		await drag(page, t.paths[0]);
+		await page.clock.runFor(1000);
+		k++;
+		const now = await where();
+		moved = Math.max(moved, ...['wb', 'nest', 'board'].map(x => Math.abs(now[x] - first[x])));
+		if (await lines() >= 3) break;
+	}
+	const n = await lines();
+	if (w === 402) check(!(await vis(page, '#bStop')), 'land grow: a first game has no "Beenden"');
+	check(n >= 2 && moved < 0.5 && !errors.length, `land grow ${w}x${h}: ${k} words, ${n} lines of chips: word bar, nest and board still`, `moved ${moved.toFixed(1)} px`);
+	const ch = await boxes(page, '#chips > *'), ft = await box(page, '#foot');
+	check(ft.y >= Math.max(...ch.map(c => c.b)), `land grow ${w}x${h}: the foot under the chips`, `foot ${Math.round(ft.y)}, chips to ${Math.round(Math.max(...ch.map(c => c.b)))}`);
+	await shot(page, { path: `${SHOTS}/grow-${w}x${h}.png` });
+	await ctx.close();
+}
 // a short window narrower than 560 px: one column, the board under the word bar
 if (part('looks') && slice('land')) {
 	const { ctx, page } = await open({ ctx: { viewport: { width: 540, height: 400 } }, state: stateWith() });
@@ -622,7 +650,7 @@ if (part('play')) {
 	check((await txt(page, '#eTitle')) === 'Gelöst in' && /^\d+:\d\d$/.test(await txt(page, '#eTime')), 'end: "Gelöst in" and the time');
 	check(await page.evaluate(() => document.getElementById('eDet').hidden) && await vis(page, '#end [data-open="archive"]') && await vis(page, '#bShare') && await vis(page, '#bAgain') && (await txt(page, '#bAgain')) === 'Wiederholen' && (await page.getAttribute('#bShare', 'aria-label')) === 'Teilen' && !(await page.$('#bNext, #bKnSkip')), 'end: Details shut; Archiv, Wiederholen, Teilen (its icon), no Nächstes');
 	check(await page.evaluate(() => { const r = [...document.querySelectorAll('#end .btns.acts .btn')].map(b => b.getBoundingClientRect()); return r.length === 3 && r.every(x => Math.abs(x.top - r[0].top) < 1) && r[0].left < r[1].left && r[1].left < r[2].left; }), 'end: Archiv, Wiederholen and Teilen side by side on one line');
-	check(await vis(page, '#eKn') && (await txt(page, '#eKnDay')) === `vom ${+TODAY.slice(8)}.${+TODAY.slice(5, 7)}.` && (await txt(page, '#bKn')) === 'Kopfnuss spielen', 'end: the day\'s Kopfnuss card under them', await txt(page, '#eKn'));
+	check(await vis(page, '#eKn') && (await txt(page, '#eKnDay')) === `vom ${longDate(TODAY)}` && (await txt(page, '#bKn')) === 'Kopfnuss spielen', 'end: the day\'s Kopfnuss card under them', await txt(page, '#eKn'));
 	check(await shares(page, 'ok') === `Wortnest ${shortDay(TODAY)}: ${await txt(page, '#eTime')}, 1 Tipp\n${'\u{1F7E9}'.repeat(words.length)} \u{1F4A1}\n${CANON}`, 'end: Teilen: the share sheet gets the day, the time, the hints and the public address (not the server it ran on)');
 	check(await shares(page, 'fail') === `Wortnest ${shortDay(TODAY)}: ${await txt(page, '#eTime')}, 1 Tipp\n${'\u{1F7E9}'.repeat(words.length)} \u{1F4A1}\n${CANON}` && (await txt(page, '#toast')) === 'Kopiert.', 'end: Teilen: the sheet fails, the text goes onto the clipboard, "Kopiert."');
 	check(await shares(page, 'abort') === '' && !(await vis(page, '#toast')), 'end: Teilen: the sheet closed by the player: nothing else');
@@ -643,6 +671,15 @@ if (part('play')) {
 	await page.click('#bAgain');
 	st = await W(page);
 	check(st && st.replay && !st.solved && st.found.length === 0, 'end: "Wiederholen" starts it afresh, as a replay');
+	// Beenden: a replay ends unfinished, the first solve's end screen back; Rückgängig undoes it
+	await page.click('#pausecard');
+	await drag(page, words[0][1].paths[0]);
+	check(await vis(page, '#bStop') && (await page.getAttribute('#bStop', 'aria-label')) === 'Beenden', 'end: a replay shows "Beenden" beside the hint');
+	await page.click('#bStop');
+	check(await view(page) === 'end' && !(await txt(page, '#eTitle')).startsWith('Wiederholung') && !Object.keys(await page.evaluate(() => window.__wortnest.state().current)).length && (await txt(page, '#toast')).startsWith('Wiederholung beendet.'), 'end: "Beenden" drops the replay, the first solve\'s end screen, a toast');
+	await page.click('#toast [data-act="toast"]');
+	st = await W(page);
+	check(await view(page) === 'play' && st && st.replay && st.found.length === 1, 'end: its Rückgängig puts the replay back where it was');
 	await page.click('#pausecard');
 	for (const [, t] of words) await drag(page, t.paths[0]);
 	await page.clock.runFor(1100);	// the end screen comes 900 ms after the solve, on the page's clock
@@ -682,7 +719,7 @@ if (part('play')) {
 	check(dl.suggestedFilename() === 'mein-netz-2026-12-20.json', 'backup: export from Settings with the set file name', dl.suggestedFilename());
 	backupFile = `${SHOTS}/${dl.suggestedFilename()}`;
 	await dl.saveAs(backupFile);
-	check((await txt(page, '#sLast')).startsWith('Zuletzt gesichert: 20.12.,'), 'backup: Settings says when it was last saved', await txt(page, '#sLast'));
+	check((await txt(page, '#sLast')).startsWith('Zuletzt gesichert: 20.12.2026,'), 'backup: Settings says when it was last saved', await txt(page, '#sLast'));
 	const [dr] = await Promise.all([page.waitForEvent('download'), page.click('.sheet [data-act="debug"]')]);
 	reportFile = `${SHOTS}/${dr.suggestedFilename()}`;
 	await dr.saveAs(reportFile);
@@ -703,11 +740,12 @@ const glossOf = page => page.evaluate(() => window.__wortnest.gloss());
 const glossDone = page => page.waitForFunction(() => { const g = window.__wortnest.gloss(); return g.files && g.done >= g.files; }, null, { timeout: 8000 }).then(() => true, () => false);
 // WebKit applies only -webkit-user-select (its userSelect stays "auto"); the page sets both
 const userSelect = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e) return ''; const c = getComputedStyle(e); return c.webkitUserSelect || c.userSelect; }, sel);
-/** a game of today with its first (shortest) word found; route: Playwright routes for the gloss files */
+/** a game of today with its first (shortest) word found; route: Playwright routes for the gloss files;
+ * desktop: no phone emulation (classic scrollbars) */
 async function glossGame(o = {}) {
 	// a route doesn't see what the service worker fetches: once it controls the page, the files would
 	// come anyway, depending on which is first. So no worker where a route takes files away
-	const r = await open({ ctx: { colorScheme: o.scheme || 'light', isMobile: true, hasTouch: true, ...(o.viewport && { viewport: o.viewport }), ...(o.route && { serviceWorkers: 'block' }) }, state: stateWith(), init: TOUCH, route: o.route });
+	const r = await open({ ctx: { colorScheme: o.scheme || 'light', isMobile: !o.desktop, hasTouch: !o.desktop, ...(o.viewport && { viewport: o.viewport }), ...(o.route && { serviceWorkers: 'block' }) }, state: stateWith(), init: TOUCH, route: o.route });
 	await r.page.click('#pausecard');
 	const st = await W(r.page);
 	const words = Object.entries(st.targets).sort((a, b) => a[0].length - b[0].length || (a[0] < b[0] ? -1 : 1));
@@ -773,6 +811,30 @@ if (part('gloss')) for (const scheme of ['light', 'dark']) for (const width of [
 	await shot(o.page, { path: `${SHOTS}/gloss-card-${width}-${scheme}.png`, fullPage: true });
 	check(!o.errors.length, `gloss looks: no errors, ${width} ${scheme}`, o.errors.join(' | '));
 	await o.ctx.close();
+}
+// classic scrollbars (macOS with a mouse, Windows; Chromium without Playwright's --hide-scrollbars):
+// the end screen that starts to scroll when a word card opens doesn't move sideways. Chromium only:
+// Playwright's WebKit has overlay scrollbars, as Safari without a mouse
+if (part('gloss') && slice('gutter') && !WEBKIT) {
+	const own = browser;
+	browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, ignoreDefaultArgs: ['--hide-scrollbars'] });
+	try {
+		const o = await glossGame({ viewport: { width: 1280, height: 900 }, desktop: true });
+		for (const [w, t] of o.words) if (!(await W(o.page)).found.includes(w) && !(await W(o.page)).solved) await drag(o.page, t.paths[0]);
+		await o.page.clock.runFor(1100);
+		// just as high as the end screen: the card makes it scroll
+		const hgt = await o.page.evaluate(() => document.documentElement.scrollHeight);
+		await o.page.setViewportSize({ width: 1280, height: hgt + 2 });
+		await o.page.waitForTimeout(100);
+		const before = { t: await box(o.page, '#eTiles'), f: await box(o.page, '#eFound'), bar: await o.page.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'overflow:scroll;width:100px;height:50px;position:absolute'; document.body.append(d); const w = d.offsetWidth - d.clientWidth; d.remove(); return w; }) };
+		await o.page.click(`#eFound [data-gloss="${o.w1}"]`);
+		await o.page.waitForTimeout(100);
+		const scrolls = await o.page.evaluate(() => document.documentElement.scrollHeight > innerHeight);
+		const t = await box(o.page, '#eTiles'), f = await box(o.page, '#eFound');
+		const moved = Math.max(Math.abs(t.x - before.t.x), Math.abs(f.x - before.f.x));
+		check(before.bar > 0 && scrolls && moved < 0.5 && !o.errors.length, 'gloss: classic scrollbars: the card makes the end screen scroll, nothing moves sideways', `scrollbar ${before.bar} px, moved ${moved.toFixed(1)} px`);
+		await o.ctx.close();
+	} finally { await browser.close(); browser = own; }
 }
 if (part('gloss') && slice('main')) {
 	// the files fail: the chips still answer, "not loaded"; a word the dictionary lacks says so
@@ -1000,7 +1062,7 @@ if (part('runout')) {
 	check(await view(o.page) === 'end' && !(await vis(o.page, '#eSoon')), `run-out: ${quiet}, 31 days before the end: no notice`);
 	await o.ctx.close();
 	o = await open({ time: at(soon), state: stateWith([soon]) });
-	check(await vis(o.page, '#eSoon') && (await txt(o.page, '#eSoon')) === `Neue Rätsel kommen bald. Die jetzigen reichen bis zum ${+LAST.slice(8)}.${+LAST.slice(5, 7)}.${LAST.slice(0, 4)}.`, `run-out: ${soon}, 30 days before: the quiet line on the end screen`, await txt(o.page, '#eSoon'));
+	check(await vis(o.page, '#eSoon') && (await txt(o.page, '#eSoon')) === `Neue Rätsel kommen bald. Die jetzigen reichen bis zum ${longDate(LAST)}.`, `run-out: ${soon}, 30 days before: the quiet line on the end screen`, await txt(o.page, '#eSoon'));
 	await o.page.click('#end [data-open="archive"]');
 	check((await txt(o.page, '.sheet')).includes('Neue Rätsel kommen bald'), 'run-out: … and in the archive');
 	await shot(o.page, { path: `${SHOTS}/runout-soon-390.png`, fullPage: true });
@@ -1809,7 +1871,7 @@ if (part('dates')) {
 	check((await W(page)).date === '2026-12-20', 'play: 00:30 in Berlin is already the next puzzle (UTC still says the 19th)');
 	await ctx.close();
 	const b = await open({ time: new Date('2026-12-11T12:00:00Z'), state: stateWith() });
-	check((await txt(b.page, '#msg')).includes('Das erste Rätsel kommt am 12.12.'), 'play: before the first day the page says when it starts');
+	check((await txt(b.page, '#msg')).includes('Das erste Rätsel kommt am 12.12.2026.'), 'play: before the first day the page says when it starts');
 	await b.ctx.close();
 	// the streak counts a day's game started on its day: begun 23:55, solved 00:03; one started from
 	// the Archiv the day after doesn't count
@@ -1874,7 +1936,7 @@ if (part('dates')) {
 // ---------- Kopfnüsse: each day's, once that day is solved: the card, its game, its end, the Archiv ----------
 const knOpen = (page, date) => page.waitForFunction(d => { const G = window.__wortnest.game(); return G && G.p.kopfnuss && G.date === d; }, date, { timeout: 5000 }).then(() => true, () => false);
 const cardShown = page => page.waitForFunction(() => !document.getElementById('eKn').hidden, null, { timeout: 5000 }).catch(() => {});
-const dm = d => `${+d.slice(8)}.${+d.slice(5, 7)}.`;
+const dm = longDate;
 async function solveIt(page) {
 	await page.clock.runFor(600);	// "Start" where "Kopfnuss spielen" was: a tap of its own, not a double tap's second
 	await page.click('#pausecard');
@@ -2224,10 +2286,12 @@ if (part('nest')) {
 		await ctx.close();
 	}
 
-	// the Kopfnuss: the day's whole nest; its freed lines decorate it; at its solve the egg
-	if (slice('main')) {
-		const tag = 'nest Kopfnuss';
-		const { ctx, page, errors } = await open({ ctx: { isMobile: true, hasTouch: true }, state: stateWith([TODAY]) });
+	// the Kopfnuss: the day's whole nest; its freed lines decorate it; at its solve the egg, which
+	// hatches on the end screen (with reduced motion the chick is just there; that run dark, wide)
+	for (const motion of ['no-preference', 'reduce']) {
+		const tag = `nest Kopfnuss${motion === 'reduce' ? ', reduced motion, dark, 1280' : ''}`;
+		if (!slice(motion === 'reduce' ? 'reduce' : 'main')) continue;
+		const { ctx, page, errors } = await open({ ctx: motion === 'reduce' ? { reducedMotion: motion, colorScheme: 'dark', viewport: { width: 1280, height: 800 } } : { isMobile: true, hasTouch: true }, state: stateWith([TODAY]) });
 		await page.click('#bKn');
 		await page.waitForTimeout(300);
 		await page.click('#pausecard');
@@ -2239,10 +2303,35 @@ if (part('nest')) {
 		const d1 = await count(page, '#play svg.nest .dc');
 		check(pr1 > 0 && d1 === Math.round(pr1 * nestCore.DECOS), `${tag}: ${w1} decorates it (the words' and lines' share of ${nestCore.DECOS})`, `${d1} for ${pr1.toFixed(3)}`);
 		await shot(page, { path: `${SHOTS}/nest-kopfnuss.png` });
+		// the end screen's egg as it changes
+		await page.evaluate(() => { window.__eggs = []; window.__birds = []; new MutationObserver(ms => ms.forEach(m => { if (m.target.matches('svg.nest.end .egg')) window.__eggs.push(m.target.getAttribute('class')); if (m.target.matches('svg.nest.end .air')) window.__birds.push(m.target.getAttribute('class')); })).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] }); });
 		await solveRest(page, st, found);
-		await page.clock.runFor(1100);
+		await page.clock.runFor(1000);
+		const eggIs = sel => page.evaluate(s => { const e = document.querySelector(s); const on = x => !!e.querySelector(x) && getComputedStyle(e.querySelector(x)).display !== 'none'; return { cls: e.getAttribute('class'), whole: on('.whole'), chick: on('.chick') && on('.lower') && on('.cap') }; }, sel);
+		const e0 = await eggIs('#eNest .egg');
 		check(await view(page) === 'end' && await count(page, '#eNest .dc') === nestCore.DECOS && await shown(page, '#eNest .egg') && await pose(page, '#eNest svg.nest') === 'home', `${tag}: solved: the end screen's nest decorated, the egg, the bird in it`);
-		await shot(page, { path: `${SHOTS}/nest-kopfnuss-end.png`, fullPage: true });
+		if (motion === 'reduce') check(!e0.whole && e0.chick && await page.$eval('#eNest .air', a => a.getAttribute('class') === 'air'), `${tag}: no flight, no hatch: the bird and the chick are there`, JSON.stringify(e0));
+		else {
+			check(e0.cls === 'egg hatching' ? e0.whole && !e0.chick : /wobble/.test(e0.cls), `${tag}: first the whole egg`, JSON.stringify(e0));
+			const air = await page.evaluate(() => { const a = document.querySelector('#eNest .air'), of = s => document.querySelector(`#eNest ${s}`).getAnimations().map(x => x.animationName).join(' '); return { cls: a.getAttribute('class'), air: of('.air'), body: of('.bd'), wing: of('.near'), spread: getComputedStyle(document.querySelector('#eNest .near')).display }; });
+			check(air.cls === 'air flying' && air.air === 'flyin' && air.body === 'swoop' && /flap/.test(air.wing) && air.spread !== 'none', `${tag}: the bird in flight, its wings flapping`, JSON.stringify(air));
+			await page.clock.runFor(2600);
+			const e2 = await eggIs('#eNest .egg'), seen = await page.evaluate(() => window.__eggs.join(' | '));
+			check(!e2.whole && e2.chick && /open/.test(e2.cls), `${tag}: … the cap lifts, the chick`, JSON.stringify(e2));
+			check(/egg hatching \| egg hatching wobble \| egg hatched open$/.test(seen), `${tag}: … in that order: the egg, a wobble, the chick`, seen);
+			const flew = await page.evaluate(() => window.__birds.join(' | '));
+			check(/air flying \| air$/.test(flew) && await page.$eval('#eNest .near', w => getComputedStyle(w).display === 'none'), `${tag}: the bird flies into the nest first, then folds its wings`, flew);
+			await page.waitForTimeout(500);	// the animations run on the browser's own time
+		}
+		// the chick clear of the bird's beak
+		const clear = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); return Math.min(r('#eNest .bird .beak').left, r('#eNest .bird .body').left) - Math.max(r('#eNest .egg .head').right, r('#eNest .egg .cap').right); });
+		check(clear >= 0, `${tag}: the chick clear of the bird`, `${clear.toFixed(1)} px`);
+		await shot(page, { path: `${SHOTS}/nest-kopfnuss-end${motion === 'reduce' ? '-dark' : ''}.png`, fullPage: true });
+		// the Archiv: the chick, no hatch
+		await page.click('#end [data-open="archive"]');
+		const ar = await eggIs(`#month [data-day="${TODAY}"] .egg`);
+		check(!ar.whole && ar.chick && /hatched/.test(ar.cls), `${tag}: the Archiv: the chick in the day's nest`, JSON.stringify(ar));
+		await shot(page, { path: `${SHOTS}/nest-kopfnuss-archiv${motion === 'reduce' ? '-dark' : ''}.png` });
 		check(!errors.length, `${tag}: no errors in the console`, errors.join(' | '));
 		await ctx.close();
 	}

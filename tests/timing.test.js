@@ -75,7 +75,7 @@ test('Berlin date: the day turns at midnight in Berlin, not UTC', () => {
 	assert.equal(berlinDate(new Date('2027-06-30T22:00:00Z')), '2027-07-01');
 	assert.equal(addDays('2026-12-31', 1), '2027-01-01');
 	assert.equal(addDays('2027-03-28', -1), '2027-03-27');
-	assert.equal(shortDay('2026-11-18'), 'Mi 18.11.');
+	assert.equal(shortDay('2026-11-18'), 'Mi 18.11.2026');
 });
 
 test('archive: the days reached only, newest first; the streak counts from yesterday until today is solved', () => {

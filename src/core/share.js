@@ -1,7 +1,7 @@
 // The share line after a solve: the day, the time and the hints, and the page's address, for a
 // group chat. It names no word, so it spoils nothing for someone who hasn't played that day.
 
-import { shortDay, dayMonth } from './days.js';
+import { shortDay, longDate } from './days.js';
 import { fmt } from './timing.js';
 
 /** "ohne Tipp", "1 Tipp", "2 Tipps" */
@@ -32,11 +32,11 @@ export function shareUrl(canonical, href) {
  *   a first solve: the board's day (YYYY-MM-DD), whether it is that day's Kopfnuss, its time as the end
  *   screen shows it, the hints used, the words found; hideTime leaves the time out, as the end
  *   screen does
- * @returns {string} "Wortnest Do 3.12.: 2:41, 1 Tipp" ("Wortnest Kopfnuss 13.12.: 8:47, 2 Tipps"), a
+ * @returns {string} "Wortnest Do 03.12.2026: 2:41, 1 Tipp" ("Wortnest Kopfnuss 13.12.2026: 8:47, 2 Tipps"), a
  *   row of a green square per word and a bulb per hint, the address; each on a line of its own
  */
 export function shareText({ date, kopfnuss, ms, hints, words, hideTime = false, url = '' }) {
-	const name = kopfnuss ? `Kopfnuss ${dayMonth(date)}` : shortDay(date);
+	const name = kopfnuss ? `Kopfnuss ${longDate(date)}` : shortDay(date);
 	const line = `Wortnest ${name}: ${hideTime ? 'gelöst' : fmt(ms)}, ${hintsText(hints)}`;
 	const row = '\u{1F7E9}'.repeat(words) + (hints > 0 ? ` ${'\u{1F4A1}'.repeat(hints)}` : '');
 	return [line, row, url].filter(Boolean).join('\n');

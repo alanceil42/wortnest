@@ -7,6 +7,30 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.2 - 2026-12-15
+
+- Easier days, from 16.12.2026 on: fewer lines between the letters, at most four at one letter, and
+  short words hardly anybody uses are bonus words there, no longer hidden ones.
+- Harder Kopfnüsse, from the same day on: rarer words, and no other hidden word inside the rare one
+  that would give it away.
+- New rare words for the Kopfnüsse: about 620 picked by hand, words worth knowing from nature, crafts,
+  history, music and the kitchen, instead of specialist terms. No rare word comes twice in a year.
+- Loan words count: about 200 more bonus words (food, yoga, Japan, music, currencies), and the ones
+  everybody knows can be hidden words.
+- The Kopfnuss's egg is new: speckled, outlined like the bird, beside it in the nest instead of
+  under its beak. At a Kopfnuss's solve it hatches: the egg wobbles, the cap pops off, a chick
+  looks out. Every solved Kopfnuss shows the chick, in the Archiv too, the older ones as well.
+- At every solve the bird flies into the finished nest on the end screen.
+- Replaying a solved day: a stop button beside the light bulb ("Beenden") drops the replay and
+  shows the first solve's end screen with its stats; the toast's "Rückgängig" brings the replay
+  back.
+- Beside the board (computers, an iPad on its side), a new line of found words no longer pushes
+  the word and the nest up: the words grow downward.
+- Where scrollbars take room (a Mac with a mouse, Windows), a page that starts to scroll no
+  longer shifts the board sideways.
+- The link preview in chats shows the game on two phones; the README has the same picture.
+- Dates in full, with the year: "Sa 12.12.2026", "Kopfnuss vom 13.12.2026", in Teilen too.
+
 ## 2.0.2 - 2026-12-14
 
 Nothing changes in the game.

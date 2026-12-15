@@ -33,6 +33,11 @@ Wiktionary, German nouns
     1.2.5 (https://github.com/gambolputty/german-nouns), which tells singular nouns from
     plurals for the generator.
 
+DWDS-Lemmadatenbank, the headword list of the DWDS
+    Digitales Wörterbuch der deutschen Sprache (DWDS), https://www.dwds.de/lemma/list, as of 2026-12-15.
+    Licensed under CC BY-SA 4.0. The rare words of the Kopfnüsse (gen/kopfnuss-words.txt) were picked by
+    hand from the nouns it lists.
+
 The word data themselves are not in this repository; gen/lexicon.py and gen/nouns.py build
 what the generator reads from them.
 
@@ -50,10 +55,10 @@ Wiktionary, word explanations
     puzzles/gloss-*.json are licensed under CC BY-SA 4.0 as well. The page names each
     explanation's Wiktionary entry.
 
-Wikipedia, explanations of rare words
+Wikipedia, explanations of rare words and loan words
     Wikipedia contributors, https://de.wikipedia.org/
     Licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Where
-    Wiktionary has no meaning for a Kopfnuss's rare word, puzzles/gloss-*.json holds the first
+    Wiktionary has no meaning for a Kopfnuss's rare word or a loan word, puzzles/gloss-*.json holds the first
     sentence of the word's German Wikipedia article, from the Kiwix ZIM file
     wikipedia_de_all_mini_2026-12 (https://www.kiwix.org/), shortened by gen/gloss.py. The page
     names each such explanation's article.

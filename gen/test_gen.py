@@ -144,16 +144,76 @@ class WordList(unittest.TestCase):
 		for w in ('ZEDERN', 'SCHWÄCHST', 'BEKUNDE'):
 			self.assertTrue(w in gen.LEX and w not in gen.TARGET, w)
 
-	def test_pick_weight(self):
-		# off by default; on, common words weigh 1 and rare ones fade out
-		self.assertEqual(gen.pick_weight(1.0), 1.0)
-		sd, gen.PICK_SD = gen.PICK_SD, 0.4
+
+class Days(unittest.TestCase):
+	def test_not_on_days(self):
+		# notondays.txt: each a target elsewhere, no theme word; a day neither fills with one nor hides one
+		self.assertGreater(len(gen.DAYOUT), 100)
+		self.assertEqual(gen.DAYOUT - gen.TARGET, set())
+		self.assertEqual(gen.DAYOUT & gen.THEME, set())
+		self.assertEqual(gen.DAYOUT & set(gen.POOL), set())
+		letters = list('KIEN' + 'X' * 12)
+		line = {(0, 1), (1, 2), (2, 3)}
+		self.assertIn('KIEN', gen.evaluate(letters, line)[1])
+		_, targets, bonus, _ = gen.evaluate(letters, line, (), gen.DAYOUT)
+		self.assertNotIn('KIEN', targets)
+
+	def test_busiest(self):
+		self.assertEqual(gen.busiest({(0, 1), (1, 2), (1, 5)}), 3)
+
+	def test_known(self):
+		# known.txt: targets by hand, none a bonus word of allow.txt too, each with an entry in Wiktionary or an article in Wikipedia
+		import gloss
+		self.assertEqual(gen.KNOWN - gen.TARGET, set())
+		self.assertEqual(gen.KNOWN & (gen.ALLOW | gen.STOP), set())
+		expl, _ = gloss.build(set(gen.KNOWN), DATA)
+		wp = gloss.wiki({w for w in gen.KNOWN if not expl[w]}, DATA)
+		self.assertEqual(gloss.known(), gen.KNOWN)
+		self.assertEqual([w for w in sorted(gen.KNOWN) if not (expl[w] or wp[w])], [])
+
+	def test_rust_search(self):
+		"""day.rs: the same boards in one thread and in four, days and easy days, each passing day_check
+		(it exits when the two trace or score a board differently)"""
+		import hunbonus
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		G = [g for g in gen.THEMES if not g[1] and len(g[2]) >= 3][:12]
+		days = {g[0]: [(90 + i, g, None, g[2])] for i, g in enumerate(G)}
+		for w, z in gen.long_compounds(hunbonus.D)[:400:40]:
+			if len(w) > 12: continue
+			parts = gen.split_compound(w)[::2]
+			days[w] = [(7, g, w, fit) for g in G for fit in [[x for x in gen.easy_words(g, w) if x not in parts]] if len(fit) >= 2]
+		one, four = gen.day_search(days, jobs=1), gen.day_search(days, jobs=4)
+		self.assertEqual(one, four)
+		self.assertEqual([g[0] for g in G if not one[g[0]][0]], [])
+		self.assertTrue(any(b and b['easy'] for b, _, _ in one.values()))
+		b = one[G[0][0]][0]
+		with self.assertRaises(SystemExit):      # a line too many: refused
+			free = next((i, i + 1) for i in range(15) if i % 4 < 3 and [i, i + 1] not in b['edges'])
+			gen.day_check(days[G[0][0]][0], b['score'], b['letters'], {tuple(e) for e in b['edges']} | {free}, set(), set())
+		with self.assertRaises(SystemExit):      # its headline used before
+			gen.day_check(days[G[0][0]][0], b['score'], b['letters'], {tuple(e) for e in b['edges']}, {b['headline']}, set())
+
+	def test_hunspell_forms(self):
+		# the list of forms (hunbonus.forms) says what Hunspell says, on words, endings and nonsense
+		import hunbonus, random
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		F = hunbonus.forms(); r = random.Random(5)
+		ws = r.sample(sorted(F), 300) + r.sample(sorted(w for w in gen.LEX if len(w) <= 12), 300)
+		ws += [w[:-1] + r.choice('ENRST') for w in ws] + [''.join(r.sample(w, len(w))) for w in ws[:200]]
+		self.assertEqual([w for w in ws if F.get(w, set()) != hunbonus.known(w)], [])
+
+	def test_board_by_the_rules(self):
+		import hunbonus
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		was, gen.MAX_TRIES = gen.MAX_TRIES, 1500
 		try:
-			self.assertGreater(gen.pick_weight(4.0), 0.99)
-			self.assertAlmostEqual(gen.pick_weight(gen.PICK_MID), 0.5)
-			self.assertLess(gen.pick_weight(1.5), 0.01)
+			b = gen.board(501, next(g for g in gen.THEMES if not g[1] and len(g[2]) >= 3))[0]
 		finally:
-			gen.PICK_SD = sd
+			gen.MAX_TRIES = was
+		self.assertTrue(b)
+		self.assertLessEqual(len(b['edges']), gen.DAY_LINES)
+		self.assertLessEqual(gen.busiest({tuple(e) for e in b['edges']}), gen.DAY_BUSY)
+		self.assertFalse(gen.DAYOUT & set(b['targets']))
 
 
 class Themes(unittest.TestCase):
@@ -181,7 +241,7 @@ class Seeds(unittest.TestCase):
 		# tries only, no wall time; and no dependence on Python's hash seed
 		# the two hash seeds side by side
 		runs = [subprocess.Popen([sys.executable, os.path.join(HERE, 'gen.py'), '--board', '501', '--data', DATA],
-			stdout=subprocess.PIPE, text=True, env=dict(os.environ, PYTHONHASHSEED=hs, MAX_TRIES='300')) for hs in ('1', '2')]
+			stdout=subprocess.PIPE, text=True, env=dict(os.environ, PYTHONHASHSEED=hs, MAX_TRIES='1000')) for hs in ('1', '2')]
 		ids = []
 		for p in runs:
 			out = p.communicate()[0]
@@ -193,14 +253,21 @@ class Seeds(unittest.TestCase):
 		# after a list fix only the days with a slip get new boards
 		import json, tempfile
 		out = tempfile.mkdtemp()
-		env = dict(os.environ, MAX_TRIES='150')
+		env = dict(os.environ, MAX_TRIES='800')
 		g = [sys.executable, os.path.join(HERE, 'gen.py'), '--data', DATA, '--out', out]
 		# the first run's explanations: the redo's are read below
 		subprocess.run(g + ['--days', '3', '--start', '2030-03-02'], capture_output=True, env=dict(env, NO_GLOSS='1'), check=True)
 		f = os.path.join(out, 'batch-2030-03-02.json')
-		before = json.load(open(f, encoding='utf-8'))['days']
+		batch = json.load(open(f, encoding='utf-8'))
+		before = batch['days']
+		# a stand-in for the day's Kopfnuss: the redo keeps it
+		x = before[0]
+		kn = {'rare': x['headline'], **{k: x[k] for k in ('id', 'letters', 'edges', 'targets', 'bonus')}}
+		before[1]['kn'] = kn
+		gen.write_json(f, batch, separators=(',', ':'))
 		subprocess.run(g + ['--redo', '2030-03-03'], capture_output=True, env=env, check=True)
 		after = json.load(open(f, encoding='utf-8'))['days']
+		self.assertEqual(after[1]['kn'], kn)
 		self.assertEqual([d['id'] for d in after][::2], [d['id'] for d in before][::2])
 		self.assertNotEqual(after[1]['id'], before[1]['id'])
 		self.assertEqual(after[1]['redo'], 1)
@@ -232,7 +299,7 @@ class Cores(unittest.TestCase):
 		# days in parallel: no headline or theme pair twice, and a second run gives the same boards
 		import json, shutil, tempfile
 		out = tempfile.mkdtemp()
-		env = dict(os.environ, MAX_TRIES='100', NO_GLOSS='1')      # no explanations: none read here
+		env = dict(os.environ, MAX_TRIES='600', NO_GLOSS='1')      # no explanations: none read here
 		g = [sys.executable, os.path.join(HERE, 'gen.py'), '--data', DATA]
 		subprocess.run(g + ['--out', out, '--days', '4', '--start', '2030-04-01'], capture_output=True, env=env, check=True)
 		days = '2030-04-01,2030-04-02,2030-04-03,2030-04-04'
@@ -273,15 +340,13 @@ class Kopfnuss(unittest.TestCase):
 		for w in ('HAUS', 'KATZE', 'ZEDER'):             # targets: never the rare word
 			self.assertFalse(gen.rare_ok(w), w)
 		self.assertFalse(gen.rare_ok('XYZQ'))           # not in the lexicon
-		rare = [w for w in gen.LEX if gen.rare_ok(w)]
-		self.assertGreater(len(rare), 100)
-		for w in rare:
-			self.assertTrue(4 <= len(w) <= 9 and w in gen.NOUNS and w not in gen.TARGET, w)
-			self.assertLess(gen.LEX[w][0], gen.KN_ZIPF)
-		# kopfnuss-skip.txt: never handed out, though the lexicon's rules would take them
-		for w in gen.KN_SKIP:
-			self.assertFalse(gen.rare_ok(w), w)
-			self.assertTrue(gen.rare_ok(w, skip=False), w)
+		# kopfnuss-words.txt: picked by hand; each can be traced, none is a target, nearly all give nothing away
+		self.assertGreater(len(gen.KN_WORDS), 350)
+		self.assertEqual([w for w in sorted(gen.KN_WORDS) if not gen.rare_ok(w)], [])
+		self.assertGreater(sum(gen.rare_hidden(w) for w in gen.KN_WORDS), 350)
+
+	def test_rare_words_have_a_meaning(self):
+		self.assertEqual(sorted(gen.KN_WORDS - set(gen.rare_meanings(sorted(gen.KN_WORDS), DATA))), [])
 
 	def test_rare_meaning(self):
 		ok = gen.rare_gloss_ok
@@ -326,11 +391,14 @@ class Kopfnuss(unittest.TestCase):
 			k = d.get('kn')
 			self.assertTrue(k, d['date'])
 			w = k['rare']
-			self.assertTrue(gen.rare_ok(w), d['date'])
+			if d['date'] >= gen.rules_from():       # the days before it stay as played, by the lists of then
+				self.assertTrue(gen.rare_ok(w), d['date'])
+				self.assertEqual([x for x in k['targets'] if x not in gen.TARGET], [w], d['date'])
 			self.assertTrue(gen.rare_gloss_ok(w, g.get(w)), d['date'])
-			self.assertEqual([x for x in k['targets'] if x not in gen.TARGET], [w], d['date'])
 			self.assertTrue(gen.KN_LINES <= len(k['edges']) <= gen.KN_MAXLINES, d['date'])
 			self.assertGreater(gen.draft3({tuple(e) for e in k['edges']}, {x: t['paths'] for x, t in k['targets'].items()}), gen.KN_CAP, d['date'])
+			if d['date'] >= gen.rules_from(): self.assertIsNone(gen.kn_words_off(k['targets'], w), d['date'])
+			if d['date'] >= gen.rules_from(): self.assertLessEqual(gen.draft3({tuple(e) for e in k['edges']}, {x: t['paths'] for x, t in k['targets'].items()}), gen.KN_TOP, d['date'])
 			self.assertNotEqual(k['id'], d['id'])
 			day = dt.date.fromisoformat(d['date'])
 			# the served year goes round the words once: the gap's minimum is never reached
@@ -342,13 +410,48 @@ class Kopfnuss(unittest.TestCase):
 		# a Kopfnuss again from its rare word and its seed (the batch's seed, the word, its use)
 		import hunbonus
 		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
-		b, _, d = self.served()[0]
+		b, _, d = next(x for x in self.served() if x[2]['date'] >= gen.rules_from())
 		k = d['kn']
 		uses = sorted(x['date'] for x in b['days'] if x['kn']['rare'] == k['rare'])
 		self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], uses.index(d['date']) + 1, k.get('redo', 0)))
-		again = gen.kn_board(k['rare'], k['seed'])
-		again.pop('tries')
+		again = gen.kn_search([(k['rare'], k['seed'])])[k['rare'], k['seed']]
 		self.assertEqual(again, {x: v for x, v in k.items() if x != 'redo'})
+
+	def test_words_off(self):
+		# made from common words, so no served Kopfnuss is named
+		z = lambda lo, hi: [w for w in sorted(gen.TARGET) if len(w) == 6 and lo <= gen.LEX[w][0] < hi]
+		apart = lambda ws: [w for k, w in enumerate(ws) if k % 40 == 0][:12]
+		rare = next(w for w in sorted(gen.LEX) if gen.rare_ok(w) and gen.rare_hidden(w))
+		low, top = apart(z(3.0, 3.4)), z(4.5, 9)
+		self.assertIsNone(gen.kn_words_off(low + [rare], rare))
+		self.assertIsNone(gen.kn_words_off(low + top[:1] + [rare], rare))
+		self.assertEqual(gen.kn_words_off(low + top[:2] + [rare], rare), '2 common targets')
+		self.assertRegex(gen.kn_words_off(apart(z(3.7, 4.4)) + [rare], rare), 'mean Zipf')
+		words = [w for w in sorted(gen.TARGET) if gen.LEX[w][0] < 3.6]
+		big = next(c for a in words if len(a) == 4 for c in [[w for w in words if a in w]] if gen.core(c) > gen.KN_MAXCORE)
+		self.assertRegex(gen.kn_words_off(big + [rare], rare), 'a word core of')
+		self.assertFalse(gen.rare_hidden('HAUSSCHUH'))
+		self.assertEqual(gen.kn_words_off(low + ['HAUSSCHUH'], 'HAUSSCHUH'), 'a target inside the rare word')
+
+	def test_rust_search(self):
+		"""kn.rs on fixed seeds: the same boards in one thread and in four, each passing gen.py's own check
+		(kn_check exits when the two trace a board differently), the rules loosened so that few tries do"""
+		import hunbonus
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		todo = [(w, 7 + k) for k, w in enumerate([w for w in sorted(gen.LEX) if gen.rare_ok(w) and gen.rare_hidden(w)][:12])]
+		loose = dict(KN_TRIES=6000, KN_LINES=19, KN_MAXLINES=24, KN_CAP=200, KN_TOP=900, KN_MAXCOMMON=3, KN_MAXCORE=9, KN_MEAN=4.5)
+		was = {k: getattr(gen, k) for k in loose}
+		for k, v in loose.items(): setattr(gen, k, v)
+		try:
+			one, four = gen.kn_search(todo, 1), gen.kn_search(todo, 4)
+		finally:
+			for k, v in was.items(): setattr(gen, k, v)
+		self.assertEqual(one, four)
+		self.assertGreater(sum(b is not None for b in one.values()), 6)
+		# a board that traces to something else than kn.rs said is refused
+		b = next(b for b in one.values() if b)
+		with self.assertRaises(SystemExit):
+			gen.kn_check(b['rare'], 1, b['letters'], {tuple(e) for e in b['edges']} - {tuple(b['edges'][0])})
 
 
 class Gloss(unittest.TestCase):
@@ -436,8 +539,8 @@ class Gloss(unittest.TestCase):
 		g = json.load(open(os.path.join(puz, 'gloss-2026-12-12.json'), encoding='utf-8'))['words']
 		T = {w for d in b['days'] for w in d['targets']}
 		B = {w for d in b['days'] for w in d['bonus']} - T
-		self.assertGreaterEqual(sum(1 for w in T if g[w]), 2156)
-		self.assertGreaterEqual(sum(1 for w in B if g[w]), 3315)
+		self.assertGreaterEqual(sum(1 for w in T if g[w]) / len(T), 0.99)
+		self.assertGreaterEqual(sum(1 for w in B if g[w]) / len(B), 0.75)
 
 
 class Preview(unittest.TestCase):
@@ -552,7 +655,7 @@ class Check(unittest.TestCase):
 	each break its message and exit 1. check.py runs in this process with gen.load stubbed (the
 	lexicon is loaded already). No word is named here: players read this repository."""
 	PUZZLES = os.path.join(HERE, '..', 'puzzles')
-	DAYS = 8
+	DAYS = 10
 
 	@classmethod
 	def setUpClass(cls):
@@ -560,8 +663,11 @@ class Check(unittest.TestCase):
 		idx = json.load(open(os.path.join(cls.PUZZLES, 'index.json'), encoding='utf-8'))
 		cls.entry = idx['batches'][0]
 		b = json.load(open(os.path.join(cls.PUZZLES, cls.entry['file']), encoding='utf-8'))
-		b['days'] = b['days'][:cls.DAYS]
+		# from the day before the rules date on: one day as played, the others under the rules
+		b['days'] = b['days'][first_day(b):][:cls.DAYS]
+		b['start'] = cls.entry['start'] = b['days'][0]['date']
 		cls.batch = b
+		cls.old = read_json(cls.PUZZLES, cls.entry['file'])['days'][:first_day(b) + 5]
 		cls.gloss = json.load(open(os.path.join(cls.PUZZLES, cls.entry['gloss']), encoding='utf-8'))
 		cls.ruled = [k for k, d in enumerate(b['days']) if d['date'] >= gen.rules_from()]
 
@@ -647,7 +753,7 @@ class Check(unittest.TestCase):
 	def test_words(self):
 		k = self.ruled[0]
 		stop = min(gen.STOP)
-		for word, regex in ((stop, r'is on bonusonly.txt'), ('QXQXQ', r'QXQXQ not in the lexicon')):
+		for word, regex in ((stop, r'is on bonusonly.txt'), (min(gen.DAYOUT), r'is on notondays.txt'), ('QXQXQ', r'QXQXQ not in the lexicon')):
 			b, idx, g = self.copy(); t = b['days'][k]['targets']
 			t[word] = dict(next(iter(t.values())))            # a real target's paths: the cap check reads them
 			self.broken(regex, b, idx, g)
@@ -722,6 +828,10 @@ class Check(unittest.TestCase):
 		self.broken(rf'{tag}: \S+ has no key in the gloss file', b, idx, g)
 		b, idx, g = self.copy(); t = b['days'][k]['kn']['targets']; t[min(gen.STOP)] = dict(next(iter(t.values())))
 		self.broken(rf'{tag}: a target is on bonusonly.txt', b, idx, g)
+		# not hard by its words: the first day's Kopfnuss, made before that rule
+		b, idx, g = self.copy(); easy = next(d['kn'] for d in self.old if gen.kn_words_off(d['kn']['targets'], d['kn']['rare']))
+		b['days'][k]['kn'] = easy
+		self.broken(rf'{tag}: not hard by its words \(', b, idx, g)
 		# not a full board: node 0 cut off, the rest as the board then traces (id and targets agree)
 		b, idx, g = self.copy(); kn = b['days'][k]['kn']
 		edges = {tuple(e) for e in kn['edges'] if 0 not in e}
@@ -744,15 +854,20 @@ class Check(unittest.TestCase):
 		self.broken(rf"{d['date']}: bonus list off: \+\['{gone}'\] -\['QXQXQ'\]", b, idx, g, extra=['--bonus', '--jobs', '1'])
 
 
-def served_copy(days, strip_kn=False):
-	"""a temp out with the served batch's first days and an index.json (no gloss file) -> (out, file name)"""
+def first_day(batch):
+	"""the index of the day before rules-from.txt's: the last one as played"""
+	return max(0, sum(d['date'] < gen.rules_from() for d in batch['days']) - 1)
+
+
+def served_copy(days):
+	"""a temp out with days of the served batch from the last one as played on, and an index.json (no
+	gloss file) -> (out, file name)"""
 	import json, tempfile
 	puz = os.path.join(HERE, '..', 'puzzles')
 	entry = json.load(open(os.path.join(puz, 'index.json'), encoding='utf-8'))['batches'][0]
 	with open(os.path.join(puz, entry['file']), encoding='utf-8') as f: b = json.load(f)
-	b['days'] = b['days'][:days]
-	if strip_kn:
-		for d in b['days']: d.pop('kn', None)
+	b['days'] = b['days'][first_day(b):][:days]
+	b['start'] = b['days'][0]['date']
 	out = tempfile.mkdtemp()
 	gen.write_json(os.path.join(out, entry['file']), b, separators=(',', ':'))
 	gen.write_json(os.path.join(out, 'index.json'), {'v': 1, 'batches': [{'file': entry['file'], 'start': b['start'], 'days': days}]}, indent='\t')
@@ -773,9 +888,9 @@ class Modes(unittest.TestCase):
 	"""gen.py's other modes on a copy of the served batch's first days: --rebonus, --kopfnuss (with
 	--jobs), --kopfnuss-redo, a batch after another; the refusals in this process. No word is named:
 	players read this repository."""
-	ENV = dict(os.environ, MAX_TRIES='100', NO_GLOSS='1')     # no explanations: none read here
+	ENV = dict(os.environ, MAX_TRIES='600', NO_GLOSS='1')     # no explanations: none read here
 	GEN = [sys.executable, os.path.join(HERE, 'gen.py'), '--data', DATA]
-	REDO_DAY = 0        # test_kopfnuss_redo's day of the two (either finds a board with today's lists)
+	REDO_DAY = 1        # test_kopfnuss_redo's day of the two: the first under the rules
 
 	def start(self, out, *args):
 		return subprocess.Popen(self.GEN + ['--out', out] + list(args), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=self.ENV)
@@ -818,15 +933,14 @@ class Modes(unittest.TestCase):
 	def test_kopfnuss(self):
 		# a Kopfnuss for each day without one, by the rules, in --jobs processes; a day that has one
 		# keeps it (a board again from its seed: Kopfnuss.test_same_seed_same_board; the plan: test_plan).
-		# KN_TRIES 4000: these boards take at most about 2700 tries; one word of the plan has none
-		# with today's lists (the plan's second round), and costs half the default's time then
+		# KN_TRIES: fewer than the default's, so some words of the plan have none (its further rounds)
 		out, fn = served_copy(3)
 		b = read_json(out, fn)
 		for d in b['days'][1:]: del d['kn']
 		gen.write_json(os.path.join(out, fn), b)
 		p = subprocess.Popen(self.GEN + ['--out', out, '--kopfnuss', '--jobs', '2'], stdout=subprocess.PIPE,
-			stderr=subprocess.STDOUT, text=True, env=dict(self.ENV, KN_TRIES='4000'))
-		self.assertIn(f'wrote {fn}: 2 Kopfnüsse, 2 rare words, 1 without a hard board', self.done(p))
+			stderr=subprocess.STDOUT, text=True, env=dict(self.ENV, KN_TRIES='60000'))
+		self.assertRegex(self.done(p), rf'wrote {fn}: 2 Kopfnüsse, 2 rare words, \d+ without a board')
 		days = read_json(out, fn)['days']
 		self.assertEqual(days[0], read_json(served_copy(1)[0], fn)['days'][0])
 		for d in days[1:]:
@@ -835,7 +949,7 @@ class Modes(unittest.TestCase):
 			self.assertEqual([w for w in k['targets'] if w not in gen.TARGET], [k['rare']], d['date'])
 			self.assertTrue(gen.KN_LINES <= len(k['edges']) <= gen.KN_MAXLINES, d['date'])
 			self.assertGreater(gen.draft3({tuple(e) for e in k['edges']}, {w: t['paths'] for w, t in k['targets'].items()}), gen.KN_CAP)
-			self.assertNotIn('tries', k)
+			self.assertIsNone(gen.kn_words_off(k['targets'], k['rare']), d['date'])
 			self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], 1))
 		self.assertEqual(len({d['kn']['rare'] for d in days}), 3)
 
@@ -845,14 +959,15 @@ class Modes(unittest.TestCase):
 		out, fn = served_copy(2)
 		days = read_json(out, fn)['days']
 		day = days[self.REDO_DAY]['date']
-		self.assertIn('redo 1: ', self.done(self.start(out, '--kopfnuss-redo', day)))
+		n = days[self.REDO_DAY]['kn'].get('redo', 0) + 1       # the served one may be a redone one
+		self.assertIn(f'redo {n}: ', self.done(self.start(out, '--kopfnuss-redo', day)))
 		b = read_json(out, fn)
 		after = b['days']
 		self.assertEqual(after[1 - self.REDO_DAY], days[1 - self.REDO_DAY])
 		k, was = after[self.REDO_DAY]['kn'], days[self.REDO_DAY]['kn']
-		self.assertEqual((k['rare'], k['redo']), (was['rare'], 1))
+		self.assertEqual((k['rare'], k['redo']), (was['rare'], n))
 		self.assertNotEqual(k['id'], was['id'])
-		self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], 1, 1))
+		self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], 1, n))
 		self.assertEqual({x: v for x, v in after[self.REDO_DAY].items() if x != 'kn'}, {x: v for x, v in days[self.REDO_DAY].items() if x != 'kn'})
 
 	def test_batch_after_batch(self):
@@ -886,13 +1001,15 @@ class Modes(unittest.TestCase):
 	def test_refusals(self):
 		# in this process: each refusal comes before any board is made
 		import argparse, tempfile
-		a = lambda out, **kw: argparse.Namespace(out=out, data=DATA, jobs=1, batch=kw.pop('batch', None), **kw)
+		a = lambda out, **kw: argparse.Namespace(out=out, data=DATA, jobs=1, batch=kw.pop('batch', None), since=kw.pop('since', None), **kw)
 		def refused(regex, f, *args):
 			with self.assertRaises(SystemExit) as e: f(*args)
 			self.assertRegex(str(e.exception.code), regex)
 		refused(r'--kopfnuss: no batch in --out', gen.kopfnuss, a(tempfile.mkdtemp()))
 		out, fn = served_copy(2)
 		refused(r'--kopfnuss: no batch-2099-01-01.json in --out', gen.kopfnuss, a(out, batch='batch-2099-01-01.json'))
+		# a Kopfnuss of a day as played stays
+		refused(r'--kopfnuss: --from 2026-12-12 is before', gen.kopfnuss, a(out, since='2026-12-12'))
 		# every day has one already: nothing to do, the file untouched
 		import contextlib, io
 		buf = io.StringIO()

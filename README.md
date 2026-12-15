@@ -1,5 +1,12 @@
 # Wortnest
 
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/phones-dark.png">
+<img src="docs/phones.png" width="50%" align="right" alt="Wortnest on two phones: the first
+puzzle half played, its nest half built and the bird carrying a stick over; and its end screen,
+the time, the words and the finished nest with the bird in it">
+</picture>
+
 A German word puzzle for every day: 16 letters joined by lines. Trace the hidden words along the
 lines; every word you find takes away the letters and lines no other hidden word needs. A real
 word that isn't one of the hidden ones (a bonus word) takes 10 seconds off your time.
@@ -51,7 +58,7 @@ are made in advance by a Python generator and shipped as JSON, a year at a time.
     vendor/xxl-scorer/              a few files of xxl-scorer (debug report, file names, the
                                     Impressum link), pinned by tools/vendor.sh
     puzzles/                        index.json and one batch-<start>.json per batch
-    gen/                            the generator (Python) and its word lists
+    gen/                            the generator (Python, its board searches in Rust) and its word lists
     tests/, tools/                  the tests and the tools below
     docs/HOW-IT-WORKS.md            how the game, the puzzles and the storage work
 
@@ -62,6 +69,9 @@ are made in advance by a Python generator and shipped as JSON, a year at a time.
                                    text sizes, a game, the first run, offline and updates
     bash tools/vendor.sh --check   the vendored files match their pinned commit
     bash tools/public-check.sh     nothing private in the files and the new commits
+
+`node tools/readme-picture.mjs` draws the pictures in this README (docs/phones*.png) and the
+link preview og.png from the page itself (instructions inside).
 
 To look at it locally: `npm run serve`, then <http://localhost:8002/>.
 
@@ -87,15 +97,16 @@ dictionary, Wiktionary's nouns (gen/nouns.py), and a list of words that are neve
 and vulgar words), kept out on purpose. It reads them from the folder given by `--data` or
 `WORTNEST_DATA`.
 
-    pip install wordfreq spylls
+    pip install wordfreq spylls                         # and rustc, for the board searches
     python3 gen/nouns.py
     python3 gen/lexicon.py <data>/package/index <data>/words <data>/lexicon.tsv
     python3 gen/gen.py --days 365 --start <the day after the last one>
+    python3 gen/gen.py --kopfnuss --jobs 8              # its Kopfnüsse
     python3 gen/words.py puzzles/batch-<start>.json     # read every word before it ships
     python3 gen/check.py                                # every batch against today's lists
 
 Word lists in gen/: names.txt (no word at all), bonusonly.txt (a word, never a hidden one),
-allow.txt (bonus words the lexicon lacks), themes.txt (a small group of related words on every
+notondays.txt (hidden in a Kopfnuss only), allow.txt (bonus words the lexicon lacks), themes.txt (a small group of related words on every
 board). After a fix to a list, `gen.py --redo DAY,...` makes new boards for those days only.
 
 ## Licence
