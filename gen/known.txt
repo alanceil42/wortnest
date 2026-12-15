@@ -1,0 +1,13 @@
+# Hidden words by hand: words nearly everybody knows that the rules leave out (the frequency list
+# under-counts food and fashion, Hunspell reads some as names, others look English). Each has a meaning
+# in Wiktionary, so the page can explain it. Lesser-known words of the same classes are bonus words
+# (allow.txt). One or more per line, # comments.
+# food and drink
+AYRAN CHIA CIABATTA CRANBERRY EMPANADA KARDAMOM MACCHIATO MASALA MATCHA MOCHI MOJITO QUESADILLA SAKE SCHOKI
+SMOOTHIE TAPAS
+# sport, play, culture
+ANIME CHAKRA HIGHSCORE KARATE KARMA MANGA NINJA SUDOKU TUTU
+# everyday life
+CABRIO DOKU DORFFEST EMPATHIE HACKATHON HÄME KNIGGE KOMBI KRUX LAUDATIO MADONNA MATHE PROMI STUCK TRAUMHAUS
+# nature, history
+DINGO MONSUN PEGASUS SPUTNIK TOMAHAWK TSUNAMI

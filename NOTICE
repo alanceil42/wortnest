@@ -33,6 +33,11 @@ Wiktionary, German nouns
     1.2.5 (https://github.com/gambolputty/german-nouns), which tells singular nouns from
     plurals for the generator.
 
+DWDS-Lemmadatenbank, the headword list of the DWDS
+    Digitales Wörterbuch der deutschen Sprache (DWDS), https://www.dwds.de/lemma/list, as of 2026-12-15.
+    Licensed under CC BY-SA 4.0. The rare words of the Kopfnüsse (gen/kopfnuss-words.txt) were picked by
+    hand from the nouns it lists.
+
 The word data themselves are not in this repository; gen/lexicon.py and gen/nouns.py build
 what the generator reads from them.
 

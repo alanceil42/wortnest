@@ -193,7 +193,7 @@ for i in sorted(idx, key=lambda i: i['start']):
 			gap = (datetime.date.fromisoformat(d['date']) - datetime.date.fromisoformat(used[r])).days
 			if gap < gen.KN_GAP: print(f'note: {tag}: its rare word again after {gap} days'); notes += 1
 		used[r] = d['date']
-		if not gen.rare_ok(r): fail(f'{tag}: {r} is no rare word by the rules')
+		if d['date'] >= FROM and not gen.rare_ok(r): fail(f'{tag}: {r} is no rare word by the rules (kopfnuss-words.txt)')
 		elif not gen.rare_gloss_ok(r, gloss.get(r)): fail(f'{tag}: {r} without a usable meaning in the gloss file')
 		edges = {tuple(e) for e in k['edges']}
 		if k['id'] != gen.board_id(k['letters'], edges): fail(f"{tag}: id is not the board's")

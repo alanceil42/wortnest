@@ -144,17 +144,6 @@ class WordList(unittest.TestCase):
 		for w in ('ZEDERN', 'SCHWÄCHST', 'BEKUNDE'):
 			self.assertTrue(w in gen.LEX and w not in gen.TARGET, w)
 
-	def test_pick_weight(self):
-		# off by default; on, common words weigh 1 and rare ones fade out
-		self.assertEqual(gen.pick_weight(1.0), 1.0)
-		sd, gen.PICK_SD = gen.PICK_SD, 0.4
-		try:
-			self.assertGreater(gen.pick_weight(4.0), 0.99)
-			self.assertAlmostEqual(gen.pick_weight(gen.PICK_MID), 0.5)
-			self.assertLess(gen.pick_weight(1.5), 0.01)
-		finally:
-			gen.PICK_SD = sd
-
 
 class Days(unittest.TestCase):
 	def test_not_on_days(self):
@@ -171,6 +160,45 @@ class Days(unittest.TestCase):
 
 	def test_busiest(self):
 		self.assertEqual(gen.busiest({(0, 1), (1, 2), (1, 5)}), 3)
+
+	def test_known(self):
+		# known.txt: targets by hand, none a bonus word of allow.txt too, each with an entry in Wiktionary
+		import gloss
+		self.assertEqual(gen.KNOWN - gen.TARGET, set())
+		self.assertEqual(gen.KNOWN & (gen.ALLOW | gen.STOP), set())
+		expl, _ = gloss.build(set(gen.KNOWN), DATA)
+		self.assertEqual([w for w in sorted(gen.KNOWN) if not expl[w]], [])
+
+	def test_rust_search(self):
+		"""day.rs: the same boards in one thread and in four, days and easy days, each passing day_check
+		(it exits when the two trace or score a board differently)"""
+		import hunbonus
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		G = [g for g in gen.THEMES if not g[1] and len(g[2]) >= 3][:12]
+		days = {g[0]: [(90 + i, g, None, g[2])] for i, g in enumerate(G)}
+		for w, z in gen.long_compounds(hunbonus.D)[:400:40]:
+			if len(w) > 12: continue
+			parts = gen.split_compound(w)[::2]
+			days[w] = [(7, g, w, fit) for g in G for fit in [[x for x in gen.easy_words(g, w) if x not in parts]] if len(fit) >= 2]
+		one, four = gen.day_search(days, jobs=1), gen.day_search(days, jobs=4)
+		self.assertEqual(one, four)
+		self.assertEqual([g[0] for g in G if not one[g[0]][0]], [])
+		self.assertTrue(any(b and b['easy'] for b, _, _ in one.values()))
+		b = one[G[0][0]][0]
+		with self.assertRaises(SystemExit):      # a line too many: refused
+			free = next((i, i + 1) for i in range(15) if i % 4 < 3 and [i, i + 1] not in b['edges'])
+			gen.day_check(days[G[0][0]][0], b['score'], b['letters'], {tuple(e) for e in b['edges']} | {free}, set(), set())
+		with self.assertRaises(SystemExit):      # its headline used before
+			gen.day_check(days[G[0][0]][0], b['score'], b['letters'], {tuple(e) for e in b['edges']}, {b['headline']}, set())
+
+	def test_hunspell_forms(self):
+		# the list of forms (hunbonus.forms) says what Hunspell says, on words, endings and nonsense
+		import hunbonus, random
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		F = hunbonus.forms(); r = random.Random(5)
+		ws = r.sample(sorted(F), 300) + r.sample(sorted(w for w in gen.LEX if len(w) <= 12), 300)
+		ws += [w[:-1] + r.choice('ENRST') for w in ws] + [''.join(r.sample(w, len(w))) for w in ws[:200]]
+		self.assertEqual([w for w in ws if F.get(w, set()) != hunbonus.known(w)], [])
 
 	def test_board_by_the_rules(self):
 		import hunbonus
@@ -310,15 +338,13 @@ class Kopfnuss(unittest.TestCase):
 		for w in ('HAUS', 'KATZE', 'ZEDER'):             # targets: never the rare word
 			self.assertFalse(gen.rare_ok(w), w)
 		self.assertFalse(gen.rare_ok('XYZQ'))           # not in the lexicon
-		rare = [w for w in gen.LEX if gen.rare_ok(w)]
-		self.assertGreater(len(rare), 100)
-		for w in rare:
-			self.assertTrue(4 <= len(w) <= 9 and w in gen.NOUNS and w not in gen.TARGET, w)
-			self.assertLess(gen.LEX[w][0], gen.KN_ZIPF)
-		# kopfnuss-skip.txt: never handed out, though the lexicon's rules would take them
-		for w in gen.KN_SKIP:
-			self.assertFalse(gen.rare_ok(w), w)
-			self.assertTrue(gen.rare_ok(w, skip=False), w)
+		# kopfnuss-words.txt: picked by hand; each can be traced, none is a target, nearly all give nothing away
+		self.assertGreater(len(gen.KN_WORDS), 350)
+		self.assertEqual([w for w in sorted(gen.KN_WORDS) if not gen.rare_ok(w)], [])
+		self.assertGreater(sum(gen.rare_hidden(w) for w in gen.KN_WORDS), 350)
+
+	def test_rare_words_have_a_meaning(self):
+		self.assertEqual(sorted(gen.KN_WORDS - set(gen.rare_meanings(sorted(gen.KN_WORDS), DATA))), [])
 
 	def test_rare_meaning(self):
 		ok = gen.rare_gloss_ok
@@ -363,9 +389,10 @@ class Kopfnuss(unittest.TestCase):
 			k = d.get('kn')
 			self.assertTrue(k, d['date'])
 			w = k['rare']
-			self.assertTrue(gen.rare_ok(w), d['date'])
+			if d['date'] >= gen.rules_from():       # the days before it stay as played, by the lists of then
+				self.assertTrue(gen.rare_ok(w), d['date'])
+				self.assertEqual([x for x in k['targets'] if x not in gen.TARGET], [w], d['date'])
 			self.assertTrue(gen.rare_gloss_ok(w, g.get(w)), d['date'])
-			self.assertEqual([x for x in k['targets'] if x not in gen.TARGET], [w], d['date'])
 			self.assertTrue(gen.KN_LINES <= len(k['edges']) <= gen.KN_MAXLINES, d['date'])
 			self.assertGreater(gen.draft3({tuple(e) for e in k['edges']}, {x: t['paths'] for x, t in k['targets'].items()}), gen.KN_CAP, d['date'])
 			if d['date'] >= gen.rules_from(): self.assertIsNone(gen.kn_words_off(k['targets'], w), d['date'])

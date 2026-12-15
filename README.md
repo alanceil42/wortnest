@@ -58,7 +58,7 @@ are made in advance by a Python generator and shipped as JSON, a year at a time.
     vendor/xxl-scorer/              a few files of xxl-scorer (debug report, file names, the
                                     Impressum link), pinned by tools/vendor.sh
     puzzles/                        index.json and one batch-<start>.json per batch
-    gen/                            the generator (Python, its Kopfnuss search in Rust) and its word lists
+    gen/                            the generator (Python, its board searches in Rust) and its word lists
     tests/, tools/                  the tests and the tools below
     docs/HOW-IT-WORKS.md            how the game, the puzzles and the storage work
 
@@ -97,7 +97,7 @@ dictionary, Wiktionary's nouns (gen/nouns.py), and a list of words that are neve
 and vulgar words), kept out on purpose. It reads them from the folder given by `--data` or
 `WORTNEST_DATA`.
 
-    pip install wordfreq spylls                         # and rustc, for the Kopfnüsse
+    pip install wordfreq spylls                         # and rustc, for the board searches
     python3 gen/nouns.py
     python3 gen/lexicon.py <data>/package/index <data>/words <data>/lexicon.tsv
     python3 gen/gen.py --days 365 --start <the day after the last one>
