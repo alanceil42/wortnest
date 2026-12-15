@@ -774,6 +774,7 @@ def redo_day(batch, d, avoid, pairs, longs):
 			if b: break
 	if not b: return None
 	b['date'] = d['date']; b['redo'] = n
+	if d.get('kn'): b['kn'] = d['kn']      # the day's Kopfnuss is a board of its own: it stays
 	return b
 
 

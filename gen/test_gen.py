@@ -228,9 +228,16 @@ class Seeds(unittest.TestCase):
 		# the first run's explanations: the redo's are read below
 		subprocess.run(g + ['--days', '3', '--start', '2030-03-02'], capture_output=True, env=dict(env, NO_GLOSS='1'), check=True)
 		f = os.path.join(out, 'batch-2030-03-02.json')
-		before = json.load(open(f, encoding='utf-8'))['days']
+		batch = json.load(open(f, encoding='utf-8'))
+		before = batch['days']
+		# a stand-in for the day's Kopfnuss: the redo keeps it
+		x = before[0]
+		kn = {'rare': x['headline'], **{k: x[k] for k in ('id', 'letters', 'edges', 'targets', 'bonus')}}
+		before[1]['kn'] = kn
+		gen.write_json(f, batch, separators=(',', ':'))
 		subprocess.run(g + ['--redo', '2030-03-03'], capture_output=True, env=env, check=True)
 		after = json.load(open(f, encoding='utf-8'))['days']
+		self.assertEqual(after[1]['kn'], kn)
 		self.assertEqual([d['id'] for d in after][::2], [d['id'] for d in before][::2])
 		self.assertNotEqual(after[1]['id'], before[1]['id'])
 		self.assertEqual(after[1]['redo'], 1)
@@ -922,14 +929,15 @@ class Modes(unittest.TestCase):
 		out, fn = served_copy(2)
 		days = read_json(out, fn)['days']
 		day = days[self.REDO_DAY]['date']
-		self.assertIn('redo 1: ', self.done(self.start(out, '--kopfnuss-redo', day)))
+		n = days[self.REDO_DAY]['kn'].get('redo', 0) + 1       # the served one may be a redone one
+		self.assertIn(f'redo {n}: ', self.done(self.start(out, '--kopfnuss-redo', day)))
 		b = read_json(out, fn)
 		after = b['days']
 		self.assertEqual(after[1 - self.REDO_DAY], days[1 - self.REDO_DAY])
 		k, was = after[self.REDO_DAY]['kn'], days[self.REDO_DAY]['kn']
-		self.assertEqual((k['rare'], k['redo']), (was['rare'], 1))
+		self.assertEqual((k['rare'], k['redo']), (was['rare'], n))
 		self.assertNotEqual(k['id'], was['id'])
-		self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], 1, 1))
+		self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], 1, n))
 		self.assertEqual({x: v for x, v in after[self.REDO_DAY].items() if x != 'kn'}, {x: v for x, v in days[self.REDO_DAY].items() if x != 'kn'})
 
 	def test_batch_after_batch(self):

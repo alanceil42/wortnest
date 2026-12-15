@@ -88,7 +88,8 @@ for (const b of index.batches) {
 				assert.ok(Array.isArray(d.theme.words) && d.theme.words.length >= 2 && d.theme.words.length <= 3 && d.theme.words.every(w => w in d.targets), `${what}: theme words`);
 			}
 			if (d.kn) {
-				keysIn(d.kn, ['id', 'seed', 'rare', 'headline', 'letters', 'edges', 'targets', 'bonus'], `${what} Kopfnuss`);
+				keysIn(d.kn, ['id', 'seed', 'rare', 'headline', 'letters', 'edges', 'targets', 'bonus', 'redo'], `${what} Kopfnuss`);
+				if ('redo' in d.kn) int(d.kn.redo, 1, 99, `${what} Kopfnuss redo`);
 				board(d.kn, `${what} Kopfnuss`);
 				assert.ok(WORD.test(d.kn.rare) && d.kn.rare in d.kn.targets, `${what}: the Kopfnuss's rare word`);
 			}
