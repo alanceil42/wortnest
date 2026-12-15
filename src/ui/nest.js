@@ -11,10 +11,15 @@ function el(name, attrs = {}, parent = null) {
 	return e;
 }
 
-/** the round bird, cream with a brown wing and tail, the stick it carries; poses by class (app.css) */
+/**
+ * The round bird, cream with a brown wing and tail, the stick it carries; poses by class (app.css).
+ * Around its body a group for the flight home, which goes sideways there and up and down in the
+ * body's own; the two spread wings show only in flight.
+ */
 function bird(parent) {
 	const g = el('g', { class: 'bird none' }, parent);
-	const b = el('g', { class: 'bd' }, g);
+	const b = el('g', { class: 'bd' }, el('g', { class: 'air' }, g));
+	el('path', { d: 'M 182 80 Q 184 60 200 54 Q 203 70 193 82 Z', class: 'spread far' }, b);
 	el('polygon', { points: '198,86 211,79 210,89', class: 'tail' }, b);
 	el('circle', { cx: 188, cy: 84, r: 13, class: 'body' }, b);
 	el('path', { d: 'M 181 85 Q 191 79 199 88', class: 'wing' }, b);
@@ -23,6 +28,7 @@ function bird(parent) {
 	el('circle', { cx: 177, cy: 72, r: 9.5, class: 'body' }, b);
 	el('polygon', { points: '168,70.5 162.5,72.8 168,75', class: 'beak' }, b);
 	el('circle', { cx: 174, cy: 70.5, r: 1.7, class: 'eye' }, b);
+	el('path', { d: 'M 181 84 Q 187 62 207 58 Q 209 77 197 88 Q 188 91 181 84 Z', class: 'spread near' }, b);
 	el('line', { x1: 150, y1: 78, x2: 166, y2: 72, class: 'carry' }, b);
 	return g;
 }
@@ -43,6 +49,7 @@ function deco(d, parent, fresh) {
 	}
 }
 
+const FLIGHT = 1500;	// ms, the flight home (app.css: .air.flying)
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
@@ -93,6 +100,7 @@ export function createNest(cls) {
 	const b = bird(svg);
 	const wall = el('path', { class: 'wall' }, svg);
 	const front = el('g', {}, svg), decoFront = el('g', {}, svg);
+	const air = b.querySelector('.air');
 	let shown = null, timers = [], pose = 'none', last = '', prev = null;
 
 	const setPose = p => { pose = p; b.setAttribute('class', `bird ${p}`); };
@@ -127,10 +135,10 @@ export function createNest(cls) {
 		el: svg,
 		/**
 		 * Show a state. grow: a word was found in play: the bird carries a stick over, tucks it in
-		 * and goes back (0.8 s); play never waits for it. arrive: just solved: the bird flies into
-		 * the finished nest (0.8 s). hatch: a Kopfnuss just solved: then its egg wobbles three times,
-		 * the chick comes up and the cap pops off onto its head (about 2.3 s in all). With reduced
-		 * motion the bird and the chick are just there.
+		 * and goes back (0.8 s); play never waits for it. arrive: just solved: the bird flies in
+		 * from the right, flapping, and lands in the finished nest (1.5 s). hatch: a Kopfnuss just
+		 * solved: then its egg wobbles three times, the chick comes up and the cap pops off onto its
+		 * head (about 3 s in all). With reduced motion the bird and the chick are just there.
 		 */
 		set(state, { grow = false, hatch = false, arrive = false } = {}) {
 			// the page renders on every move of the finger: only a change restarts the bird
@@ -138,20 +146,19 @@ export function createNest(cls) {
 			if (key === last && !hatch && !arrive) return;
 			last = key;
 			timers.forEach(clearTimeout); timers = [];
+			air.setAttribute('class', 'air');
 			const m = model(state), before = prev;
 			prev = state;
 			if ((arrive || hatch) && !reduced()) {
 				const h = hatch && !!m.egg, fly = arrive && state.bird === 'home';
 				paint(m, false, h);
+				setPose(state.bird);
 				if (fly) {
-					// from off to the right, unseen, then the long flight in (the CSSOM: the CSP takes no style attributes)
-					setPose('away');
-					b.getBoundingClientRect();
-					timers.push(setTimeout(() => { b.style.transition = 'transform .8s cubic-bezier(.3, .7, .4, 1), opacity .3s'; setPose('home'); }, 30),
-						setTimeout(() => { b.style.transition = ''; }, 900));
-				} else setPose(state.bird);
+					air.setAttribute('class', 'air flying');
+					timers.push(setTimeout(() => air.setAttribute('class', 'air'), FLIGHT));
+				}
 				if (h) {
-					const t = fly ? 850 : 300;
+					const t = fly ? FLIGHT + 50 : 300;
 					timers.push(setTimeout(() => egg.setAttribute('class', 'egg hatching wobble'), t), setTimeout(() => egg.setAttribute('class', 'egg hatched open'), t + 900));
 				}
 				return;

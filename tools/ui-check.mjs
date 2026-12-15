@@ -2304,21 +2304,23 @@ if (part('nest')) {
 		check(pr1 > 0 && d1 === Math.round(pr1 * nestCore.DECOS), `${tag}: ${w1} decorates it (the words' and lines' share of ${nestCore.DECOS})`, `${d1} for ${pr1.toFixed(3)}`);
 		await shot(page, { path: `${SHOTS}/nest-kopfnuss.png` });
 		// the end screen's egg as it changes
-		await page.evaluate(() => { window.__eggs = []; window.__birds = []; new MutationObserver(ms => ms.forEach(m => { if (m.target.matches('svg.nest.end .egg')) window.__eggs.push(m.target.getAttribute('class')); if (m.target.matches('svg.nest.end .bird')) window.__birds.push(m.target.getAttribute('class')); })).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] }); });
+		await page.evaluate(() => { window.__eggs = []; window.__birds = []; new MutationObserver(ms => ms.forEach(m => { if (m.target.matches('svg.nest.end .egg')) window.__eggs.push(m.target.getAttribute('class')); if (m.target.matches('svg.nest.end .air')) window.__birds.push(m.target.getAttribute('class')); })).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] }); });
 		await solveRest(page, st, found);
 		await page.clock.runFor(1000);
 		const eggIs = sel => page.evaluate(s => { const e = document.querySelector(s); const on = x => !!e.querySelector(x) && getComputedStyle(e.querySelector(x)).display !== 'none'; return { cls: e.getAttribute('class'), whole: on('.whole'), chick: on('.chick') && on('.lower') && on('.cap') }; }, sel);
 		const e0 = await eggIs('#eNest .egg');
 		check(await view(page) === 'end' && await count(page, '#eNest .dc') === nestCore.DECOS && await shown(page, '#eNest .egg') && await pose(page, '#eNest svg.nest') === 'home', `${tag}: solved: the end screen's nest decorated, the egg, the bird in it`);
-		if (motion === 'reduce') check(!e0.whole && e0.chick, `${tag}: no hatch: the chick is there`, JSON.stringify(e0));
+		if (motion === 'reduce') check(!e0.whole && e0.chick && await page.$eval('#eNest .air', a => a.getAttribute('class') === 'air'), `${tag}: no flight, no hatch: the bird and the chick are there`, JSON.stringify(e0));
 		else {
 			check(e0.cls === 'egg hatching' ? e0.whole && !e0.chick : /wobble/.test(e0.cls), `${tag}: first the whole egg`, JSON.stringify(e0));
-			await page.clock.runFor(1700);
+			const air = await page.evaluate(() => { const a = document.querySelector('#eNest .air'), of = s => document.querySelector(`#eNest ${s}`).getAnimations().map(x => x.animationName).join(' '); return { cls: a.getAttribute('class'), air: of('.air'), body: of('.bd'), wing: of('.near'), spread: getComputedStyle(document.querySelector('#eNest .near')).display }; });
+			check(air.cls === 'air flying' && air.air === 'flyin' && air.body === 'swoop' && /flap/.test(air.wing) && air.spread !== 'none', `${tag}: the bird in flight, its wings flapping`, JSON.stringify(air));
+			await page.clock.runFor(2600);
 			const e2 = await eggIs('#eNest .egg'), seen = await page.evaluate(() => window.__eggs.join(' | '));
 			check(!e2.whole && e2.chick && /open/.test(e2.cls), `${tag}: … the cap lifts, the chick`, JSON.stringify(e2));
 			check(/egg hatching \| egg hatching wobble \| egg hatched open$/.test(seen), `${tag}: … in that order: the egg, a wobble, the chick`, seen);
 			const flew = await page.evaluate(() => window.__birds.join(' | '));
-			check(/bird away \| bird home$/.test(flew), `${tag}: the bird flies into the nest first`, flew);
+			check(/air flying \| air$/.test(flew) && await page.$eval('#eNest .near', w => getComputedStyle(w).display === 'none'), `${tag}: the bird flies into the nest first, then folds its wings`, flew);
 			await page.waitForTimeout(500);	// the animations run on the browser's own time
 		}
 		// the chick clear of the bird's beak
