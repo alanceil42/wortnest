@@ -58,7 +58,7 @@ are made in advance by a Python generator and shipped as JSON, a year at a time.
     vendor/xxl-scorer/              a few files of xxl-scorer (debug report, file names, the
                                     Impressum link), pinned by tools/vendor.sh
     puzzles/                        index.json and one batch-<start>.json per batch
-    gen/                            the generator (Python) and its word lists
+    gen/                            the generator (Python, its Kopfnuss search in Rust) and its word lists
     tests/, tools/                  the tests and the tools below
     docs/HOW-IT-WORKS.md            how the game, the puzzles and the storage work
 
@@ -97,15 +97,16 @@ dictionary, Wiktionary's nouns (gen/nouns.py), and a list of words that are neve
 and vulgar words), kept out on purpose. It reads them from the folder given by `--data` or
 `WORTNEST_DATA`.
 
-    pip install wordfreq spylls
+    pip install wordfreq spylls                         # and rustc, for the Kopfnüsse
     python3 gen/nouns.py
     python3 gen/lexicon.py <data>/package/index <data>/words <data>/lexicon.tsv
     python3 gen/gen.py --days 365 --start <the day after the last one>
+    python3 gen/gen.py --kopfnuss --jobs 8              # its Kopfnüsse
     python3 gen/words.py puzzles/batch-<start>.json     # read every word before it ships
     python3 gen/check.py                                # every batch against today's lists
 
 Word lists in gen/: names.txt (no word at all), bonusonly.txt (a word, never a hidden one),
-allow.txt (bonus words the lexicon lacks), themes.txt (a small group of related words on every
+notondays.txt (hidden in a Kopfnuss only), allow.txt (bonus words the lexicon lacks), themes.txt (a small group of related words on every
 board). After a fix to a list, `gen.py --redo DAY,...` makes new boards for those days only.
 
 ## Licence

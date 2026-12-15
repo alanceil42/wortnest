@@ -9,6 +9,10 @@ that are not released yet collect under "Unreleased".
 
 ## 2.1 - 2026-12-14
 
+- Easier days, from 18.12.2026 on: fewer lines between the letters, at most four at one letter, and
+  short words hardly anybody uses are bonus words there, no longer hidden ones.
+- Harder Kopfnüsse, from the same day on: rarer words, and no other hidden word inside the rare one
+  that would give it away.
 - The Kopfnuss's egg is new: speckled, outlined like the bird, beside it in the nest instead of
   under its beak. At a Kopfnuss's solve it hatches: the egg wobbles, the cap pops off, a chick
   looks out. Every solved Kopfnuss shows the chick, in the Archiv too, the older ones as well.

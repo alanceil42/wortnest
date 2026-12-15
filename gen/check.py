@@ -9,6 +9,8 @@
 # - from gen.CAP_FROM on, no board's expected time (the page's formula) over gen.HARD_CAP
 # - every day's Kopfnuss ("kn", gen.py --kopfnuss): hard, one rare word with a meaning, all its
 #   words in the gloss file; a rare word back sooner than gen.KN_GAP days is reported
+# - from gen/rules-from.txt's date on: at most gen.DAY_LINES lines a day and gen.DAY_BUSY at one letter, no
+#   notondays.txt word as a day's target, every Kopfnuss hard by its words (gen.kn_words_off)
 # - days before gen/rules-from.txt's date were made under older rules and stay as played: their
 #   dates, headlines and theme pairs are checked, their words only reported (not their Kopfnüsse)
 # - --bonus: every bonus list from the rules date on is what today's lists give (after a list
@@ -42,6 +44,8 @@ def fail(msg):
 	print(msg); bad += 1
 
 
+for w in sorted(gen.DAYOUT - gen.TARGET | gen.DAYOUT & gen.THEME): fail(f'notondays.txt: {w} is no target anyway, or a theme word')
+
 # allow.txt: found when traced, a bonus word, never a target; a board of their own shows it,
 # since a batch may never trace them
 letters = list('BETINGVORSTAGXXX')
@@ -64,6 +68,9 @@ for fn in files:
 		if day >= gen.CAP_FROM:
 			t = gen.draft3({tuple(e) for e in d['edges']}, {w: x['paths'] for w, x in d['targets'].items()})
 			if t > gen.HARD_CAP: fail(f'{day}: expected {t:.0f} s, over the cap of {gen.HARD_CAP} s (gen.py --redo)')
+		if ruled:
+			e = {tuple(x) for x in d['edges']}
+			if len(e) > gen.DAY_LINES or gen.busiest(e) > gen.DAY_BUSY: fail(f'{day}: {len(e)} lines, {gen.busiest(e)} at one letter (gen.py --redo)')
 		h = d['headline']
 		if h in heads: fail(f'{day}: headline {h} again (first {heads[h]})')
 		heads[h] = day
@@ -98,6 +105,7 @@ for fn in files:
 					fail(f'{day}: headline {w} without its parts')
 				continue
 			if w in gen.STOP: fail(f'{day}: {w} is on bonusonly.txt')
+			elif w in gen.DAYOUT: fail(f'{day}: {w} is on notondays.txt')
 			elif w not in gen.LEX: fail(f'{day}: {w} not in the lexicon')
 			elif w not in gen.TARGET: fail(f"{day}: {w} is no target now ({gen.why_not_target(w) or 'not a base form'})")
 	old = sum(1 for d in b['days'] if d['date'] < FROM)
@@ -202,6 +210,9 @@ for i in sorted(idx, key=lambda i: i['start']):
 			if gen.bad(w): fail(f'{tag}: a word matches disallow.txt or disallow-exact.txt')
 			if w not in gloss: fail(f"{tag}: {w} has no key in the gloss file (gen/gloss.py)")
 		if any(w in gen.STOP for w in k['targets']): fail(f'{tag}: a target is on bonusonly.txt')
+		if d['date'] >= FROM and not odd:
+			off = gen.kn_words_off(k['targets'], r)
+			if off: fail(f'{tag}: not hard by its words ({off})')
 	print(f"{i['file']}: {n} Kopfnüsse checked, {len({d['kn']['rare'] for d in b['days'] if d.get('kn')})} rare words")
 
 if notes: print(f"note: {notes} notes (targets of days as played that differ under today's rules; short gaps)")

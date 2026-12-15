@@ -11,6 +11,7 @@
 #	python3 gen/gen.py --kopfnuss [--batch batch-2026-12-12.json] [--jobs 8]   a Kopfnuss for every
 #	                                                            day of the batch: a hard extra board
 #	                                                            with one rare word ("kn" in the day)
+#	python3 gen/gen.py --kopfnuss --from 2027-01-05             the same, those from that day on made anew
 #	python3 gen/gen.py --kopfnuss-redo 2027-01-05               a new board for that day's Kopfnuss
 #
 # What changed for 0.2 (generator 4):
@@ -41,6 +42,9 @@
 #   KN_ZIPF 1.7 go round in a seeded order, each back after KN_GAP days at the soonest, on a new
 #   board; a rare word Wiktionary lacks takes German Wikipedia's lead sentence (gloss.py); one batch
 #   from the fresh start on (2026-12-12), the older batches and pools gone
+# 2.1: easier days, harder Kopfnüsse: a day has at most DAY_LINES lines and DAY_BUSY at one letter, and
+#   no word of notondays.txt as a target; a Kopfnuss is hard by its words (kn_words_off): no target
+#   inside its rare word, rarer targets, the rarest board of KN_TRIES, searched by kn.rs (Rust)
 # 0.2.4: --rebonus: a list change that only adds bonus words refreshes every day's bonus list in
 #   place (boards and ids unchanged); --redo alone left them on the days it didn't touch
 #
@@ -68,7 +72,7 @@
 import argparse, datetime, hashlib, itertools, json, math, os, random, re, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MAX_TRIES = int(os.environ.get('MAX_TRIES', 1000))  # board attempts per board (no wall time: a seed always gives the same board)
+MAX_TRIES = int(os.environ.get('MAX_TRIES', 3000))  # board attempts per board (no wall time: a seed always gives the same board)
 CAP = 300            # placements enumerated per word (randomised DFS, then best by reuse)
 N = 4
 GEN = 'g4'
@@ -77,15 +81,17 @@ SEASON_GAP = 6
 NOUN_FLOOR = 2.0     # the Zipf a simple noun target needs (other targets: 3.0)
 PICK_MID = float(os.environ.get('PICK_MID', 2.5))   # fill picks: rare words fade out around here
 PICK_SD = float(os.environ.get('PICK_SD', 0))       # ... over this width; 0: every pool word alike (the default)
-EASY_PROBE = 250     # an easy board's pairing of headline and group is dropped if these tries keep none
+EASY_PROBE = 1000    # an easy board's pairing of headline and group is dropped if these tries keep none
 HARD_CAP = 291       # s: no board whose expected time (draft3, the page's formula) is over 1.5 x the median
                      # of the 2026-11-30 batch (194 s); the days past it were one player's slowest
 CAP_FROM = '2026-12-07'   # the first day the cap holds for (check.py); days before stay as played
+DAY_LINES = 17       # a day has at most this many lines, and ...
+DAY_BUSY = 4         # ... at most this many at one letter: many lines are what makes a first board hard
 
 DATA = None
 LEX = {}             # WORD -> (zipf_de, zipf_en, kind, stem, flags)
-NAMES = STOP = BAD = EXACT = NOUNS = LOWS = ALLOW = LEMMA = PLURAL = set()
-TARGET = set(); PRE = set(); POOL = []; POOL_CUM = []; SEEDS = []; LONG = []
+NAMES = STOP = BAD = EXACT = NOUNS = LOWS = ALLOW = LEMMA = PLURAL = DAYOUT = set()
+TARGET = set(); PRE = set(); POOL = []; POOL_CUM = []
 THEMES = []          # (name, window or None, [usable words]); window = ('MM-DD', 'MM-DD')
 THEME = set()        # every usable theme word
 
@@ -257,7 +263,7 @@ def family(w):
 
 def load(data):
 	"""the lexicon and the word lists; data is the folder with lexicon.tsv and friends"""
-	global DATA, NAMES, STOP, BAD, EXACT, NOUNS, LOWS, ALLOW, KN_SKIP, LEMMA, PLURAL, TARGET, PRE, POOL, POOL_CUM, SEEDS, THEMES, THEME
+	global DATA, NAMES, STOP, BAD, EXACT, NOUNS, LOWS, ALLOW, KN_SKIP, DAYOUT, LEMMA, PLURAL, TARGET, PRE, POOL, POOL_CUM, THEMES, THEME
 	DATA = data
 	for need in ('lexicon.tsv', 'nounstems.txt', 'lowstems.txt', 'nouns.tsv', 'disallow.txt', 'disallow-exact.txt'):
 		if not os.path.exists(os.path.join(data, need)):
@@ -268,6 +274,7 @@ def load(data):
 	EXACT = wordfile(os.path.join(data, 'disallow-exact.txt'))   # the same, this word only (ASSI, not ASSISTENT)
 	ALLOW = wordfile(os.path.join(HERE, 'allow.txt'))   # bonus words the lexicon lacks
 	KN_SKIP = wordfile(os.path.join(HERE, 'kopfnuss-skip.txt'))   # never a Kopfnuss's rare word
+	DAYOUT = wordfile(os.path.join(HERE, 'notondays.txt'))   # hidden in a Kopfnuss only; a bonus word on a day
 	NOUNS = wordfile(os.path.join(data, 'nounstems.txt'))
 	LOWS = wordfile(os.path.join(data, 'lowstems.txt'))
 	LEMMA, PLURAL, wnames = set(), set(), set()
@@ -311,9 +318,8 @@ def load(data):
 		THEMES.append((name, window, ok)); THEME |= set(ok)
 	TARGET |= THEME
 	PRE = {w[:i] for w in LEX for i in range(1, len(w))}
-	POOL = sorted(w for w in TARGET if 4 <= len(w) <= 9)
+	POOL = sorted(w for w in TARGET if 4 <= len(w) <= 9 and w not in DAYOUT)   # what a day is filled with
 	POOL_CUM = list(itertools.accumulate(pick_weight(LEX[w][0] if w in LEX else 0.0) for w in POOL))
-	SEEDS = sorted(w for w in POOL if 7 <= len(w) <= 9 and LEX[w][0] >= 3.3)
 
 
 def themes_file(path):
@@ -402,7 +408,7 @@ def long_compounds(dic):
 	for W, z in raw:
 		if bad(W) or W in STOP or W in NAMES: continue
 		parts = split_compound(W)
-		if not parts: continue
+		if not parts or DAYOUT & set(parts): continue
 		h = LEX[parts[2]]
 		if h[2] != 'base' or not h[3][:1].isupper() or up(h[3]) != parts[2] or umlaut_plural(parts[2]): continue   # head: a noun in its base form
 		if W not in LEMMA: continue                                  # a compound Wiktionary has (no DARMSTADT)
@@ -453,37 +459,6 @@ def fill_pick(rng):
 	return rng.choices(POOL, cum_weights=POOL_CUM)[0]
 
 
-def build(rng, seed, second=None):
-	"""a board grown from seed, filled with pool words; second: a word placed right after the
-	seed, sharing at least one of its letters (a Kopfnuss's rare word)"""
-	letters = [None] * (N * N); edges = set(); placed = []
-	p = placements(seed, letters, edges, False, rng)
-	if not p: return None
-	path = p[0][3]
-	for i, ch in zip(path, seed): letters[i] = ch
-	edges |= {E(a, b) for a, b in zip(path, path[1:])}; placed.append(seed)
-	if second:
-		p = [x for x in placements(second, letters, edges, True, rng) if x[1] >= 1]
-		if not p: return None
-		p.sort(key=lambda x: (-x[0], -x[2], rng.random()))
-		path = p[0][3]
-		for i, ch in zip(path, second): letters[i] = ch
-		edges |= {E(a, b) for a, b in zip(path, path[1:])}; placed.append(second)
-	tries = 0
-	while None in letters and tries < 3000:
-		tries += 1
-		w = fill_pick(rng)
-		if w in placed: continue
-		p = [x for x in placements(w, letters, edges, True, rng) if x[1] >= 1]
-		if not p: continue
-		p.sort(key=lambda x: (-x[0], -x[2], rng.random()))
-		path = p[0][3]
-		for i, ch in zip(path, w): letters[i] = ch
-		edges |= {E(a, b) for a, b in zip(path, path[1:])}; placed.append(w)
-	if None in letters: return None
-	return letters, edges
-
-
 def trace(letters, edges):
 	adj = {i: [] for i in range(N * N)}
 	for a, b in edges: adj[a].append(b); adj[b].append(a)
@@ -498,12 +473,12 @@ def trace(letters, edges):
 	return found
 
 
-def evaluate(letters, edges, extra=()):
-	"""targets: every traceable target word (plus `extra`, an easy board's headline); lines no
-	target uses are dropped and the search repeated"""
+def evaluate(letters, edges, extra=(), out=()):
+	"""targets: every traceable target word (plus `extra`: an easy board's headline, a Kopfnuss's rare
+	word; without `out`: DAYOUT on a day); lines no target uses are dropped and the search repeated"""
 	for _ in range(4):
 		found = trace(letters, edges)
-		targets = {w: p for w, p in found.items() if w in TARGET or w in extra}
+		targets = {w: p for w, p in found.items() if w in TARGET and w not in out or w in extra}
 		used = set()
 		for ps in targets.values():
 			for p in ps: used |= {E(a, b) for a, b in zip(p, p[1:])}
@@ -548,6 +523,13 @@ def page_fam(w):
 	return w[:min(5, len(w) - 1)]
 
 
+def busiest(edges):
+	"""the most lines at one letter"""
+	deg = [0] * (N * N)
+	for a, b in edges: deg[a] += 1; deg[b] += 1
+	return max(deg)
+
+
 def draft3(edges, targets):
 	"""the board's expected time in s as the page's formula has it (src/core/timing.js expected,
 	factor 1): a word opening a family costs e^(0.75 + 0.68 x mean lines at its first path's cells)
@@ -587,7 +569,7 @@ def pairs_of(words):
 
 def themed_build(rng, words, pairs, headline=None):
 	"""Themes, as measured before they were built in: 2 or 3 words of the group first
-	(an easy board: after its headline), then the fill as build() does"""
+	(an easy board: after its headline), then pool words until every cell is full"""
 	letters = [None] * (N * N); edges = set(); placed = []
 	if headline:
 		if not place(headline, letters, edges, rng, 0): return None
@@ -646,7 +628,7 @@ def board(seed, group, avoid=frozenset(), pairs=frozenset(), headline=None, plac
 		b = themed_build(rng, place_words or words, pairs, headline)
 		if not b: continue
 		letters, edges = b
-		edges, targets, bonus, nodes = evaluate(letters, edges, extra)
+		edges, targets, bonus, nodes = evaluate(letters, edges, extra, DAYOUT)
 		if len(nodes) < N * N or not (12 <= len(targets) <= 16): continue
 		if max(len(w) for w in targets) < 7: continue
 		th = sorted(w for w in targets if w in words)
@@ -655,7 +637,7 @@ def board(seed, group, avoid=frozenset(), pairs=frozenset(), headline=None, plac
 		if headline:
 			parts = split_compound(headline)
 			if headline not in targets or not parts or parts[0] not in targets or parts[2] not in targets: continue
-		if draft3(edges, targets) > HARD_CAP: continue   # too hard a day
+		if len(edges) > DAY_LINES or busiest(edges) > DAY_BUSY or draft3(edges, targets) > HARD_CAP: continue   # too hard a day
 		kept += 1
 		s = score(targets, bonus)
 		if not best or s > best[0]: best = (s, letters, edges, targets, bonus, th)
@@ -739,7 +721,7 @@ def rebonus(a):
 			edges = {tuple(e) for e in d['edges']}
 			found = trace(d['letters'], edges)
 			t = set(d['targets'])
-			if {w for w in found if w in TARGET or w == d['headline']} != t:
+			if {w for w in found if w in TARGET and w not in DAYOUT or w == d['headline']} != t:
 				sys.exit(f"gen.py --rebonus: {d['date']}: the targets changed; --redo that day first")
 			new = sorted(bonus_words(d['letters'], edges, t, {w: p for w, p in found.items() if w not in t}))
 			old = set(d['bonus'])
@@ -878,11 +860,17 @@ def redo(a, dates):
 
 # ---------- Kopfnüsse: one hard extra board a day, each with one rare word ----------
 
-KN_TRIES = int(os.environ.get('KN_TRIES', 8000))   # tries per rare word and use; the first hard board is
-                                                  # taken (the env: tests only, as MAX_TRIES)
+KN_TRIES = int(os.environ.get('KN_TRIES', 200000))   # tries per rare word and use, in kn.rs (the env:
+                                                  # tests only, as MAX_TRIES)
 KN_LINES = 21        # a Kopfnuss has KN_LINES to KN_MAXLINES lines (more get frustrating), and
 KN_MAXLINES = 22     # draft3 over KN_CAP
 KN_CAP = 350         # s
+KN_FILL = 3.8        # hard by its words: filled with words under this Zipf,
+KN_COMMON = 4.5      # at most KN_MAXCOMMON targets of this Zipf or more,
+KN_MAXCOMMON = 1
+KN_MAXCORE = 3       # no big word core (core()): its words give each other away,
+KN_MEAN = 3.5        # the targets' mean Zipf at most this (the rare word not counted)
+KN_KEEP = 5          # the rarest boards kn.rs hands back for a word: the first that passes here is taken
 KN_ZIPF = 1.7        # a rare word is under this Zipf (the first words, just under the target floor,
                      # were too easy)
 KN_GAP = 120         # days before a rare word comes back, on a new board; short of words, the gap
@@ -923,28 +911,88 @@ def rare_meanings(words, data):
 	return {w: expl[w] for w in words if rare_gloss_ok(w, expl[w])}
 
 
-def kn_board(rare, seed):
-	"""the first hard board with rare placed second, in at most KN_TRIES tries: 12-16 targets
-	(every target word of the lexicon on it, and rare), all 16 letters, one target of 7+, KN_LINES to
-	KN_MAXLINES lines, the page's expected time over KN_CAP. None when there is none."""
-	rng = random.Random(seed)
-	for t in range(KN_TRIES):
-		b = build(rng, rng.choice(SEEDS), rare)
-		if not b: continue
-		letters, edges = b
-		edges, targets, bonus, nodes = evaluate(letters, edges, {rare})
-		if rare not in targets or len(nodes) < N * N or not 12 <= len(targets) <= 16: continue
-		if max(len(w) for w in targets) < 7 or not KN_LINES <= len(edges) <= KN_MAXLINES: continue
-		if draft3(edges, targets) <= KN_CAP: continue
-		bonus = bonus_words(letters, edges, targets, bonus)
-		return {
-			'id': board_id(letters, edges), 'seed': seed, 'tries': t + 1, 'rare': rare,
-			'headline': max(targets, key=lambda w: (len(w), w)),
-			'letters': letters, 'edges': sorted(list(e) for e in edges),
-			'targets': {w: {'z': round(LEX[w][0], 2), 'fam': family(w), 'paths': p} for w, p in sorted(targets.items())},
-			'bonus': sorted(bonus),
-		}
+def rare_hidden(w):
+	"""no target inside the rare word: finding HAUS and SCHUH gives HAUSSCHUH away"""
+	return not any(w[i:j] in TARGET for i in range(len(w)) for j in range(i + 4, len(w) + 1))
+
+
+def kn_mean(targets, rare):
+	"""the mean Zipf of a Kopfnuss's targets beside its rare word"""
+	zs = [LEX[w][0] for w in targets if w != rare]
+	return sum(zs) / len(zs)
+
+
+def kn_words_off(targets, rare):
+	"""what keeps a Kopfnuss's words from the rules, or None"""
+	if not rare_hidden(rare): return 'a target inside the rare word'
+	n = sum(LEX[w][0] >= KN_COMMON for w in targets if w != rare)
+	if n > KN_MAXCOMMON: return f'{n} common targets'
+	if core(targets) > KN_MAXCORE: return f'a word core of {core(targets)}'
+	if kn_mean(targets, rare) > KN_MEAN: return f'mean Zipf {kn_mean(targets, rare):.2f}'
 	return None
+
+
+def kn_binary():
+	"""kn.rs compiled, beside Python's own cache: named by its source and the machine, so a changed
+	source or another computer on the same folder compiles its own"""
+	import platform, shutil, subprocess
+	src = os.path.join(HERE, 'kn.rs')
+	with open(src, 'rb') as f: h = hashlib.sha1(f.read()).hexdigest()[:10]
+	exe = os.path.join(HERE, '__pycache__', f'kn-{platform.system()}-{platform.machine()}-{h}'.lower())
+	if os.path.exists(exe): return exe
+	if not shutil.which('rustc'): sys.exit('gen.py: rustc is missing (the Kopfnuss search, gen/kn.rs)')
+	os.makedirs(os.path.dirname(exe), exist_ok=True)
+	part = f'{exe}.{os.getpid()}'
+	subprocess.run(['rustc', '-O', '--edition', '2021', '-o', part, src], check=True)
+	os.replace(part, exe)
+	return exe
+
+
+def kn_check(rare, seed, letters, edges):
+	"""the Kopfnuss of a board kn.rs found, by this file's own evaluate() and draft3(); None when a rule
+	fails here. A board that traces to other lines or targets than kn.rs said is an error."""
+	e2, targets, bonus, nodes = evaluate(letters, edges, {rare})
+	if e2 != edges or rare not in targets or len(nodes) < N * N or not 12 <= len(targets) <= 16:
+		sys.exit(f'gen.py: kn.rs and evaluate() disagree on a board (seed {seed})')
+	if max(len(w) for w in targets) < 7 or not KN_LINES <= len(edges) <= KN_MAXLINES: return None
+	# a target with several paths: draft3 takes the first, which may be another one than in kn.rs
+	if draft3(edges, targets) <= KN_CAP or kn_words_off(targets, rare): return None
+	bonus = bonus_words(letters, edges, targets, bonus)
+	return {
+		'id': board_id(letters, edges), 'seed': seed, 'rare': rare,
+		'headline': max(targets, key=lambda w: (len(w), w)),
+		'letters': letters, 'edges': sorted(list(e) for e in edges),
+		'targets': {w: {'z': round(LEX[w][0], 2), 'fam': family(w), 'paths': p} for w, p in sorted(targets.items())},
+		'bonus': sorted(bonus),
+	}
+
+
+def kn_search(todo, jobs=1):
+	"""{(rare, seed): board or None}: of KN_TRIES tries per (rare word, seed) the board with the lowest
+	mean Zipf that keeps the rules: 12-16 targets (every target word of the lexicon on it, and rare), all
+	16 letters, one target of 7+, KN_LINES to KN_MAXLINES lines, the page's expected time over KN_CAP,
+	and kn_words_off's. The search is kn.rs's, in jobs threads; each board is checked here."""
+	import subprocess
+	if not todo: return {}
+	z = lambda w: round(100 * LEX[w][0])
+	pool = sorted(w for w in TARGET if 4 <= len(w) <= 9 and LEX[w][0] < KN_FILL)
+	rules = {'minlines': KN_LINES, 'maxlines': KN_MAXLINES, 'cap': KN_CAP, 'common': round(100 * KN_COMMON),
+		'maxcommon': KN_MAXCOMMON, 'maxcore': KN_MAXCORE, 'keep': KN_KEEP, 'threads': jobs}
+	text = [f'o {k} {v}' for k, v in rules.items()] + [f't {w} {z(w)}' for w in sorted(TARGET)]
+	text += [f'p {w}' for w in pool] + [f's {w}' for w in pool if len(w) >= 7] + [f'r {w} {s} {KN_TRIES}' for w, s in todo]
+	p = subprocess.Popen([kn_binary()], stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding='utf-8')
+	p.stdin.write('\n'.join(text)); p.stdin.close()      # it reads everything before it writes a line
+	res = {}
+	for l in p.stdout:
+		kind, rare, seed, *f = l.split()
+		key = (rare, int(seed))
+		if kind == 'b':
+			if not res.get(key): res[key] = kn_check(rare, int(seed), list(f[2]), {tuple(map(int, e.split('-'))) for e in f[3].split(',')})
+		else:
+			b = res.setdefault(key, None)
+			print(f"{rare}: " + (f"mean Zipf {kn_mean(b['targets'], rare):.2f}" if b else 'no board by the rules'), flush=True)
+	if p.wait() or set(res) != set(todo): sys.exit(f'gen.py: the Kopfnuss search ended early (exit {p.returncode})')
+	return res
 
 
 def kn_seed(batch, w, n, redo=0):
@@ -987,34 +1035,17 @@ def kn_plan(dates, words, used, dead):
 	return plan
 
 
-_KN = None
-
-
-def _kn_job(job):
-	w, n = job
-	return job, kn_board(w, kn_seed(_KN, w, n))
-
-
 def kn_build(batch, jobs, todo):
-	"""{(word, n): board or None} for the (word, use) pairs, in jobs processes"""
-	global _KN
-	_KN = batch
-	res = {}
-	if jobs <= 1:
-		for j in todo: res[j] = _kn_job(j)[1]
-		return res
-	import multiprocessing
-	with multiprocessing.get_context('fork').Pool(min(jobs, len(todo))) as pool:
-		for j, b in pool.imap_unordered(_kn_job, todo):
-			res[j] = b
-			print(f"{j[0]} ({j[1]}): {'no hard board' if not b else str(b['tries']) + ' tries'}", flush=True)
-	return res
+	"""{(word, n): board or None} for the (word, use) pairs, in jobs threads"""
+	res = kn_search([(w, kn_seed(batch, w, n)) for w, n in todo], jobs)
+	return {(w, n): res[w, kn_seed(batch, w, n)] for w, n in todo}
 
 
 def kn_line(d):
 	k = d['kn']
 	return (f"{d['date']} {k['id']} {k['rare']}: {len(k['targets'])} targets, {len(k['edges'])} lines, "
-		f"{draft3({tuple(e) for e in k['edges']}, {x: t['paths'] for x, t in k['targets'].items()}):.0f} s")
+		f"{draft3({tuple(e) for e in k['edges']}, {x: t['paths'] for x, t in k['targets'].items()}):.0f} s, "
+		f"mean Zipf {kn_mean(k['targets'], k['rare']):.2f}")
 
 
 def kopfnuss(a):
@@ -1022,11 +1053,17 @@ def kopfnuss(a):
 	day entry ("kn"); a day that has one keeps it (a day once served never changes). The rare words
 	with a meaning go round in an order from the batch's seed (kn_plan); a word's board depends on
 	the word and how often it was used before, so a second run writes the same bytes. --jobs N: the
-	boards in N processes. The batch's word explanations by gloss.py at the end."""
+	search in N threads. --from DATE: the Kopfnüsse from that day on are dropped and made anew (after a
+	change of their rules), not before rules-from.txt's date. The batch's word explanations by gloss.py
+	at the end."""
 	all_b = batches(a.out)
 	if not all_b: sys.exit('gen.py --kopfnuss: no batch in --out')
 	fn, batch = next(((f, b) for f, b in all_b if f == a.batch), (None, None)) if a.batch else all_b[-1]
 	if not fn: sys.exit(f'gen.py --kopfnuss: no {a.batch} in --out')
+	if a.since:
+		if a.since < rules_from(): sys.exit(f'gen.py --kopfnuss: --from {a.since} is before {rules_from()} (rules-from.txt)')
+		for d in batch['days']:
+			if d['date'] >= a.since: d.pop('kn', None)
 	todo = [d for d in batch['days'] if not d.get('kn')]
 	if not todo: print(f'{fn}: every day has its Kopfnuss'); return
 	cand = sorted(w for w in LEX if rare_ok(w, skip=False))
@@ -1034,9 +1071,9 @@ def kopfnuss(a):
 	words = [w for w in cand if w in expl]
 	random.Random(f"{batch['seed']}-kopfnuss-{batch['start']}").shuffle(words)
 	# kopfnuss-skip.txt after the shuffle: a word put on it leaves the other words' order as it was
-	words = [w for w in words if rare_ok(w)]
+	words = [w for w in words if rare_ok(w) and rare_hidden(w)]
 	import gloss
-	print(f"{len(cand)} rare nouns, {len(words)} with a meaning "
+	print(f"{len(cand)} rare nouns, {len(words)} with a meaning and no target inside "
 		f"({sum(1 for w in words if expl[w][0][3:] == [gloss.WP])} from Wikipedia)", flush=True)
 	used = kn_used(all_b)
 	boards, dead = {}, set()
@@ -1049,13 +1086,12 @@ def kopfnuss(a):
 		dead |= {w for (w, n), b in boards.items() if b is None}
 	short = []
 	for d, (date, w, n, since) in zip(todo, plan):
-		b = dict(boards[(w, n)]); b.pop('tries')
-		d['kn'] = b
+		d['kn'] = boards[(w, n)]
 		if since is not None and since < KN_GAP: short.append(f'{date} {w} {since}')
 		print(kn_line(d), flush=True)
 	write_json(os.path.join(a.out, fn), batch, separators=(',', ':'))
 	print(f"wrote {fn}: {len(todo)} Kopfnüsse, {len({w for _, w, _, _ in plan})} rare words, "
-		f"{len(dead)} without a hard board; gaps under {KN_GAP} days: {', '.join(short) or 'none'}", flush=True)
+		f"{len(dead)} without a board; gaps under {KN_GAP} days: {', '.join(short) or 'none'}", flush=True)
 	glosses(a, [fn])
 
 
@@ -1070,12 +1106,13 @@ def kopfnuss_redo(a, dates):
 		for d in hit:
 			want.discard(d['date'])
 			k = d['kn']; w = k['rare']
-			if not rare_ok(w): sys.exit(f"gen.py --kopfnuss-redo: {d['date']}'s rare word is no longer one")
+			if not rare_ok(w) or not rare_hidden(w): sys.exit(f"gen.py --kopfnuss-redo: {d['date']}'s rare word is no longer one")
 			n = sorted(used[w]).index(d['date']) + 1
 			r = k.get('redo', 0) + 1
-			nb = kn_board(w, kn_seed(batch, w, n, r))
-			if not nb: sys.exit(f"gen.py --kopfnuss-redo: {d['date']}: no hard board in {KN_TRIES} tries")
-			nb.pop('tries'); nb['redo'] = r
+			s = kn_seed(batch, w, n, r)
+			nb = kn_search([(w, s)])[w, s]
+			if not nb: sys.exit(f"gen.py --kopfnuss-redo: {d['date']}: no board by the rules in {KN_TRIES} tries")
+			nb['redo'] = r
 			d['kn'] = nb
 			print(f"redo {r}: {k['id']} -> " + kn_line(d), flush=True)
 		write_json(os.path.join(a.out, fn), batch, separators=(',', ':'))
@@ -1110,10 +1147,11 @@ def main():
 	ap.add_argument('--board', type=int, help='probe: one themed board with this seed, printed')
 	ap.add_argument('--theme', help="the probe's theme group (default: one picked by the seed)")
 	ap.add_argument('--redo', help='YYYY-MM-DD,...: new boards for these days only, in their batch')
-	ap.add_argument('--jobs', type=int, default=1, help='with --redo and --kopfnuss: this many processes')
+	ap.add_argument('--jobs', type=int, default=1, help='with --redo: this many processes; with --kopfnuss: threads')
 	ap.add_argument('--rebonus', action='store_true', help="every day's bonus list by today's rules, boards unchanged")
 	ap.add_argument('--kopfnuss', action='store_true', help="a Kopfnuss for every day of a batch that has none")
 	ap.add_argument('--batch', help='with --kopfnuss: the batch file (default: the last)')
+	ap.add_argument('--from', dest='since', metavar='YYYY-MM-DD', help='with --kopfnuss: new ones from this day on')
 	ap.add_argument('--kopfnuss-redo', metavar='YYYY-MM-DD,...', help="new boards for these days' Kopfnüsse, the same rare words")
 	a = ap.parse_args()
 	load(a.data)

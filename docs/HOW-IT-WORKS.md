@@ -138,9 +138,9 @@ A board starts from a theme group and a seed word, then places more words where 
 letters, until all 16 cells are full. Then every word the lines allow is traced; targets and
 bonus words are what the lexicon says. The best of a fixed number of tries wins (about 14
 targets, several families, a word found inside several other targets, a long headline, a few
-bonus words); a board whose expected time is
-over 1.5 x the year's median is never kept. A seed always gives the same
-board. No headline and no pair of theme words comes twice across all batches. check.py proves
+bonus words); a board with more than 17 lines, more than 4 at one letter or an expected time
+over 1.5 x the year's median is never kept. notondays.txt holds short rare words that a day only
+takes as bonus words; a Kopfnuss hides them. A seed always gives the same board. No headline and no pair of theme words comes twice across all batches. check.py proves
 a batch against the lists as they are today; words.py lists every word of a batch for reading.
 
 gloss.py writes each batch's explanations (puzzles/gloss-<start>.json, named in index.json with
@@ -154,6 +154,7 @@ gen.py reruns it for a new or changed batch, and check.py fails when the two dri
 `gen.py --kopfnuss` gives every day of a batch its Kopfnuss: the rare words (a simple noun under
 KN_ZIPF with a meaning, nothing derogatory, no member of a people or a faith, not in
 kopfnuss-skip.txt) go round in an order from the seed, each back after KN_GAP days at the soonest
-(the gap shrinks only when no word is free), each time the first board with it placed second that
-is hard (over KN_CAP, 21 or 22 lines). Boards are made in parallel (--jobs) and repeat from their
-seeds.
+(the gap shrinks only when no word is free). A Kopfnuss is hard by its lines (21 or 22, expected
+time over KN_CAP) and by its words: no target inside the rare word, at most one common target, no
+big family, and of 200,000 tries the board with the rarest targets. That search is gen/kn.rs, in
+Rust, compiled when needed; gen.py checks every board it finds. Boards repeat from their seeds.
