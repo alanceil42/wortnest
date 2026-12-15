@@ -204,6 +204,7 @@ for i in sorted(idx, key=lambda i: i['start']):
 			fail(f'{tag}: not a full board (16 letters, 12-16 targets, one of 7+)')
 		if not gen.KN_LINES <= len(edges) <= gen.KN_MAXLINES or gen.draft3(edges, paths) <= gen.KN_CAP:
 			fail(f'{tag}: not hard ({len(edges)} lines, expected {gen.draft3(edges, paths):.0f} s)')
+		if d['date'] >= FROM and gen.draft3(edges, paths) > gen.KN_TOP: fail(f'{tag}: too hard (expected {gen.draft3(edges, paths):.0f} s, over {gen.KN_TOP})')
 		odd = [w for w in k['targets'] if w != r and w not in gen.TARGET]
 		if odd: fail(f'{tag}: {len(odd)} targets beside the rare word are no targets now')
 		for w in list(k['targets']) + list(k['bonus']):

@@ -369,6 +369,7 @@ class Kopfnuss(unittest.TestCase):
 			self.assertTrue(gen.KN_LINES <= len(k['edges']) <= gen.KN_MAXLINES, d['date'])
 			self.assertGreater(gen.draft3({tuple(e) for e in k['edges']}, {x: t['paths'] for x, t in k['targets'].items()}), gen.KN_CAP, d['date'])
 			if d['date'] >= gen.rules_from(): self.assertIsNone(gen.kn_words_off(k['targets'], w), d['date'])
+			if d['date'] >= gen.rules_from(): self.assertLessEqual(gen.draft3({tuple(e) for e in k['edges']}, {x: t['paths'] for x, t in k['targets'].items()}), gen.KN_TOP, d['date'])
 			self.assertNotEqual(k['id'], d['id'])
 			day = dt.date.fromisoformat(d['date'])
 			# the served year goes round the words once: the gap's minimum is never reached
@@ -409,7 +410,7 @@ class Kopfnuss(unittest.TestCase):
 		import hunbonus
 		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
 		todo = [(w, 7 + k) for k, w in enumerate([w for w in sorted(gen.LEX) if gen.rare_ok(w) and gen.rare_hidden(w)][:12])]
-		loose = dict(KN_TRIES=6000, KN_LINES=19, KN_MAXLINES=24, KN_CAP=200, KN_MAXCOMMON=3, KN_MAXCORE=9, KN_MEAN=4.5)
+		loose = dict(KN_TRIES=6000, KN_LINES=19, KN_MAXLINES=24, KN_CAP=200, KN_TOP=900, KN_MAXCOMMON=3, KN_MAXCORE=9, KN_MEAN=4.5)
 		was = {k: getattr(gen, k) for k in loose}
 		for k, v in loose.items(): setattr(gen, k, v)
 		try:

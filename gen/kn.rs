@@ -3,7 +3,7 @@
 // finds with its own evaluate() and draft3(). Standard library only.
 //
 // stdin, one record a line:
-//	o KEY NUMBER        a rule, every one is needed: minlines maxlines cap (s) common (Zipf x 100)
+//	o KEY NUMBER        a rule, every one is needed: minlines maxlines cap (s) top (s) common (Zipf x 100)
 //	                    maxcommon maxcore keep threads
 //	t WORD ZIPF100      a target word, in gen.py's sort order
 //	p WORD | s WORD     a word to fill the board with | to start it with
@@ -38,7 +38,7 @@ impl Rng {
 }
 
 #[derive(Default)]
-struct Rules { minlines: u32, maxlines: u32, cap: f64, common: i64, maxcommon: usize, maxcore: u32, keep: usize, threads: usize }
+struct Rules { minlines: u32, maxlines: u32, cap: f64, top: f64, common: i64, maxcommon: usize, maxcore: u32, keep: usize, threads: usize }
 
 struct Words { letters: Vec<Vec<u8>>, zipf: Vec<i64>, next: Vec<[u32; 29]>, end: Vec<u32> } // the targets, and their trie
 
@@ -210,7 +210,9 @@ fn search(rare: &[u8], seed: u64, tries: usize, r: &Rules, ws: &Words, pool: &[V
 		if !(12..=16).contains(&found.len()) || !(r.minlines..=r.maxlines).contains(&b.lines()) { continue; }
 		if b.adj.contains(&0) || !found.iter().any(|f| f.0 == RARE) { continue; }
 		let w: Vec<Vec<u8>> = found.iter().map(|f| word(f.0)).collect();
-		if !w.iter().any(|x| x.len() >= 7) || draft3(&b, &found, &word) <= r.cap { continue; }
+		if !w.iter().any(|x| x.len() >= 7) { continue; }
+		let t = draft3(&b, &found, &word);
+		if t <= r.cap || t > r.top { continue; }
 		count[1] += 1;
 		let z: Vec<i64> = found.iter().filter(|f| f.0 != RARE).map(|f| ws.zipf[f.0]).collect();
 		if z.iter().filter(|&&x| x >= r.common).count() > r.maxcommon || core(&w) > r.maxcore { continue; }
@@ -232,7 +234,7 @@ fn main() {
 		let f: Vec<&str> = l.split(' ').collect();
 		match f[0] {
 			"o" => { let v: f64 = f[2].parse().unwrap(); match f[1] {
-				"minlines" => r.minlines = v as u32, "maxlines" => r.maxlines = v as u32, "cap" => r.cap = v, "common" => r.common = v as i64,
+				"minlines" => r.minlines = v as u32, "maxlines" => r.maxlines = v as u32, "cap" => r.cap = v, "top" => r.top = v, "common" => r.common = v as i64,
 				"maxcommon" => r.maxcommon = v as usize, "maxcore" => r.maxcore = v as u32, "keep" => r.keep = v as usize, "threads" => r.threads = v as usize,
 				k => panic!("rule {k}") } }
 			"t" => ws.add(enc(f[1]), f[2].parse().unwrap()),

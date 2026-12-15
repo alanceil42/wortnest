@@ -155,6 +155,6 @@ gen.py reruns it for a new or changed batch, and check.py fails when the two dri
 KN_ZIPF with a meaning, nothing derogatory, no member of a people or a faith, not in
 kopfnuss-skip.txt) go round in an order from the seed, each back after KN_GAP days at the soonest
 (the gap shrinks only when no word is free). A Kopfnuss is hard by its lines (21 or 22, expected
-time over KN_CAP) and by its words: no target inside the rare word, at most one common target, no
+time over KN_CAP, at most KN_TOP) and by its words: no target inside the rare word, at most one common target, no
 big family, and of 200,000 tries the board with the rarest targets. That search is gen/kn.rs, in
 Rust, compiled when needed; gen.py checks every board it finds. Boards repeat from their seeds.

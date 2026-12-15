@@ -34,7 +34,7 @@
 #   the page shows at the end (puzzles/kopfnuss-<start>.json, its explanations inside);
 #   kopfnuss-skip.txt keeps words out (peoples, nations, followers of a faith); after the first
 #   two on a test instance went too easy: rarer words (under KN_ZIPF, the name test lifted: the
-#   meaning's "Substantiv" keeps names out), over KN_CAP, KN_LINES to KN_MAXLINES lines
+#   meaning's "Substantiv" keeps names out), over KN_CAP and at most KN_TOP, KN_LINES to KN_MAXLINES lines
 # 0.8: word cores: score() rewards a target found inside several others (core()); --redo --jobs N
 #   makes the days in N processes; --kopfnuss-redo makes new boards for Kopfnüsse with the same
 #   rare word; --rebonus also refreshes the Kopfnuss pools from KN_RULES_FROM
@@ -866,6 +866,7 @@ KN_TRIES = int(os.environ.get('KN_TRIES', 200000))   # tries per rare word and u
 KN_LINES = 21        # a Kopfnuss has KN_LINES to KN_MAXLINES lines (more get frustrating), and
 KN_MAXLINES = 22     # draft3 over KN_CAP
 KN_CAP = 350         # s
+KN_TOP = 410         # s, and at most this: more lines at the words' cells get tiring, not harder to know
 KN_FILL = 3.8        # hard by its words: filled with words under this Zipf,
 KN_COMMON = 4.5      # at most KN_MAXCOMMON targets of this Zipf or more,
 KN_MAXCOMMON = 1
@@ -957,7 +958,7 @@ def kn_check(rare, seed, letters, edges):
 		sys.exit(f'gen.py: kn.rs and evaluate() disagree on a board (seed {seed})')
 	if max(len(w) for w in targets) < 7 or not KN_LINES <= len(edges) <= KN_MAXLINES: return None
 	# a target with several paths: draft3 takes the first, which may be another one than in kn.rs
-	if draft3(edges, targets) <= KN_CAP or kn_words_off(targets, rare): return None
+	if not KN_CAP < draft3(edges, targets) <= KN_TOP or kn_words_off(targets, rare): return None
 	bonus = bonus_words(letters, edges, targets, bonus)
 	return {
 		'id': board_id(letters, edges), 'seed': seed, 'rare': rare,
@@ -971,13 +972,13 @@ def kn_check(rare, seed, letters, edges):
 def kn_search(todo, jobs=1):
 	"""{(rare, seed): board or None}: of KN_TRIES tries per (rare word, seed) the board with the lowest
 	mean Zipf that keeps the rules: 12-16 targets (every target word of the lexicon on it, and rare), all
-	16 letters, one target of 7+, KN_LINES to KN_MAXLINES lines, the page's expected time over KN_CAP,
+	16 letters, one target of 7+, KN_LINES to KN_MAXLINES lines, the page's expected time over KN_CAP and at most KN_TOP,
 	and kn_words_off's. The search is kn.rs's, in jobs threads; each board is checked here."""
 	import subprocess
 	if not todo: return {}
 	z = lambda w: round(100 * LEX[w][0])
 	pool = sorted(w for w in TARGET if 4 <= len(w) <= 9 and LEX[w][0] < KN_FILL)
-	rules = {'minlines': KN_LINES, 'maxlines': KN_MAXLINES, 'cap': KN_CAP, 'common': round(100 * KN_COMMON),
+	rules = {'minlines': KN_LINES, 'maxlines': KN_MAXLINES, 'cap': KN_CAP, 'top': KN_TOP, 'common': round(100 * KN_COMMON),
 		'maxcommon': KN_MAXCOMMON, 'maxcore': KN_MAXCORE, 'keep': KN_KEEP, 'threads': jobs}
 	text = [f'o {k} {v}' for k, v in rules.items()] + [f't {w} {z(w)}' for w in sorted(TARGET)]
 	text += [f'p {w}' for w in pool] + [f's {w}' for w in pool if len(w) >= 7] + [f'r {w} {s} {KN_TRIES}' for w, s in todo]
