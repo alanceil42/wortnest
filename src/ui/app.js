@@ -130,17 +130,32 @@ async function loadConfig() {
 	}
 }
 
-/** "0.2 · 3ca4930 · Quellcode (GPLv3) · Impressum" at the page's foot, short to stay one line on a
- * phone; the commit tells two builds of one version apart (a branch tried before its release);
- * full: "Wortnest · Version 0.2 · ..." in "So geht's", with the date too */
-function verLine(id, full = false) {
+/** "Version 0.2 · 3ca4930 · Quellcode (GPLv3) · Impressum" at the page's foot, short ("0.2 · ...")
+ * where that would take two lines (fitFoot); the commit tells two builds of one version apart (a
+ * branch tried before its release); full: "Wortnest · Version 0.2 · ..." in "So geht's", with the
+ * date too */
+function verLine(id, full = false, short = false) {
 	const b = buildInfo();
 	const link = imprintLink(CONFIG);
 	const out = (href, text, attrs = '') => `<a${attrs} href="${esc(href)}" target="_blank" rel="noopener nofollow">${esc(text)}</a>`;
-	return (full ? 'Wortnest · ' : '') + out(`${SOURCE}/releases/tag/v${b.version}`, full ? `Version ${b.version}` : b.version)
+	return (full ? 'Wortnest · ' : '') + out(`${SOURCE}/releases/tag/v${b.version}`, short ? b.version : `Version ${b.version}`)
 		+ (b.commit ? ` · ${esc(b.commit)}` : '') + (full && b.date ? ` · ${esc(b.date)}` : '')
 		+ ` · ${out(SOURCE, 'Quellcode')} (GPLv3)`
 		+ (link ? ` · ${out(link.href, link.label, id ? ` id="${id}"` : '')}` : '');
+}
+let footShown = false;
+/** the foot stays one line: "Version 0.2 · ..." where it fits, "0.2 · ..." where it would take two
+ * (a narrow phone, large text); measured as the header's line is (fitDay) */
+function fitFoot() {
+	if (!footShown) return;
+	const el = $('foot');
+	el.innerHTML = verLine('imprintFoot');
+	el.style.whiteSpace = 'nowrap';
+	const r = document.createRange();
+	r.selectNodeContents(el);
+	const long = r.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.01;
+	el.style.whiteSpace = '';
+	if (long) el.innerHTML = verLine('imprintFoot', false, true);
 }
 
 // ---------- larger type ----------
@@ -1171,6 +1186,7 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 const measureChips = () => document.documentElement.style.setProperty('--chips', `${$('chips').scrollHeight}px`);
 function sizeChanged() {
 	fitDay();
+	fitFoot();
 	if (G && view === 'play') { placeNest(); measureChips(); }
 	if (Math.abs(textScale() - drawnScale) < 0.01) return;
 	if (G && view === 'play') { draw(); render(); }
@@ -1230,7 +1246,7 @@ async function main() {
 		say('', 'Rätsel nicht geladen. Neu laden?', 'bad', true);
 		return;
 	}
-	config.then(() => { $('foot').innerHTML = verLine('imprintFoot'); });
+	config.then(() => { footShown = true; fitFoot(); });
 	TODAY = berlinDate();
 	if (rec.needsIntro(ST)) showIntro();
 	else openToday();

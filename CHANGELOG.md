@@ -21,8 +21,9 @@ that are not released yet collect under "Unreleased".
   date shortens to "16.12.".
 - Importing a backup in the middle of a game that the backup has solved shows that solve's end
   screen, as on the device that solved it; "Rückgängig" brings the game back.
-- The line at the page's foot is shorter ("2.3 · ..." instead of "Wortnest · Version 2.3 · ..."),
-  so it stays one line on a phone.
+- The line at the page's foot is shorter ("Version 2.3 · ..." instead of "Wortnest · Version 2.3 ·
+  ..."), and stays one line: where even that would take two (a narrow phone, large text), it shows
+  "2.3 · ...".
 
 ## 2.2 - 2026-12-15
 

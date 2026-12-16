@@ -1308,7 +1308,19 @@ if (part('offline') && slice('update')) {
 	await ready(page);
 	check((await page.evaluate(() => sessionStorage.getItem('posted') || '')).includes('|skip'), '"Neu laden": the page asks the waiting release to take over', await page.evaluate(() => sessionStorage.getItem('posted')));
 	check((await txt(page, '#toast')).includes('Neue Version geladen.'), '"Neu laden": then the toast "Neue Version geladen."', await txt(page, '#toast'));
-	check((await txt(page, '#foot')).startsWith(`${VERSION} · bbbbbbb · Quellcode (GPLv3)`), 'the foot of the page: version, commit, source, licence (short: one line on a phone)', await txt(page, '#foot'));
+	check((await txt(page, '#foot')).startsWith(`Version ${VERSION} · bbbbbbb · Quellcode (GPLv3)`), 'the foot of the page: version, commit, source, licence', await txt(page, '#foot'));
+	{
+		// one line always: "Version" goes where the line would take two, and comes back with the room
+		const footLines = () => page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById('foot')); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; });
+		const lines390 = await footLines();
+		await page.setViewportSize({ width: 240, height: 844 });	// no Impressum here: the line is shorter than on the site
+		await page.waitForFunction(() => !document.getElementById('foot').textContent.startsWith('Version'), null, { timeout: 3000 }).catch(() => {});
+		const t240 = await txt(page, '#foot'), lines240 = await footLines();
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.waitForFunction(() => document.getElementById('foot').textContent.startsWith('Version'), null, { timeout: 3000 }).catch(() => {});
+		const t390 = await txt(page, '#foot');
+		check(lines390 === 1 && t240.startsWith(`${VERSION} · bbbbbbb · Quellcode (GPLv3)`) && lines240 === 1 && t390.startsWith(`Version ${VERSION} · `), 'the foot: one line, "Version" at 390 px, without it at 240 px, back at 390', `${lines390} | ${t240} (${lines240}) | ${t390}`);
+	}
 	check(await page.getAttribute('#foot a', 'href') === `https://github.com/alanceil42/wortnest/releases/tag/v${VERSION}`, 'the foot: the version links to its release', await page.getAttribute('#foot a', 'href'));
 	check(await css(page) === 'bbbbbbb' && (await versionLine(page)).includes('bbbbbbb'), '"Neu laden": the new release, page and files');
 	check(JSON.stringify(await cacheNames(page)) === '["wortnest-bbbbbbb"]', '"Neu laden": the old release\'s cache is gone', JSON.stringify(await cacheNames(page)));
