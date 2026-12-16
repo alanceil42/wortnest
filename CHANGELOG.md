@@ -7,6 +7,8 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.3 - 2026-12-16
+
 - Kopfnüsse a little easier, from 17.12.2026 on: still a rare word to find, but the other hidden
   words are rarer known ones instead of the rarest the board could take, for about five to seven
   minutes.
