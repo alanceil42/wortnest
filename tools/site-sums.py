@@ -16,7 +16,7 @@ import os
 import sys
 
 # what the page is made of (the Pages workflow publishes these; sw.js checks itself by its commit)
-PATHS = ['index.html', 'app.css', 'icon.svg', 'manifest.json', 'config.json', 'icons', 'src', 'vendor', 'puzzles']
+PATHS = ['index.html', 'app.css', 'icon.svg', 'manifest.json', 'config.json', 'icons', 'src', 'puzzles']
 LINE = 'const SUMS = null;'
 
 

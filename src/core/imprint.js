@@ -1,7 +1,7 @@
 // The footer's link to the site operator's legal notice (Impressum): shown only when the site's
 // own settings name one (local/config.json "imprintUrl"), so a copy hosted elsewhere never
 // points at someone else's page. Only http(s) addresses or paths on the same site; anything else
-// shows nothing.
+// shows nothing. From xxl-scorer (MIT, see NOTICE).
 
 export const DEFAULT_IMPRINT_LABEL = 'Legal notice';
 

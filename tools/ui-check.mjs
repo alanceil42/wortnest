@@ -1107,7 +1107,7 @@ let BUILDS;	// a folder of this process's own (made at the first build): parts r
 function build(commit, { batch = false } = {}) {
 	BUILDS ||= mkdtempSync(join(tmpdir(), 'wortnest-builds-'));
 	const dir = join(BUILDS, commit);
-	for (const f of ['index.html', 'app.css', 'icon.svg', 'manifest.json', 'config.json', 'sw.js', 'icons', 'src', 'vendor', 'puzzles']) cpSync(join(REPO, f), join(dir, f), { recursive: true });
+	for (const f of ['index.html', 'app.css', 'icon.svg', 'manifest.json', 'config.json', 'sw.js', 'icons', 'src', 'puzzles']) cpSync(join(REPO, f), join(dir, f), { recursive: true });
 	for (const f of ['sw.js', 'src/build.js']) writeFileSync(join(dir, f), readFileSync(join(dir, f), 'utf8').replace('$Format:%h$', commit).replace('$Format:%cs$', '2026-11-20'));
 	writeFileSync(join(dir, 'app.css'), `${readFileSync(join(dir, 'app.css'), 'utf8')}\n/* build ${commit} */\n`);
 	if (batch) {

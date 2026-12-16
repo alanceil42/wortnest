@@ -20,9 +20,9 @@ import { homeScreenStep, isIPad, holdPageMove } from '../core/platform.js';
 import { loadState, saveState, storageOk, errorStore, deleteAll, undoDelete, afterDelete, forgetDelete } from './store.js';
 import { startIntro } from './intro.js';
 import * as upd from './update.js';
-import { startErrorLog, environment, jsFeatures, layoutFacts, saveFile } from '../../vendor/xxl-scorer/src/ui/debug.js';
-import { makeReport, reportFileName } from '../../vendor/xxl-scorer/src/core/debugreport.js';
-import { imprintLink } from '../../vendor/xxl-scorer/src/core/imprint.js';
+import { startErrorLog, environment, jsFeatures, layoutFacts, saveFile } from './debug.js';
+import { makeReport, reportFileName } from '../core/debugreport.js';
+import { imprintLink } from '../core/imprint.js';
 import { buildInfo } from '../build.js';
 
 const $ = id => document.getElementById(id);

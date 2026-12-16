@@ -15,9 +15,9 @@ generator), written for someone who codes.
   `bash tools/public-check.sh --github`, as tools may add to a text); a hit: rewrite, never push
   past it. An edited text keeps its old version in GitHub's edit history, where --github reads it
   too: delete that revision on the website.
-- Before pushing: `npm test`, `bash tools/vendor.sh --check`, and `node tools/ui-check.mjs` for
-  anything the page shows. The maintainer's own tests run outside this repository; say in the
-  pull request when a change touches the game core, the backup file or the service worker.
+- Before pushing: `npm test`, and `node tools/ui-check.mjs` for anything the page shows. The
+  maintainer's own tests run outside this repository; say in the pull request when a change
+  touches the game core, the backup file or the service worker.
 - Releases: the version stands in package.json, VERSION in src/build.js and CHANGELOG.md
   (tests/version.test.js keeps them in step); `tools/release-notes.sh <version>` prints the
   notes.

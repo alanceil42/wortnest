@@ -98,7 +98,7 @@ the earlier, the file's settings replace these. A game being played whose board 
 goes on as a replay. Undo in the toast puts the state from before back; if the browser's storage
 refuses the merged state, the import is undone at once.
 
-The **debug report** (vendored from xxl-scorer) is a file the player saves: the page's state,
+The **debug report** (from xxl-scorer) is a file the player saves: the page's state,
 the recent games, the device's facts and the error log. Nothing is ever sent.
 
 ## Offline and updates (sw.js, src/ui/update.js)

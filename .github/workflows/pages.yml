@@ -52,8 +52,6 @@ jobs:
             echo "::error::$GITHUB_REF_NAME ($(git rev-parse --short HEAD)) is not on main; only releases of main are published."
             exit 1
           fi
-      - name: Vendored files match SHA256SUMS
-        run: bash tools/vendor.sh --check
       - name: Assemble the site
         env:
           SITE_CONFIG: ${{ vars.SITE_CONFIG }}
@@ -64,7 +62,7 @@ jobs:
           # the commit of sw.js (.gitattributes): the page's foot names the release, and every
           # release is a new service worker with its own cache. Spelled out in full, as above.
           git archive -o "$RUNNER_TEMP/site.tar" "refs/tags/$GITHUB_REF_NAME" \
-            index.html app.css icon.svg og.png manifest.json config.json sw.js icons src vendor puzzles
+            index.html app.css icon.svg og.png manifest.json config.json sw.js icons src puzzles
           tar -x -f "$RUNNER_TEMP/site.tar" -C "$site"
           version="$(sed -n "s/^export const VERSION = '\([^']*\)';$/\1/p" "$site/src/build.js")"
           echo "src/build.js: VERSION $version; $(grep -s '^const RAW' "$site/src/build.js" || true)"

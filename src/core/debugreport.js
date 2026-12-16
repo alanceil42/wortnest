@@ -6,8 +6,8 @@
 // a picture can't slip in unnoticed. Error messages are cut short, since an error can quote
 // what it failed on (a backup's text, say).
 //
-// Pure functions only; the page collects the browser's facts (src/ui/debug.js). Shared with
-// catch-triage, which copies this file as it is: nothing here knows about Pokémon rows.
+// Pure functions only; the page collects the browser's facts (src/ui/debug.js). From xxl-scorer
+// (MIT, see NOTICE), kept here as Wortnest's own.
 
 export const REPORT_VERSION = 1;
 export const LOG_MAX = 50;	// errors kept, the newest last
@@ -58,7 +58,7 @@ export function cleanLog(list) {
  * A URL as the log keeps it: the page's own files by name, anything else (another site, a
  * browser extension) by scheme, host and file name, which is what tells them apart.
  * @param {unknown} url
- * @param {string} [origin] the page's own, e.g. 'https://example.org'
+ * @param {string} [origin] the page's own, e.g. location.origin
  */
 export function shortUrl(url, origin = '') {
 	const s = String(url ?? '');
@@ -230,20 +230,6 @@ export function makeReport({ app, build = null, env = {}, layout = {}, errors = 
 		...sections,
 		errors: cleanLog(errors),
 	}, { drop });
-}
-
-/**
- * Which rows go in: the ticked ones, or all when none is ticked.
- * @template R
- * @param {R[]} rows
- * @param {Set<string>|string[]} ticked ids
- * @param {(r: R) => string} [idOf]
- * @returns {{included: 'ticked'|'all', total: number, list: R[]}}
- */
-export function pickRows(rows, ticked, idOf = r => r.id) {
-	const ids = new Set(ticked || []);
-	const list = ids.size ? rows.filter(r => ids.has(idOf(r))) : rows;
-	return { included: ids.size ? 'ticked' : 'all', total: rows.length, list };
 }
 
 /**

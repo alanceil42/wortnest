@@ -1,6 +1,6 @@
 // The page's side of the debug report (src/core/debugreport.js): the error log kept on this
 // device, the browser's facts, the layout as this browser drew it, and saving a file.
-// Shared with catch-triage, which copies this file as it is; each app passes its own storage,
+// From xxl-scorer (MIT, see NOTICE), kept here as Wortnest's own; the app passes its storage,
 // selectors and feature list.
 //
 // Nothing here may break the page: every collector catches its own errors and reports them in
@@ -182,7 +182,7 @@ function probeSafeArea() {
 
 /**
  * Hand a file to the user: the share sheet on phones and tablets ("Save to Files"), a plain
- * download elsewhere (on the Mac the share sheet's Copy pasted the file twice into the Finder).
+ * download elsewhere (in desktop Safari the share sheet's Copy pasted the file twice into the Finder).
  * @param {File} file
  * @returns {Promise<boolean>} false when the user closed the share sheet
  */
