@@ -7,6 +7,8 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.4 - 2026-12-16
+
 - "So geht's" ends without a version line of its own: version, Quellcode and Impressum stand at the
   page's foot, the version in the settings too.
 - One word for one thing: the import's messages say "Backup" as the settings do (not "Sicherung"),
