@@ -1530,7 +1530,7 @@ if (part('offline') && slice('race')) {
 	for (const until = Date.now() + 15000; Date.now() < until && !(log2.includes('dropped') && log2.includes('c0c0c0c')); await page.waitForTimeout(200)) log2 = await page.evaluate(() => localStorage.getItem('wortnest.errors') || '');
 	check(log2.includes('a new release was dropped before it took over') && log2.includes('c0c0c0c: install failed'), 'race: a release that fails to install is still logged as dropped', log2.slice(-600));
 	// the trace is capped
-	for (let i = 0; i < 70; i++) await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))).then(() => page.clock.runFor(61000));
+	for (let i = 0; i < 70; i++) await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))).then(() => page.clock.fastForward(61000));
 	const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('wortnest.updatetrace') || '[]').length);
 	check(kept > 0 && kept <= 60, 'race: the stored trace keeps the last 60 lines', `${kept}`);
 	check(!errors.length, 'race: no errors in the console', errors.join(' | '));
