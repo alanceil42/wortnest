@@ -49,6 +49,8 @@
 #   rule gone); known.txt: loan and everyday words the rules leave out are targets; the day search is
 #   day.rs (Rust), which shares board.rs with kn.rs, and --jobs its threads; Hunspell's forms are listed
 #   once (hunbonus.py)
+# 2.3: a Kopfnuss aims at a mean Zipf (KN_AIM, within KN_BAND) instead of the rarest board: the
+#   rarest took far longer than the six or seven minutes aimed at
 # 0.2.4: --rebonus: a list change that only adds bonus words refreshes every day's bonus list in
 #   place (boards and ids unchanged); --redo alone left them on the days it didn't touch
 #
@@ -825,12 +827,25 @@ KN_LINES = 21        # a Kopfnuss has KN_LINES to KN_MAXLINES lines (more get fr
 KN_MAXLINES = 22     # draft3 over KN_CAP
 KN_CAP = 350         # s
 KN_TOP = 410         # s, and at most this: more lines at the words' cells get tiring, not harder to know
-KN_FILL = 3.8        # hard by its words: filled with words under this Zipf,
+# hard by its words, as hard as aimed at: the targets' mean Zipf (the rare word not counted) within
+# KN_BAND of KN_AIM, the board nearest to it of KN_TRIES; the rarest board (2.2's rule, mean Zipf
+# about 3.0) took one player over twelve minutes, 3.6-4.3 two to four; aimed at five to seven
+KN_BAND = 0.1
+
+
+def kn_aim(aim):
+	"""aim the Kopfnuss search at a mean Zipf: filled with words of Zipf under KN_FILL and from KN_FILL_LO
+	up, as most words are rare and a fill from all of them lands far under the aim (measured 2026-12-16,
+	16 rare words: aimed at 3.3 all found a board, at 3.5 12 of 16)"""
+	global KN_AIM, KN_FILL, KN_FILL_LO
+	KN_AIM, KN_FILL, KN_FILL_LO = aim, min(4.5, aim + 1.0), aim - 0.3
+
+
+kn_aim(float(os.environ.get('KN_AIM', 3.3)))   # one player's preview 2026-12-16: 3.3 felt right (5:19), 3.5 7:20
 KN_COMMON = 4.5      # at most KN_MAXCOMMON targets of this Zipf or more,
 KN_MAXCOMMON = 1
-KN_MAXCORE = 3       # no big word core (core()): its words give each other away,
-KN_MEAN = 3.5        # the targets' mean Zipf at most this (the rare word not counted)
-KN_KEEP = 5          # the rarest boards kn.rs hands back for a word: the first that passes here is taken
+KN_MAXCORE = 3       # no big word core (core()): its words give each other away
+KN_KEEP = 5          # the boards nearest the aim kn.rs hands back for a word: the first that passes here is taken
 KN_GAP = 120         # days before a rare word comes back, on a new board; short of words, the gap
 KN_GAP_STEP = 10     # shrinks by this, never to commoner words
 KN_PEOPLE = re.compile(r'^(?:\[[^\]]*\] )?(?:Staatsbürger|Einwohner|Bewohner|Angehörige|Anhänger)|anhängt|Volksstamm|^(?:\[[^\]]*\] )?Person, die aus .* stammt')
@@ -882,7 +897,7 @@ def kn_words_off(targets, rare):
 	n = sum(LEX[w][0] >= KN_COMMON for w in targets if w != rare)
 	if n > KN_MAXCOMMON: return f'{n} common targets'
 	if core(targets) > KN_MAXCORE: return f'a word core of {core(targets)}'
-	if kn_mean(targets, rare) > KN_MEAN: return f'mean Zipf {kn_mean(targets, rare):.2f}'
+	if abs(kn_mean(targets, rare) - KN_AIM) > KN_BAND: return f'mean Zipf {kn_mean(targets, rare):.2f}, not {KN_AIM:.2f} ± {KN_BAND}'
 	return None
 
 
@@ -906,14 +921,14 @@ def kn_check(rare, seed, letters, edges):
 
 
 def kn_search(todo, jobs=1):
-	"""{(rare, seed): board or None}: of KN_TRIES tries per (rare word, seed) the board with the lowest
-	mean Zipf that keeps the rules: 12-16 targets (every target word of the lexicon on it, and rare), all
+	"""{(rare, seed): board or None}: of KN_TRIES tries per (rare word, seed) the board with its mean
+	Zipf nearest to KN_AIM that keeps the rules: 12-16 targets (every target word of the lexicon on it, and rare), all
 	16 letters, one target of 7+, KN_LINES to KN_MAXLINES lines, the page's expected time over KN_CAP and at most KN_TOP,
 	and kn_words_off's. The search is kn.rs's, in jobs threads; each board is checked here."""
 	if not todo: return {}
 	z = lambda w: round(100 * LEX[w][0])
-	pool = sorted(w for w in TARGET if 4 <= len(w) <= 9 and LEX[w][0] < KN_FILL)
-	rules = {'minlines': KN_LINES, 'maxlines': KN_MAXLINES, 'cap': KN_CAP, 'top': KN_TOP, 'common': round(100 * KN_COMMON),
+	pool = sorted(w for w in TARGET if 4 <= len(w) <= 9 and KN_FILL_LO <= LEX[w][0] < KN_FILL)
+	rules = {'minlines': KN_LINES, 'maxlines': KN_MAXLINES, 'cap': KN_CAP, 'top': KN_TOP, 'common': round(100 * KN_COMMON), 'aim': round(100 * KN_AIM),
 		'maxcommon': KN_MAXCOMMON, 'maxcore': KN_MAXCORE, 'keep': KN_KEEP, 'threads': jobs}
 	text = [f'o {k} {v}' for k, v in rules.items()] + [f't {w} {z(w)}' for w in sorted(TARGET)]
 	text += [f'p {w}' for w in pool] + [f's {w}' for w in pool if len(w) >= 7] + [f'r {w} {s} {KN_TRIES}' for w, s in todo]

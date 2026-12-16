@@ -26,7 +26,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as rec from '../src/core/records.js';
-import { dayMap, streak, addDays, shortDay, longDate, monthGrid } from '../src/core/days.js';
+import { dayMap, streak, addDays, shortDay, dayMonth, longDate, monthGrid } from '../src/core/days.js';
 import { VERSION } from '../src/build.js';
 import { fmt } from '../src/core/timing.js';
 import { hintsText } from '../src/core/share.js';
@@ -168,6 +168,14 @@ const index = JSON.parse(readFileSync(join(REPO, 'puzzles/index.json'), 'utf8'))
 const DAYS = dayMap(index.batches.map(b => JSON.parse(readFileSync(join(REPO, 'puzzles', b.file), 'utf8'))));
 const LAST = [...DAYS.keys()].at(-1);
 const TODAY = '2026-12-20';
+/** the header's line under the name, full or short ("16.12."), as app.js makes it */
+const headLine = (date, kn, short) => `${kn ? 'Kopfnuss · ' : ''}${short ? dayMonth(date) : shortDay(date)}${date === TODAY ? '' : ' · Archiv'}`;
+const isHead = (t, date, kn) => t === headLine(date, kn, false) || t === headLine(date, kn, true);
+/** the name alone on its line (or hidden, under 300 px), the day's line under it on one line */
+const headShape = page => page.evaluate(() => {
+	const n = document.querySelector('.nt h1').getBoundingClientRect(), d = document.getElementById('day'), r = d.getBoundingClientRect();
+	return { under: n.height === 0 || n.bottom <= r.top + 0.5, one: r.height < parseFloat(getComputedStyle(d).fontSize) * 1.2 * 1.5, text: d.textContent, h: r.height };
+});
 const at = date => new Date(`${date}T10:00:00+01:00`);
 const INTRO = '2026-12-12T08:00:00.000Z';
 /** a stored state: the first run done, and solves of these days (found everything) */
@@ -499,7 +507,7 @@ if (part('looks')) for (const sl of ['land', 'ipad'].filter(slice)) for (const [
 		const b = await box(page, 'svg.board');
 		const hk = await boxes(page, '.hdr > button:not([hidden]), .name > .mark, .nt > *');
 		const cut = await page.evaluate(() => { const d = document.getElementById('day'); return d.scrollWidth > d.clientWidth + 0.5; });
-		check(await view(page) === 'play' && (await txt(page, '#day')).startsWith('Kopfnuss vom') && !overlap(hk) && Math.max(...hk.map(x => x.r)) <= b.x - 8 && !cut, `land ${tag}: a Kopfnuss: the header with "Kopfnuss vom …" (whole) beside the board`, overlap(hk));
+		check(await view(page) === 'play' && (await txt(page, '#day')).startsWith('Kopfnuss · ') && !overlap(hk) && Math.max(...hk.map(x => x.r)) <= b.x - 8 && !cut, `land ${tag}: a Kopfnuss: the header with "Kopfnuss · …" (whole) beside the board`, overlap(hk));
 		if (root === 17) {
 			await shot(page, { path: `${SHOTS}/land-kopfnuss-${w}x${h}.png` });
 			await solveIt(page);
@@ -1194,8 +1202,8 @@ if (part('storage')) {
 		await ctx.close();
 		rmSync(dir, { recursive: true, force: true });
 	}
-	// an import whose file has a solve of the board being played: the game goes on as a replay, so its
-	// end matches the kept solve (the file's); Undo makes it a first game again
+	// an import whose file has a solve of the board being played: that solve's end screen, as on the
+	// device that solved it; Undo brings the game back as it was
 	{
 		const dir = mkdtempSync(join(tmpdir(), 'wortnest-import-'));
 		const file = JSON.parse(stateWith([TODAY]));
@@ -1205,19 +1213,24 @@ if (part('storage')) {
 		await page.click('#pausecard');
 		await page.clock.runFor(600);
 		for (const w of t.slice(0, 2)) await drag(page, day.targets[w].paths[0]);
-		const replay = () => page.evaluate(id => ({ G: window.__wortnest.game().replay, kept: (window.__wortnest.state().current[id] || {}).replay }), day.id);
+		const now = () => page.evaluate(id => ({ G: !!window.__wortnest.game(), kept: !!window.__wortnest.state().current[id], ms: (window.__wortnest.state().solves[id] || {}).ms }), day.id);
 		await importInto(page, join(dir, 'b.json'));
-		const after = { ...await replay(), found: (await W(page)).found.length, view: await view(page) };
-		check(after.G === true && after.kept === true && after.found === 2 && after.view === 'play', 'import mid-game: the file solves the board being played: the game goes on as a replay, kept so', JSON.stringify(after));
+		const after = { ...await now(), view: await view(page), title: await txt(page, '#eTitle') };
+		check(after.view === 'end' && !after.G && !after.kept && after.ms === 99000 && after.title.startsWith('Gelöst'), 'import mid-game: the file solves the board being played: its end screen, the game dropped', JSON.stringify(after));
 		await page.click('#toast [data-act="toast"]');
-		const undone = await replay();
-		check(undone.G === false && undone.kept === false, 'import mid-game: Undo: a first game again', JSON.stringify(undone));
+		const undone = { ...await now(), view: await view(page), found: (await W(page)).found.length, replay: await page.evaluate(() => window.__wortnest.game().replay), stop: await vis(page, '#bStop') };
+		check(undone.view === 'play' && undone.G && undone.kept && undone.found === 2 && !undone.replay && !undone.stop && undone.ms === undefined, 'import mid-game: Undo: the game back as it was, a first game', JSON.stringify(undone));
+		// a replay of a solved board goes on as one after an import (the file adds nothing to it); the stop button stays
 		await page.clock.runFor(3100);
 		await importInto(page, join(dir, 'b.json'));
-		for (const w of t) if (!(await W(page)).found.includes(w)) await drag(page, day.targets[w].paths[0]);
-		await page.clock.runFor(1500);
-		const end = { title: await txt(page, '#eTitle'), share: await vis(page, '#bShare'), ms: (await page.evaluate(() => window.__wortnest.state())).solves[day.id].ms };
-		check(end.title === 'Wiederholung · gelöst in' && !end.share && end.ms === 99000, 'import mid-game: its end is a replay\'s (no Teilen), the kept solve the file\'s', JSON.stringify(end));
+		await page.click('#bAgain');
+		await page.click('#pausecard');
+		await page.clock.runFor(600);
+		await drag(page, day.targets[t[0]].paths[0]);
+		await page.clock.runFor(3100);
+		await importInto(page, join(dir, 'b.json'));
+		const re = { view: await view(page), replay: await page.evaluate(() => window.__wortnest.game().replay), stop: await vis(page, '#bStop') };
+		check(re.view === 'play' && re.replay && re.stop, 'import during a replay: it goes on, the stop button shown', JSON.stringify(re));
 		check(!errors.length, 'import mid-game: no errors', errors.join(' | '));
 		await ctx.close();
 		rmSync(dir, { recursive: true, force: true });
@@ -1295,7 +1308,19 @@ if (part('offline') && slice('update')) {
 	await ready(page);
 	check((await page.evaluate(() => sessionStorage.getItem('posted') || '')).includes('|skip'), '"Neu laden": the page asks the waiting release to take over', await page.evaluate(() => sessionStorage.getItem('posted')));
 	check((await txt(page, '#toast')).includes('Neue Version geladen.'), '"Neu laden": then the toast "Neue Version geladen."', await txt(page, '#toast'));
-	check((await txt(page, '#foot')).startsWith(`Wortnest · Version ${VERSION} · bbbbbbb · Quellcode (GPLv3)`), 'the foot of the page: version, commit, source, licence (as xxl-scorer)', await txt(page, '#foot'));
+	check((await txt(page, '#foot')).startsWith(`Version ${VERSION} · bbbbbbb · Quellcode (GPLv3)`), 'the foot of the page: version, commit, source, licence', await txt(page, '#foot'));
+	{
+		// one line always: "Version" goes where the line would take two, and comes back with the room
+		const footLines = () => page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById('foot')); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; });
+		const lines390 = await footLines();
+		await page.setViewportSize({ width: 240, height: 844 });	// no Impressum here: the line is shorter than on the site
+		await page.waitForFunction(() => !document.getElementById('foot').textContent.startsWith('Version'), null, { timeout: 3000 }).catch(() => {});
+		const t240 = await txt(page, '#foot'), lines240 = await footLines();
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.waitForFunction(() => document.getElementById('foot').textContent.startsWith('Version'), null, { timeout: 3000 }).catch(() => {});
+		const t390 = await txt(page, '#foot');
+		check(lines390 === 1 && t240.startsWith(`${VERSION} · bbbbbbb · Quellcode (GPLv3)`) && lines240 === 1 && t390.startsWith(`Version ${VERSION} · `), 'the foot: one line, "Version" at 390 px, without it at 240 px, back at 390', `${lines390} | ${t240} (${lines240}) | ${t390}`);
+	}
 	check(await page.getAttribute('#foot a', 'href') === `https://github.com/alanceil42/wortnest/releases/tag/v${VERSION}`, 'the foot: the version links to its release', await page.getAttribute('#foot a', 'href'));
 	check(await css(page) === 'bbbbbbb' && (await versionLine(page)).includes('bbbbbbb'), '"Neu laden": the new release, page and files');
 	check(JSON.stringify(await cacheNames(page)) === '["wortnest-bbbbbbb"]', '"Neu laden": the old release\'s cache is gone', JSON.stringify(await cacheNames(page)));
@@ -1743,6 +1768,8 @@ if (part('a11y')) {
 		const cut = await page.evaluate(() => { const d = document.getElementById('day'); return d.scrollWidth > d.clientWidth + 0.5; });
 		const o = overlap(hk) || overlap(gk);
 		check((await sideways(page)) <= 0 && !o && !cut && Math.max(...hk.map(b => b.r), ...gk.map(b => b.r)) <= w + 0.5, `${tag}: no sideways scrolling, header and game bar fit, the day whole`, o || (cut ? 'day cut' : ''));
+		const hs = await headShape(page);
+		check(hs.under && hs.one && isHead(hs.text, TODAY, false), `${tag}: the name alone, the day's line under it on one line`, JSON.stringify(hs));
 		const [ar, ro, cl, hi] = await Promise.all(['.gbar [data-open="archive"]', '#bRotate', '#clock', '#bHint'].map(s => box(page, s)));
 		check(ar.r <= ro.x + 0.5 && ro.r <= cl.x + 0.5 && cl.r <= hi.x + 0.5, `${tag}: Archiv and Drehen left of the clock, Tipp alone on the right`);
 		for (const sh of ['settings', 'archive', 'help']) {
@@ -1958,7 +1985,7 @@ if (part('kopfnuss')) {
 		await page.waitForTimeout(300);
 		check(await view(page) === 'end' && await vis(page, '#eKn') && (await txt(page, '#eKnDay')) === `vom ${dm(YDAY)}`, 'kopfnuss: a solved past day\'s end screen offers its own Kopfnuss', await txt(page, '#eKn'));
 		await page.click('#bKn');
-		check(await knOpen(page, YDAY) && (await txt(page, '#day')) === `Kopfnuss vom ${dm(YDAY)}`, 'kopfnuss: … and plays it', await txt(page, '#day'));
+		check(await knOpen(page, YDAY) && isHead(await txt(page, '#day'), YDAY, true), 'kopfnuss: … and plays it, the header "Kopfnuss · <day> · Archiv"', await txt(page, '#day'));
 		check(!errors.length, 'kopfnuss: no errors in the console', errors.join(' | '));
 		await ctx.close();
 	}
@@ -1974,15 +2001,17 @@ if (part('kopfnuss')) {
 		const streakTile = await txt(page, '#eTiles .st:nth-child(3)');
 		await shot(page, { path: `${SHOTS}/kopfnuss-card-${tag}.png`, fullPage: true });
 		await page.click('#bKn');
-		check(await knOpen(page, TODAY) && (await txt(page, '#day')) === `Kopfnuss vom ${dm(TODAY)}`, `kopfnuss ${tag}: the card opens it`, await txt(page, '#day'));
+		check(await knOpen(page, TODAY) && isHead(await txt(page, '#day'), TODAY, true), `kopfnuss ${tag}: the card opens it`, await txt(page, '#day'));
 		const hk = await boxes(page, '.hdr > button:not([hidden]), .name > .mark, .nt > *');
 		const cut = await page.evaluate(() => { const d = document.getElementById('day'); return d.scrollWidth > d.clientWidth + 0.5; });
-		check(!overlap(hk) && Math.max(...hk.map(b => b.r)) <= w + 0.5 && !cut, `kopfnuss ${tag}: the header with "Kopfnuss vom …" (whole) fits`, overlap(hk));
+		const hs = await headShape(page);
+		check(!overlap(hk) && Math.max(...hk.map(b => b.r)) <= w + 0.5 && !cut && hs.under && hs.one, `kopfnuss ${tag}: the header fits: "Wortnest", under it "Kopfnuss · …" (whole) on one line`, overlap(hk) || JSON.stringify(hs));
+		if (w > 1000) check(hs.text === headLine(TODAY, true, false), `kopfnuss ${tag}: room enough: the full date`, hs.text);
 		const G0 = await solveIt(page);
 		const st = await page.evaluate(() => window.__wortnest.state());
 		const s = st.solves[G0.puzzle];
 		check(!!s && s.kopfnuss === true && s.date === TODAY && !s.onTime, `kopfnuss ${tag}: solved, kept with its day and no streak`, JSON.stringify(s && { kopfnuss: s.kopfnuss, date: s.date, onTime: s.onTime }));
-		check((await txt(page, '#day')) === `Kopfnuss vom ${dm(TODAY)}` && (await txt(page, '#eTiles .st:nth-child(3) .k')) === 'Kopfnuss' && (await txt(page, '#eTiles .st:nth-child(3) .v')) === '1', `kopfnuss ${tag}: its end screen's header and the tile "Kopfnuss" 1`, await txt(page, '#eTiles'));
+		check(isHead(await txt(page, '#day'), TODAY, true) && (await txt(page, '#eTiles .st:nth-child(3) .k')) === 'Kopfnuss' && (await txt(page, '#eTiles .st:nth-child(3) .v')) === '1', `kopfnuss ${tag}: its end screen's header and the tile "Kopfnuss" 1`, await txt(page, '#eTiles'));
 		check(await vis(page, '#eFound .chip.rare') && await vis(page, '#eRare') && (await txt(page, '#eRare')).startsWith('Seltenes Wort') && /Aus (Wiktionary|Wikipedia)/.test(await txt(page, '#eRare')), `kopfnuss ${tag}: the rare word outlined, its meaning open under the chips`, (await txt(page, '#eRare')).slice(0, 80));
 		check(!(await vis(page, '#eKn')) && await vis(page, '#bDay') && (await txt(page, '#bDay')) === 'Zurück zum Tag', `kopfnuss ${tag}: no card, "Zurück zum Tag"`);
 		const line = `Wortnest Kopfnuss ${dm(TODAY)}: ${await txt(page, '#eTime')}, ${hintsText(s.hints)}`;
@@ -2007,7 +2036,7 @@ if (part('kopfnuss')) {
 		check((await txt(page, '#eKnText')) === `Gelöst in ${fmt(s.ms)}.` && (await txt(page, '#bKn')) === 'Ansehen', `kopfnuss ${tag}: the card says solved, "Ansehen"`, await txt(page, '#eKn'));
 		await page.click('#bKn');
 		await page.waitForTimeout(300);
-		check(await view(page) === 'end' && (await txt(page, '#day')) === `Kopfnuss vom ${dm(TODAY)}`, `kopfnuss ${tag}: "Ansehen" opens its end screen`);
+		check(await view(page) === 'end' && isHead(await txt(page, '#day'), TODAY, true), `kopfnuss ${tag}: "Ansehen" opens its end screen`);
 		// yesterday's from the Archiv: started, then the card resumes it
 		await page.click('#end [data-open="archive"]');
 		const cal = await calendar(page);
@@ -2036,7 +2065,7 @@ if (part('kopfnuss')) {
 		check(!errors.length, `kopfnuss ${tag}: no errors in the console`, errors.join(' | '));
 		await ctx.close();
 	}
-	// larger text on a phone: the header "Kopfnuss vom …" stays whole
+	// larger text on a phone: the header's line stays whole and on one line, its date short where needed
 	for (const root of [23, 33].filter(() => slice('first'))) {
 		const { ctx, page, errors } = await open({ ctx: { viewport: { width: 390, height: 844 } }, root, state: stateWith([TODAY]) });
 		await cardShown(page);
@@ -2044,7 +2073,10 @@ if (part('kopfnuss')) {
 		await knOpen(page, TODAY);
 		const hk = await boxes(page, '.hdr > button:not([hidden]), .name > .mark, .nt > *');
 		const cut = await page.evaluate(() => { const d = document.getElementById('day'); return d.scrollWidth > d.clientWidth + 0.5; });
-		check(!overlap(hk) && Math.max(...hk.map(b => b.r)) <= 390.5 && !cut, `kopfnuss text ${root}px: the header with "Kopfnuss vom …" (whole) fits`, overlap(hk));
+		const hs = await headShape(page);
+		// the largest text: even the short line takes two lines beside the buttons, whole
+		check(!overlap(hk) && Math.max(...hk.map(b => b.r)) <= 390.5 && !cut && hs.under && (hs.one || root === 33), `kopfnuss text ${root}px: the header fits, "Kopfnuss · …" whole under the name${root === 33 ? '' : ', on one line'}`, overlap(hk) || JSON.stringify(hs));
+		if (root === 33) check(hs.text === headLine(TODAY, true, true), `kopfnuss text ${root}px: the full date would take two lines: "Kopfnuss · ${dayMonth(TODAY)}"`, hs.text);
 		if (root === 33) await shot(page, { path: `${SHOTS}/kopfnuss-head-390-${root}.png` });
 		check(!errors.length, `kopfnuss text ${root}px: no errors in the console`, errors.join(' | '));
 		await ctx.close();

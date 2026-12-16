@@ -94,7 +94,7 @@ test('first run, a word found, the foot, offline: no errors, no CSP violation, n
 	assert.deepEqual(await page.evaluate(() => window.__wortnest.game().found), [w], `${w} traced and found`);
 
 	const foot = page.locator('#foot');
-	assert.match(await foot.textContent(), /^Wortnest · Version \d+\.\d+.* · Quellcode \(GPLv3\) · /);
+	assert.match(await foot.textContent(), /^(?:Version )?\d+\.\d+.* · Quellcode \(GPLv3\) · /, 'the foot: "Version 2.3 · ...", or "2.3 · ..." where that would take two lines');
 	assert.equal(await foot.locator('#imprintFoot').getAttribute('href'), IMPRINT, 'the Impressum link from local/config.json');
 
 	await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });

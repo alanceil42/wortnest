@@ -8,7 +8,7 @@
 import * as g from '../core/game.js';
 import * as tc from '../core/touch.js';
 import { expected, ratios, fmt, fmtClock, FORMULA } from '../core/timing.js';
-import { berlinDate, toMidnight, dayMap, reached, streak, shortDay, runOut, longDate, localDate, monthGrid, monthsOf, spokenDay } from '../core/days.js';
+import { berlinDate, toMidnight, dayMap, reached, streak, shortDay, dayMonth, runOut, longDate, localDate, monthGrid, monthsOf, spokenDay } from '../core/days.js';
 import * as nest from '../core/nest.js';
 import { createNest } from './nest.js';
 import * as rec from '../core/records.js';
@@ -130,17 +130,32 @@ async function loadConfig() {
 	}
 }
 
-/** "Wortnest · Version 0.2 · 3ca4930 · Quellcode (GPLv3) · Impressum" at the page's foot (as
- * xxl-scorer's): the commit tells two builds of one version apart (a branch tried before its
- * release); full: in "So geht's", with the date too */
-function verLine(id, full = false) {
+/** "Version 0.2 · 3ca4930 · Quellcode (GPLv3) · Impressum" at the page's foot, short ("0.2 · ...")
+ * where that would take two lines (fitFoot); the commit tells two builds of one version apart (a
+ * branch tried before its release); full: "Wortnest · Version 0.2 · ..." in "So geht's", with the
+ * date too */
+function verLine(id, full = false, short = false) {
 	const b = buildInfo();
 	const link = imprintLink(CONFIG);
 	const out = (href, text, attrs = '') => `<a${attrs} href="${esc(href)}" target="_blank" rel="noopener nofollow">${esc(text)}</a>`;
-	return `Wortnest · ${out(`${SOURCE}/releases/tag/v${b.version}`, `Version ${b.version}`)}`
+	return (full ? 'Wortnest · ' : '') + out(`${SOURCE}/releases/tag/v${b.version}`, short ? b.version : `Version ${b.version}`)
 		+ (b.commit ? ` · ${esc(b.commit)}` : '') + (full && b.date ? ` · ${esc(b.date)}` : '')
 		+ ` · ${out(SOURCE, 'Quellcode')} (GPLv3)`
 		+ (link ? ` · ${out(link.href, link.label, id ? ` id="${id}"` : '')}` : '');
+}
+let footShown = false;
+/** the foot stays one line: "Version 0.2 · ..." where it fits, "0.2 · ..." where it would take two
+ * (a narrow phone, large text); measured as the header's line is (fitDay) */
+function fitFoot() {
+	if (!footShown) return;
+	const el = $('foot');
+	el.innerHTML = verLine('imprintFoot');
+	el.style.whiteSpace = 'nowrap';
+	const r = document.createRange();
+	r.selectNodeContents(el);
+	const long = r.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.01;
+	el.style.whiteSpace = '';
+	if (long) el.innerHTML = verLine('imprintFoot', false, true);
 }
 
 // ---------- larger type ----------
@@ -303,19 +318,43 @@ function showView(v) {
 	const inIntro = v === 'intro';
 	document.querySelectorAll('.hdr > [data-open]').forEach(b => { b.hidden = inIntro; });
 	if (!inIntro) $('bSkip').hidden = true;
+	fitDay();	// the buttons beside the line come and go
 	if (v !== 'end') endG = null;
 	offerUpdate();
 }
-const dayLabel = date => (date === TODAY ? shortDay(date) : `${shortDay(date)} · Archiv`);
-/** the header's words for a board: its day, or "Kopfnuss vom 13.12." */
-const boardLabel = p => (p.kopfnuss ? `Kopfnuss vom ${longDate(p.date)}` : dayLabel(p.date));
-/** the header's words; a Kopfnuss's longer ones take the place of the name on a phone (app.css) */
-function setDay(text, kopfnuss = false) {
-	// a break allowed before the year: on the narrowest screens with large text "14.12.2026" alone is
-	// wider than the header's room, and "Mi 14.12." over "2026" reads better than a cut
-	const parts = text.split(/(?<=\d\d\.\d\d\.)(?=\d{4})/);
-	$('day').replaceChildren(...parts.flatMap((t, i) => (i ? [document.createElement('wbr'), t] : [t])));
-	document.querySelector('.hdr').classList.toggle('kn', kopfnuss);
+/** the line under the name: "Mi 16.12.2026", "Kopfnuss · Mi 16.12.2026", " · Archiv" after an older
+ * day's; short, the date is "16.12." */
+const dayLine = (date, kopfnuss, short) => `${kopfnuss ? 'Kopfnuss · ' : ''}${short ? dayMonth(date) : shortDay(date)}${date === TODAY ? '' : ' · Archiv'}`;
+/** a day's line, full and short, for setDay */
+const dayLabel = (date, kopfnuss = false) => [dayLine(date, kopfnuss, false), dayLine(date, kopfnuss, true)];
+/** the header's line for a board: its day's, a Kopfnuss's with "Kopfnuss · " before it */
+const boardLabel = p => dayLabel(p.date, !!p.kopfnuss);
+let dayText = ['', ''];
+/** the header's line under the name: a text, or [full, short] (dayLabel) */
+function setDay(label) {
+	dayText = Array.isArray(label) ? label : [label, label];
+	fitDay();
+}
+/** the line stays one line under the name: where the full one would take two, the short one */
+function fitDay() {
+	const el = $('day');
+	const put = text => {
+		// a break allowed before the year: under 300 px with large text even "14.12.2026" may be wider
+		// than the header's room, and "Mi 14.12." over "2026" reads better than a cut
+		const parts = text.split(/(?<=\d\d\.\d\d\.)(?=\d{4})/);
+		el.replaceChildren(...parts.flatMap((t, i) => (i ? [document.createElement('wbr'), t] : [t])));
+	};
+	const [full, short] = dayText;
+	if (short === full) { put(full); return; }
+	// measured as plain text on one line, to the fraction of a pixel: Chrome breaks at a <wbr> even
+	// under nowrap, and a whole-pixel scrollWidth misses a line a third of a pixel too wide
+	el.textContent = full;
+	el.style.whiteSpace = 'nowrap';
+	const r = document.createRange();
+	r.selectNodeContents(el);
+	const long = r.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.01;
+	el.style.whiteSpace = '';
+	put(long ? short : full);
 }
 
 // ---------- opening a day ----------
@@ -332,7 +371,7 @@ function openKopfnuss(date, o) {
 function openPuzzle(p, { fresh = false } = {}) {
 	if (G && G.puzzle !== p.id) leaveGame();
 	day = p;
-	setDay(boardLabel(p), !!p.kopfnuss);
+	setDay(boardLabel(p));
 	const snap = ST.current[p.id];
 	const solve = ST.solves[p.id];
 	if (!fresh && snap) {
@@ -369,7 +408,7 @@ function openToday() {
 	if (runOut(DAYS, TODAY).state === 'over') {
 		if (G) leaveGame();
 		G = null; day = null;
-		setDay(shortDay(TODAY));
+		setDay(dayLabel(TODAY));
 		showView('over');
 		return;
 	}
@@ -589,7 +628,7 @@ const plural = (n, one, many) => (n === 1 ? one : many);
 function showEnd(e) {
 	showView('end');
 	endG = e;
-	setDay(boardLabel(e.p), !!e.p.kopfnuss);
+	setDay(boardLabel(e.p));
 	const hide = ST.settings.hideTime;
 	const on = e.stored && e.at ? (() => { const d = berlinDate(new Date(e.at)); return `am ${longDate(d)}`; })() : '';
 	if (hide) {
@@ -936,6 +975,7 @@ $('fImport').addEventListener('change', async e => {
 });
 /** an import acts at once; Undo in the toast takes it back (no dialog) */
 function importBackup(b) {
+	persist();	// the open game kept as it stands, so the toast's Undo brings it back as it was
 	const before = JSON.stringify(ST);
 	const r = rec.mergeBackup(ST, b);
 	if (!r) { toast(rec.MERGE_TOO_BIG, { warn: true }); return; }
@@ -958,9 +998,14 @@ function reopen() {
 	showClock();
 	// a game in progress stays as it is; a fresh board or an end screen shows the day anew
 	if (day && (!G || !G.startedAt || G.solved || endG)) { openPuzzle(day); return; }
-	// it goes on as a replay once a solve of its board is kept (the file had one), and as a first
-	// game again when Undo takes that solve back: its end then matches the kept solve
-	if (G && !G.solved && G.replay !== !!ST.solves[G.puzzle]) { G.replay = !G.replay; persist(); }
+	// a game in progress whose board the file has solved: that solve's end screen, as on the device
+	// that solved it (the game is dropped; the toast's Undo brings it back as it was)
+	if (G && !G.solved && !G.replay && ST.solves[G.puzzle]) {
+		delete ST.current[G.puzzle]; save();
+		G = null; showStored(day, ST.solves[day.id]); return;
+	}
+	// a replay goes on as a first game again when Undo takes the file's solve back
+	if (G && !G.solved && G.replay && !ST.solves[G.puzzle]) { G.replay = false; persist(); render(); }
 }
 
 // ---------- the debug report ----------
@@ -1128,7 +1173,7 @@ document.addEventListener('click', e => {
 			if (was === 'end' && wasEnd) { showView('end'); endG = wasEnd; }
 			else if (was === 'over') showView('over');
 			else { showView('play'); draw(); render(); hintBar(); }
-			if (day) setDay(boardLabel(day), !!day.kopfnuss); else setDay(shortDay(TODAY));
+			setDay(day ? boardLabel(day) : dayLabel(TODAY));
 			if (paused && G && G.pausedBy === 'menu') resume();
 		});
 	}
@@ -1140,6 +1185,8 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 // the text size changed (iOS: Settings, Display, Text Size): the tiles follow
 const measureChips = () => document.documentElement.style.setProperty('--chips', `${$('chips').scrollHeight}px`);
 function sizeChanged() {
+	fitDay();
+	fitFoot();
 	if (G && view === 'play') { placeNest(); measureChips(); }
 	if (Math.abs(textScale() - drawnScale) < 0.01) return;
 	if (G && view === 'play') { draw(); render(); }
@@ -1199,7 +1246,7 @@ async function main() {
 		say('', 'Rätsel nicht geladen. Neu laden?', 'bad', true);
 		return;
 	}
-	config.then(() => { $('foot').innerHTML = verLine('imprintFoot'); });
+	config.then(() => { footShown = true; fitFoot(); });
 	TODAY = berlinDate();
 	if (rec.needsIntro(ST)) showIntro();
 	else openToday();

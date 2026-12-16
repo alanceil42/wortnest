@@ -7,6 +7,24 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.3 - 2026-12-16
+
+- Kopfnüsse a little easier, from 17.12.2026 on: still a rare word to find, but the other hidden
+  words are rarer known ones instead of the rarest the board could take, for about five to seven
+  minutes.
+- Hints that help: a hint picks a word whose find clears a few lines, the first about one, the
+  second about two, the third about three, instead of one that may clear none. On the day and in
+  the Kopfnuss.
+- A new icon for "Brett drehen": a square with an arrow, so it no longer looks like "Wiederholen".
+- One header for the day and its Kopfnuss: "Wortnest", under it "Mi 16.12.2026" or "Kopfnuss ·
+  Mi 16.12.2026" (" · Archiv" after an older day's); where that line would take two lines, the
+  date shortens to "16.12.".
+- Importing a backup in the middle of a game that the backup has solved shows that solve's end
+  screen, as on the device that solved it; "Rückgängig" brings the game back.
+- The line at the page's foot is shorter ("Version 2.3 · ..." instead of "Wortnest · Version 2.3 ·
+  ..."), and stays one line: where even that would take two (a narrow phone, large text), it shows
+  "2.3 · ...".
+
 ## 2.2 - 2026-12-15
 
 - Easier days, from 16.12.2026 on: fewer lines between the letters, at most four at one letter, and
