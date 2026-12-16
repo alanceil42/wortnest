@@ -77,6 +77,9 @@ export const longDate = date => `${date.slice(8, 10)}.${date.slice(5, 7)}.${date
 /** a moment's local date, "05.01.2027" */
 export const localDate = d => longDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
 
+/** "05.01.": the header's short date, where the full one would take a second line */
+export const dayMonth = date => `${date.slice(8, 10)}.${date.slice(5, 7)}.`;
+
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 /** "Mi 18.11.2026" */
 export function shortDay(date) {

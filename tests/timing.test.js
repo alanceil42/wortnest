@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { expected, factorOf, fresh, freshCosts, degrees, follow, follows, JOIN, ratios, fmt, fmtClock } from '../src/core/timing.js';
-import { berlinDate, addDays, dayMap, reached, streak, shortDay } from '../src/core/days.js';
+import { berlinDate, addDays, dayMap, reached, streak, shortDay, dayMonth } from '../src/core/days.js';
 
 const DAY = JSON.parse(readFileSync(new URL('./fixtures/day-2026-11-26.json', import.meta.url), 'utf8'));
 
@@ -76,6 +76,7 @@ test('Berlin date: the day turns at midnight in Berlin, not UTC', () => {
 	assert.equal(addDays('2026-12-31', 1), '2027-01-01');
 	assert.equal(addDays('2027-03-28', -1), '2027-03-27');
 	assert.equal(shortDay('2026-11-18'), 'Mi 18.11.2026');
+	assert.equal(dayMonth('2027-01-05'), '05.01.');
 });
 
 test('archive: the days reached only, newest first; the streak counts from yesterday until today is solved', () => {

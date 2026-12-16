@@ -16,6 +16,9 @@ that are not released yet collect under "Unreleased".
   second about two, the third about three, instead of one that may clear none. On the day and in
   the Kopfnuss.
 - A new icon for "Brett drehen": a square with an arrow, so it no longer looks like "Wiederholen".
+- One header for the day and its Kopfnuss: "Wortnest", under it "Mi 16.12.2026" or "Kopfnuss ·
+  Mi 16.12.2026" (" · Archiv" after an older day's); where that line would take two lines, the
+  date shortens to "16.12.".
 - Importing a backup in the middle of a game that the backup has solved shows that solve's end
   screen, as on the device that solved it; "Rückgängig" brings the game back.
 - The line at the page's foot is shorter ("2.3 · ..." instead of "Wortnest · Version 2.3 · ..."),

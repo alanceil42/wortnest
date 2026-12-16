@@ -99,12 +99,13 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 /* header, as xxl-scorer's; no Backup in it (that is in Settings) */
 .hdr { display: flex; align-items: center; gap: 0; min-height: calc(46 * var(--k)); }
 .name { margin-right: auto; display: flex; align-items: center; gap: 6px; min-width: 0; }
-/* the name and the day: the day goes under the name when both don't fit on one line (large text) */
-.nt { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; }
+/* the name alone, the day's line under it: "Mi 16.12.2026", "Kopfnuss · Mi 16.12.2026" */
+.nt { display: flex; flex-direction: column; min-width: 0; }	/* stretched: the line has the room up to the buttons */
 .name h1 { font-weight: 700; font-size: min(calc(20 * var(--t)), 9.4vw); letter-spacing: -.01em; margin: 0; line-height: 1.15; }
-/* the day ("Mi 03.12.2026 · Archiv") goes under the name first; where even that line is too narrow
-   (large text on a small screen) it wraps between its words, never cut */
-.name small { font-size: calc(14 * var(--t)); color: var(--muted); max-width: 100%; line-height: 1.2; }
+/* the line keeps to one line: where the full one would take two, app.js gives the short one
+   ("Kopfnuss · 16.12."); where even that is too long (under 300 px with large text) it wraps
+   between its words, never cut */
+.name small { font-size: calc(14 * var(--t)); color: var(--muted); line-height: 1.2; }
 .name h1, .mark { flex: none; }
 /* narrow screens (320 pt with large text, Safari's page zoom at 175-200 %): the mark, the name, the
    icon buttons and the clock are capped by the screen's width, so the header and the game bar fit */
@@ -131,10 +132,6 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 .badge.zero { background: var(--line); color: var(--zero-text); }
 /* "Überspringen" grows only to 18 px: beside the name it must fit 390 px at the largest text */
 .hdr .skip { min-height: calc(36 * var(--k)); font-size: min(calc(14 * var(--t)), 18px); flex: none; white-space: nowrap; }
-/* a Kopfnuss on a phone: the logo alone, so "Kopfnuss vom 13.12.2026" stays on one line; with larger
-   text it wraps to a second line */
-@media (max-width: 600px) { .hdr.kn .name h1 { display: none; } }
-.hdr.kn .name small { line-height: 1.15; }
 
 /* game bar: archive and rotate, the clock, the hint alone on the right (a miss on rotate spends no hint) */
 .gbar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: min(4px, 1vw); }
@@ -475,8 +472,6 @@ td.n { color: var(--muted); width: 1.5em; }
 	/* a toast under the column: in the middle it would lie on the board's letters (an import's Undo
 	   stays 8 s) */
 	.app:has(> #play:not([hidden])) ~ .toast { left: calc(16px + env(safe-area-inset-left, 0px)); transform: none; max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - var(--b) - 64px); }
-	/* the column is narrow: a Kopfnuss shows the logo alone, as on a phone held upright */
-	.hdr.kn .name h1 { display: none; }
 }
 /* the example on a phone on its side: the board (twice as wide as high) right of the guide, the word
    and what is left. An iPad keeps it in one column, as upright: it fits, and beside the guide the
