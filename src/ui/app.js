@@ -17,7 +17,7 @@ import { shareText, shareUrl } from '../core/share.js';
 import * as gl from '../core/gloss.js';
 import * as kn from '../core/kopfnuss.js';
 import { homeScreenStep, isIPad, holdPageMove } from '../core/platform.js';
-import { loadState, saveState, storageOk, errorStore } from './store.js';
+import { loadState, saveState, storageOk, errorStore, deleteAll, undoDelete, afterDelete, forgetDelete } from './store.js';
 import { startIntro } from './intro.js';
 import * as upd from './update.js';
 import { startErrorLog, environment, jsFeatures, layoutFacts, saveFile } from '../../vendor/xxl-scorer/src/ui/debug.js';
@@ -854,6 +854,10 @@ function openSheet(kind, word = '') {
 			<p class="text" id="sVer">Version ${esc(buildInfo().version)} · ${esc(buildInfo().commit || 'dev')}</p>
 			<button class="btn" type="button" data-act="update">Neue Version laden</button>
 			<p class="note" id="sUpd" aria-live="polite">${UPD_TEXT.idle}</p>
+		</div>
+		<div class="group"><h3>Neu anfangen</h3>
+			<button class="btn bad" type="button" data-act="delete-all">Alle Daten löschen</button>
+			<p class="note">Löscht deine Lösungen und Einstellungen auf diesem Gerät; Wortnest startet wie beim ersten Mal. Gleich danach geht es noch rückgängig, sonst nur mit einem Backup.</p>
 		</div>`;
 	} else if (kind === 'archive') {
 		const days = reached(DAYS, TODAY), months = monthsOf(days);
@@ -1044,28 +1048,36 @@ async function debugReport() {
 }
 
 // ---------- toast with an action: Undo, "Neu laden" ----------
-let toastT = null, actionFn = null;
+let toastT = null, actionFn = null, dropFn = null;
+/** an offered action is over without its tap: its drop runs */
+function endAction() {
+	const d = dropFn;
+	actionFn = null; dropFn = null;
+	if (d) d();
+}
 /**
  * @param {string} msg
- * @param {{warn?: boolean, action?: {label: string, run: () => void}}} [o] an action's toast
- *   stays about 8 s, or until the next tap elsewhere
+ * @param {{warn?: boolean, action?: {label: string, run: () => void}, drop?: () => void}} [o] an
+ *   action's toast stays about 8 s, or until the next tap elsewhere or the next toast; then drop runs
  */
-function toast(msg, { warn = false, action = null } = {}) {
+function toast(msg, { warn = false, action = null, drop = null } = {}) {
 	if (warn) errorLog.add('toast', msg);
 	clearTimeout(toastT);
+	endAction();
 	actionFn = action && action.run;
+	dropFn = action && drop;
 	const t = $('toast');
 	t.replaceChildren();
 	const m = document.createElement('div'); m.textContent = msg; t.append(m);
 	if (action) { const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.dataset.act = 'toast'; b.textContent = action.label; t.append(b); }
 	t.classList.toggle('warn', warn);
 	t.hidden = false;
-	toastT = setTimeout(() => { t.hidden = true; actionFn = null; }, action ? 8000 : warn ? 6000 : 3000);
+	toastT = setTimeout(() => { t.hidden = true; endAction(); }, action ? 8000 : warn ? 6000 : 3000);
 }
 // an offered action ends with the next tap elsewhere
 document.addEventListener('pointerdown', e => {
 	const t = $('toast');
-	if (actionFn && !t.hidden && !t.contains(e.target)) { t.hidden = true; actionFn = null; }
+	if (actionFn && !t.hidden && !t.contains(e.target)) { t.hidden = true; endAction(); }
 }, true);
 
 // ---------- a new release ----------
@@ -1143,6 +1155,27 @@ function announceRelease() {
 	if (prev !== cur && (prev || !rec.needsIntro(ST)) && view !== 'intro') toast('Neue Version geladen.');
 }
 
+// ---------- Alle Daten löschen ----------
+/**
+ * At once and without asking: the page starts anew as on a first visit; the toast after the
+ * reload has the Undo. The open game isn't kept (storage takes nothing more until the reload).
+ * @param {boolean} [noCopy] the player's "Trotzdem löschen" when the copy for Undo didn't fit
+ */
+function deleteAllData(noCopy = false) {
+	if (deleteAll(noCopy)) { location.reload(); return; }
+	toast('Nicht gelöscht: Für Rückgängig ist kein Platz im Browser.', { warn: true, action: { label: 'Trotzdem löschen', run: () => deleteAllData(true) } });
+}
+/** the reload after a delete or its Undo says so */
+function afterReload(note) {
+	if (note === 'deleted') {
+		toast('Alle Daten gelöscht.', {
+			action: { label: 'Rückgängig', run: () => { if (undoDelete()) location.reload(); else toast('Rückgängig geht nicht mehr.', { warn: true }); } },
+			drop: forgetDelete,
+		});
+	} else if (note === 'deleted-nocopy') toast('Alle Daten gelöscht.');
+	else if (note === 'undone') toast('Löschen zurückgenommen.');
+}
+
 // ---------- one click handler for the buttons ----------
 document.addEventListener('click', e => {
 	const b = e.target.closest('button');
@@ -1165,7 +1198,8 @@ document.addEventListener('click', e => {
 			if (r !== 'reload') b.disabled = false;
 		}, () => { say(UPD_TEXT.failed); b.disabled = false; });
 	}
-	else if (act === 'toast') { const u = actionFn; actionFn = null; $('toast').hidden = true; if (u) u(); }
+	else if (act === 'toast') { const u = actionFn; actionFn = null; dropFn = null; $('toast').hidden = true; if (u) u(); }
+	else if (act === 'delete-all') deleteAllData();
 	else if (act === 'example') {
 		// the example puzzle again; the game stays paused by the menu and goes on afterwards
 		hideSheet();
@@ -1235,6 +1269,7 @@ function inScroller(el) {
 // ---------- start ----------
 async function main() {
 	if (await upd.takeWaiting()) return;	// a release that waited takes over now
+	afterReload(afterDelete());
 	let loaded;
 	const after = new Promise(res => { loaded = res; });	// the page's own loads: puzzles and explanations
 	upd.startUpdates({ ready: () => { updateReady = true; offerUpdate(); }, busy: () => !!gameRuns(), log: m => errorLog.add('update', m), workerError: m => errorLog.add('worker', m), after });

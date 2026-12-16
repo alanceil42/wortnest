@@ -1238,6 +1238,46 @@ if (part('storage')) {
 		await ctx.close();
 		rmSync(dir, { recursive: true, force: true });
 	}
+	// Alle Daten löschen: every wortnest key goes, another project's on the same origin stays, the
+	// page starts as on a first visit; Undo in the toast after the reload puts it all back
+	{
+		const seed = stateWith([TODAY], { current: { [`${day.id}x`]: { startedAt: started } } });
+		// seeded once (open's state would come back with each reload)
+		const { ctx, page, errors } = await open({ init: `if (!sessionStorage.getItem('ui-check.seeded')) {
+			sessionStorage.setItem('ui-check.seeded', '1');
+			localStorage.setItem('wortnest.state', ${JSON.stringify(seed)});
+			localStorage.setItem('wortnest.errors', '[{"source":"x","message":"alt","at":1}]');
+			localStorage.setItem('other.app', 'bleibt');
+		}` });
+		const before = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith('wortnest.')).map(k => [k, localStorage.getItem(k)])));
+		const own = () => page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('wortnest.')).sort());
+		const copies = () => page.evaluate(() => Object.keys(sessionStorage).filter(k => k.startsWith('wortnest.undo:')).length);
+		const del = async () => {
+			await page.click('.hdr [data-open="settings"]');
+			check((await txt(page, '.sheet [data-act="delete-all"]')) === 'Alle Daten löschen', 'delete all: the button in Einstellungen');
+			await Promise.all([page.waitForEvent('load'), page.click('.sheet [data-act="delete-all"]')]);
+			await ready(page);
+		};
+		await del();
+		const keys = await own(), st = await page.evaluate(() => window.__wortnest.state());
+		check(await view(page) === 'intro' && !Object.keys(st.solves).length && !st.intro && !keys.includes('wortnest.errors'), 'delete all: the first visit\'s intro, no solves, no error log', keys.join(','));
+		check(await page.evaluate(() => localStorage.getItem('other.app')) === 'bleibt', 'delete all: another project\'s key on the origin stays');
+		check((await txt(page, '#toast')).startsWith('Alle Daten gelöscht.') && await vis(page, '#toast [data-act="toast"]') && await copies() === Object.keys(before).length, 'delete all: the toast offers Rückgängig, the copy kept for it');
+		await Promise.all([page.waitForEvent('load'), page.click('#toast [data-act="toast"]')]);
+		await ready(page);
+		const back = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith('wortnest.')).map(k => [k, localStorage.getItem(k)])));
+		check(JSON.stringify(back['wortnest.state']) === JSON.stringify(before['wortnest.state']) && back['wortnest.errors'] === before['wortnest.errors'] && await view(page) !== 'intro', 'delete all: Rückgängig puts the data back as it was', Object.keys(back).join(','));
+		check((await txt(page, '#toast')) === 'Löschen zurückgenommen.' && await copies() === 0, 'delete all: … says so, the copy gone');
+		// a tap elsewhere ends the Undo: the copy goes, a reload offers nothing
+		await page.clock.runFor(3100);
+		await del();
+		await page.mouse.click(5, 5);
+		check(!(await vis(page, '#toast')) && await copies() === 0, 'delete all: a tap elsewhere ends the Undo, the copy gone');
+		await page.reload(); await ready(page);
+		check(await view(page) === 'intro' && !(await vis(page, '#toast')), 'delete all: a reload after it: still the first visit, no toast');
+		check(!errors.length, 'delete all: no errors', errors.join(' | '));
+		await ctx.close();
+	}
 }
 
 if (part('offline') && slice('update')) {

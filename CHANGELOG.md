@@ -7,6 +7,9 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+- Einstellungen, "Alle Daten löschen": deletes the solves, settings and error log in this browser, and
+  Wortnest starts as on a first visit. The toast after it has Rückgängig, which puts everything back.
+
 ## 2.4 - 2026-12-16
 
 - "So geht's" ends without a version line of its own: version, Quellcode and Impressum stand at the
