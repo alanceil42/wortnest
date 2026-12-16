@@ -17,6 +17,8 @@ Wortnest is a German version of [Zanagrams](https://pzlgames.com/games/zanagrams
 word game by PZL games. Thanks for the idea! Wortnest is a hobby project and not connected to
 PZL games.
 
+<br clear="right">
+
 ## How to play
 
 - A new puzzle every day at midnight (German time); earlier days stay open in the archive.
