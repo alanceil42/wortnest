@@ -7,6 +7,14 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+- "So geht's" ends without a version line of its own: version, Quellcode and Impressum stand at the
+  page's foot, the version in the settings too.
+- One word for one thing: the import's messages say "Backup" as the settings do (not "Sicherung"),
+  new puzzles come with "der nächsten Version" (not "Update"), and "So geht's" calls the Kopfnuss a
+  "schwereres Rätsel" as its card does.
+- One look for every card: the same corners, padding and heading size; "Archiv" has its calendar
+  icon after the last day too.
+
 ## 2.3 - 2026-12-16
 
 - Kopfnüsse a little easier, from 17.12.2026 on: still a rare word to find, but the other hidden

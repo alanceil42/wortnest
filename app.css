@@ -279,8 +279,9 @@ svg.nest { display: block; overflow: visible; }
 .chip.rare { background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
 .chip.rare.sel { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 2px var(--accent); }
 
-/* cards: the first run, the end of the boards */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+/* cards: the first run, the end of the boards; every card (the sheets' groups, the explanations,
+   the Kopfnuss) has the same corners and padding */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .card h2 { margin: 0; font-size: calc(20 * var(--t)); text-wrap: balance; }
 .card h3 { margin: 0; font-size: calc(13 * var(--t)); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
 .card p { margin: 0; }
@@ -326,7 +327,6 @@ input[type="text"] { font: inherit; font-size: max(16px, calc(16 * var(--t))); h
 .btn:disabled { opacity: .5; cursor: default; }	/* Export, Debug-Bericht, Teilen while their file or text goes out */
 .two { display: flex; gap: 8px; flex-wrap: wrap; }
 .two .btn { flex: 1 1 8em; }
-/* a solved day's Kopfnuss, under it: indented, dashed */
 .ver { font-size: calc(12 * var(--t)); color: var(--muted); text-align: center; margin: 0; }
 .ver a, .group a { color: var(--accent); }
 .foot { margin-top: calc(18 * var(--k)); }
@@ -388,14 +388,14 @@ td.n { color: var(--muted); width: 1.5em; }
 .gloss .n { color: var(--muted); font-size: .85em; font-variant-numeric: tabular-nums; }
 .gloss .src { margin: 4px 0 0; font-size: calc(12 * var(--t)); color: var(--muted); }
 .gloss a { color: inherit; }
-.gcard { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); text-align: left; -webkit-user-select: text; user-select: text; }
+.gcard { margin-top: 8px; border-radius: 14px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); text-align: left; -webkit-user-select: text; user-select: text; }
 /* the rare word's meaning on a Kopfnuss's end screen, open; the card of the day's Kopfnuss, outlined */
-.rarecard { padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; -webkit-user-select: text; user-select: text; }
+.rarecard { border-radius: 14px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; -webkit-user-select: text; user-select: text; }
 #end .rarecard > h3 { margin: 0; }
 .rarecard .rw { font-size: calc(20 * var(--t)); font-weight: 800; }
-.kcard { background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.kcard { background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .khead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; }	/* the day under the title when both don't fit */
-.khead h2 { margin: 0; font-size: calc(18 * var(--t)); font-weight: 800; }
+.khead h2 { margin: 0; font-size: calc(20 * var(--t)); }
 .khead span { color: var(--muted); font-size: calc(14 * var(--t)); }
 .kcard p { margin: 0; }
 #end .gcard > h3 { margin: 0 0 4px; font-size: calc(16 * var(--t)); letter-spacing: .04em; color: var(--ink); text-transform: none; }

@@ -132,16 +132,15 @@ async function loadConfig() {
 
 /** "Version 0.2 · 3ca4930 · Quellcode (GPLv3) · Impressum" at the page's foot, short ("0.2 · ...")
  * where that would take two lines (fitFoot); the commit tells two builds of one version apart (a
- * branch tried before its release); full: "Wortnest · Version 0.2 · ..." in "So geht's", with the
- * date too */
-function verLine(id, full = false, short = false) {
+ * branch tried before its release) */
+function verLine(short = false) {
 	const b = buildInfo();
 	const link = imprintLink(CONFIG);
 	const out = (href, text, attrs = '') => `<a${attrs} href="${esc(href)}" target="_blank" rel="noopener nofollow">${esc(text)}</a>`;
-	return (full ? 'Wortnest · ' : '') + out(`${SOURCE}/releases/tag/v${b.version}`, short ? b.version : `Version ${b.version}`)
-		+ (b.commit ? ` · ${esc(b.commit)}` : '') + (full && b.date ? ` · ${esc(b.date)}` : '')
+	return out(`${SOURCE}/releases/tag/v${b.version}`, short ? b.version : `Version ${b.version}`)
+		+ (b.commit ? ` · ${esc(b.commit)}` : '')
 		+ ` · ${out(SOURCE, 'Quellcode')} (GPLv3)`
-		+ (link ? ` · ${out(link.href, link.label, id ? ` id="${id}"` : '')}` : '');
+		+ (link ? ` · ${out(link.href, link.label, ' id="imprintFoot"')}` : '');
 }
 let footShown = false;
 /** the foot stays one line: "Version 0.2 · ..." where it fits, "0.2 · ..." where it would take two
@@ -149,13 +148,13 @@ let footShown = false;
 function fitFoot() {
 	if (!footShown) return;
 	const el = $('foot');
-	el.innerHTML = verLine('imprintFoot');
+	el.innerHTML = verLine();
 	el.style.whiteSpace = 'nowrap';
 	const r = document.createRange();
 	r.selectNodeContents(el);
 	const long = r.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.01;
 	el.style.whiteSpace = '';
-	if (long) el.innerHTML = verLine('imprintFoot', false, true);
+	if (long) el.innerHTML = verLine(true);
 }
 
 // ---------- larger type ----------
@@ -856,18 +855,17 @@ function openSheet(kind, word = '') {
 		const days = reached(DAYS, TODAY), months = monthsOf(days);
 		if (!months.includes(archMonth)) archMonth = (day && months.includes(day.date.slice(0, 7))) ? day.date.slice(0, 7) : months[months.length - 1] || TODAY.slice(0, 7);
 		h = `<div class="top"><h2 id="sheetTitle">Archiv</h2>${close}</div>
-		${ro.state === 'soon' ? `<p class="note">${esc(soonText(ro))}</p>` : ro.state === 'over' ? '<p class="note">Alle Rätsel gespielt. Neue kommen mit dem nächsten Update.</p>' : ''}
+		${ro.state === 'soon' ? `<p class="note">${esc(soonText(ro))}</p>` : ro.state === 'over' ? '<p class="note">Alle Rätsel gespielt. Neue kommen mit der nächsten Version.</p>' : ''}
 		<div class="month" id="month">${monthHtml(months)}</div>
 		<div class="sr" id="monthLive" aria-live="polite"></div>`;
 	} else {
 		h = `<div class="top"><h2 id="sheetTitle">So geht's</h2>${close}</div>
 		<div class="group"><p class="text">Zieh den Finger über verbundene Buchstaben, mindestens 4. Oder tippe sie nacheinander an und den letzten noch einmal zum Abschicken. Jedes gefundene Wort macht Buchstaben und Linien frei, die kein anderes Wort mehr braucht.</p></div>
 		<div class="group"><p class="text">Ein echtes Wort, das nicht gesucht ist, zählt als Extrawort und nimmt 10 Sekunden von der Uhr. Jeden Tag ein Rätsel; verpasste Tage im Archiv (Kalender). Auf die Uhr tippen hält sie an.</p></div>
-		<div class="group"><p class="text">Nach jedem gelösten Tagesrätsel wartet eine Kopfnuss: ein schwereres Netz mit einem seltenen Wort, für alle dieselbe, auch im Archiv. Ihre Tipps gibt es jeden Tag neu. Sie zählt für „Gelöst“, nicht für die Serie und nicht für die erwartete Zeit.</p></div>
+		<div class="group"><p class="text">Nach jedem gelösten Tagesrätsel wartet eine Kopfnuss: ein schwereres Rätsel mit einem seltenen Wort, für alle dieselbe, auch im Archiv. Ihre Tipps gibt es jeden Tag neu. Sie zählt für „Gelöst“, nicht für die Serie und nicht für die erwartete Zeit.</p></div>
 		<button class="btn" type="button" data-act="example">Probierrätsel noch einmal</button>
 		<div class="group"><p class="text">Gespeichert wird nur auf diesem Gerät. Einstellungen, Backup sichert deine Lösungen als Datei.</p></div>
-		<div class="group"><p class="text">Wortnest ist eine deutsche Version von <a href="${ORIGINAL}" target="_blank" rel="noopener noreferrer nofollow">Zanagrams</a>, einem englischen Worträtsel von PZL games. Danke für die Idee! Wortnest ist ein Hobbyprojekt und nicht mit PZL games verbunden.</p></div>
-		<p class="ver">${verLine('imprint', true)}</p>`;
+		<div class="group"><p class="text">Wortnest ist eine deutsche Version von <a href="${ORIGINAL}" target="_blank" rel="noopener noreferrer nofollow">Zanagrams</a>, einem englischen Worträtsel von PZL games. Danke für die Idee! Wortnest ist ein Hobbyprojekt und nicht mit PZL games verbunden.</p></div>`;
 	}
 	$('sheet').innerHTML = h;
 	$('scrim').hidden = false;

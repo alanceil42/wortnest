@@ -699,9 +699,9 @@ if (part('play')) {
 	await page.click('[data-day="2026-12-19"]');
 	st = await W(page);
 	check(st.date === '2026-12-19' && (await txt(page, '#day')).includes('Archiv'), 'play: an archive day opens');
-	// help: the version, the inspiration
+	// help: the example again, the inspiration
 	await page.click('.hdr [data-open="help"]');
-	check((await txt(page, '#sheet .ver')).startsWith(`Wortnest · Version ${VERSION}`) && await vis(page, '[data-act="example"]'), 'help: the version, "Probierrätsel noch einmal"');
+	check(await vis(page, '[data-act="example"]') && await page.$$eval('#sheet .ver', x => x.length) === 0 && /^(?:Version )?\d/.test(await txt(page, '#foot')), 'help: "Probierrätsel noch einmal"; the version only in the page\'s foot');
 	const credit = await page.evaluate(() => { const a = document.querySelector('.sheet a[href^="https://pzlgames.com/"]'); return a && { t: a.closest('p').textContent, rel: a.rel }; });
 	check(credit && credit.t.includes('Zanagrams') && credit.rel.includes('noreferrer'), 'help: names Zanagrams by PZL games, linked without a referrer', credit && credit.t);
 	await page.click('[data-close]');
@@ -1113,7 +1113,7 @@ const PUZ = index.batches.flatMap(b => [b.file, b.gloss]).map(f => `/wortnest/pu
 const swReady = page => page.waitForFunction(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === 'activated', null, { timeout: 15000 }).then(() => true, () => false);
 const css = page => page.evaluate(() => fetch('app.css').then(r => r.text()).then(t => (t.match(/build (\w+)/) || [])[1]));
 const cacheNames = page => page.evaluate(() => caches.keys());
-const versionLine = async page => { await page.click('.hdr [data-open="help"]'); const v = await txt(page, '#sheet .ver'); await page.click('[data-close]'); return v; };
+const versionLine = page => txt(page, '#foot');
 /** a release waits (polled from here: waitForFunction takes a returned promise for a yes), its
  * script URL ending in end when given */
 async function waiting(page, end = '') {
@@ -1185,8 +1185,8 @@ if (part('storage')) {
 		const files = [
 			['big.json', 'x'.repeat(rec.BACKUP_MAX_BYTES + 1), rec.BACKUP_TOO_BIG, 'a file over 4 MB'],
 			['text.json', 'Hallo', 'Keine JSON-Datei.', 'not JSON'],
-			['other.json', JSON.stringify({ kind: 'other-app', v: 1, solves: [] }), 'Keine Wortnest-Sicherung.', 'another app\'s JSON'],
-			['newer.json', JSON.stringify({ kind: rec.BACKUP_KIND, v: rec.BACKUP_VERSION + 1, solves: [] }), 'Sicherung einer neueren Version.', 'a newer version\'s'],
+			['other.json', JSON.stringify({ kind: 'other-app', v: 1, solves: [] }), 'Kein Wortnest-Backup.', 'another app\'s JSON'],
+			['newer.json', JSON.stringify({ kind: rec.BACKUP_KIND, v: rec.BACKUP_VERSION + 1, solves: [] }), 'Backup einer neueren Version.', 'a newer version\'s'],
 			['long.json', JSON.stringify({ kind: rec.BACKUP_KIND, v: rec.BACKUP_VERSION, solves: [...many, { ...one, puzzle: 'bffffffffff' }] }), rec.BACKUP_TOO_BIG, `over ${rec.ENTRIES_MAX} solves in the file`],
 			['merge.json', JSON.stringify({ kind: rec.BACKUP_KIND, v: rec.BACKUP_VERSION, solves: many, started: {}, settings: {} }), rec.MERGE_TOO_BIG, `${rec.ENTRIES_MAX} solves, with this browser's one past the limit`],
 		];
@@ -1326,7 +1326,10 @@ if (part('offline') && slice('update')) {
 	check(JSON.stringify(await cacheNames(page)) === '["wortnest-bbbbbbb"]', '"Neu laden": the old release\'s cache is gone', JSON.stringify(await cacheNames(page)));
 	check(Object.keys(await page.evaluate(() => window.__wortnest.state().solves)).length === 1, 'update: the solve is kept');
 	// ignored: the next start takes it. A start is the app opened again after it was closed (the
-	// page gone); a mere reload may take it too (src/ui/update.js), Chromium doesn't always let it
+	// page gone); a mere reload may take it too (src/ui/update.js), Chromium doesn't always let it.
+	// The page touched first: an untouched one, just started, takes a release at once
+	await page.click('.hdr [data-open="help"]');
+	await page.click('[data-close]');
 	ROOT = C;
 	served.clear();
 	await askUpdate(page);

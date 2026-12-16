@@ -113,7 +113,7 @@ test('backup: only this name\'s kind, version 2 and later; the earlier name\'s f
 	assert.ok(rec.readBackup(file('wortnest-backup', 2)).ok);
 	assert.equal(rec.backupJson(rec.emptyState()).kind, 'wortnest-backup');
 	for (const [kind, v] of [['wortnetz-backup', 2], ['wortnetz-backup', 1], ['wortnest-backup', 1], ['wortnest-backup', undefined]])
-		assert.deepEqual(rec.readBackup(file(kind, v)), { ok: false, error: 'Keine Wortnest-Sicherung.' }, `${kind} v${v}`);
+		assert.deepEqual(rec.readBackup(file(kind, v)), { ok: false, error: 'Kein Wortnest-Backup.' }, `${kind} v${v}`);
 });
 
 test('backup: a file anyone could have edited: wrong kind, junk fields and bad words are dropped', () => {
