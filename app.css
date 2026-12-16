@@ -148,14 +148,14 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 /* word bar */
 .wordbar { height: calc(64 * var(--t)); min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .word { font-size: calc(26 * var(--t)); font-weight: 800; letter-spacing: .08em; padding: 2px 14px; border-radius: 12px; min-height: 1.45em; line-height: 1.4; color: var(--on-game); transition: background .15s; max-width: 100%; overflow: hidden; text-overflow: clip; white-space: nowrap; }
-.word:empty { padding: 0; }
+.word:empty { padding: 0; min-height: 0; flex: 0 1 1.45em; }	/* gives way to a message of two lines (large text) */
 .word.trace { background: var(--trace); }
 .word.good { background: var(--good); }
 .word.bonus { background: var(--bonus); }
 .word.bad { background: var(--bad); }
 .word.dup { background: transparent; color: var(--bonus-text); box-shadow: inset 0 0 0 2px var(--bonus); }
 .word.hint { background: transparent; color: var(--accent); letter-spacing: .25em; font-size: calc(24 * var(--t)); }
-.msg { font-size: calc(14 * var(--t)); font-weight: 600; min-height: 1.4em; display: flex; align-items: center; gap: 10px; color: var(--muted); text-align: center; }
+.msg { flex: none; font-size: calc(14 * var(--t)); font-weight: 600; min-height: 1.4em; display: flex; align-items: center; gap: 10px; color: var(--muted); text-align: center; }
 .msg.good { color: var(--good-text); } .msg.bonus, .msg.dup { color: var(--bonus-text); } .msg.bad { color: var(--bad-text); } .msg.hint { color: var(--accent); }
 
 /* board: as wide as the column, as high as the screen leaves (--chrome) */
@@ -192,13 +192,19 @@ svg.board.turn { animation: turn .35s ease-out; }
 /* status under the board */
 .status { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .left { font-size: calc(17 * var(--t)); font-weight: 700; min-height: 1.4em; text-align: center; }
-/* the nest: a band under the board where the screen has room for it below a full-size board,
-   else a small one beside "Noch N Wörter" (app.js decides, from .room) */
-.lrow { display: flex; align-items: center; justify-content: center; gap: 10px; }
+/* the nest: between the board and "Noch N Wörter", its width set by app.js (from .room, the screen's
+   height less the safe areas) */
 .nestband { order: -1; display: flex; justify-content: center; }
 .nestband svg.nest { width: 210px; max-width: 100%; }
-.lrow svg.nest { width: 68px; }
-.room { position: fixed; top: 0; left: 0; width: 0; height: calc(var(--sh) - var(--chrome)); visibility: hidden; pointer-events: none; }
+.room { position: fixed; top: 0; left: 0; width: 0; height: calc(var(--sh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); visibility: hidden; pointer-events: none; }
+/* the board's outer letters stand about 8 px inside its box: the word bar and the nest reach into
+   that edge (less on a small board and with larger text, whose letters fill it), which leaves the
+   nest its room; the board takes the touches there */
+#play { --edge-in: max(0px, min(7px - 12 * (var(--k) - 1px), .02 * (var(--sh) - var(--chrome)))); }
+#play .wordbar { margin: -4px 0 calc(-1 * var(--edge-in)); pointer-events: none; }
+#play .boardwrap { z-index: 1; }
+#play .status { margin-top: calc(-1 * var(--edge-in)); gap: 2px; }
+#play .chips { margin-top: 6px; }
 svg.nest { display: block; overflow: visible; }
 .nest .branch line { stroke: var(--n-branch); stroke-linecap: round; }
 .nest .ring { fill: none; stroke: var(--n-branch); stroke-width: 2; stroke-dasharray: 4 6; stroke-linecap: round; opacity: .45; }
@@ -279,8 +285,9 @@ svg.nest { display: block; overflow: visible; }
 .chip.rare { background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
 .chip.rare.sel { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 2px var(--accent); }
 
-/* cards: the first run, the end of the boards */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+/* cards: the first run, the end of the boards; every card (the sheets' groups, the explanations,
+   the Kopfnuss) has the same corners and padding */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .card h2 { margin: 0; font-size: calc(20 * var(--t)); text-wrap: balance; }
 .card h3 { margin: 0; font-size: calc(13 * var(--t)); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
 .card p { margin: 0; }
@@ -326,10 +333,10 @@ input[type="text"] { font: inherit; font-size: max(16px, calc(16 * var(--t))); h
 .btn:disabled { opacity: .5; cursor: default; }	/* Export, Debug-Bericht, Teilen while their file or text goes out */
 .two { display: flex; gap: 8px; flex-wrap: wrap; }
 .two .btn { flex: 1 1 8em; }
-/* a solved day's Kopfnuss, under it: indented, dashed */
 .ver { font-size: calc(12 * var(--t)); color: var(--muted); text-align: center; margin: 0; }
 .ver a, .group a { color: var(--accent); }
 .foot { margin-top: calc(18 * var(--k)); }
+#play:not([hidden]) ~ .foot { margin-top: calc(8 * var(--k)); }	/* on the screen at the start, also above Safari's bar */
 
 /* end screen, variant A: time, three tiles, the words; the rest behind Details */
 #end { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
@@ -388,14 +395,14 @@ td.n { color: var(--muted); width: 1.5em; }
 .gloss .n { color: var(--muted); font-size: .85em; font-variant-numeric: tabular-nums; }
 .gloss .src { margin: 4px 0 0; font-size: calc(12 * var(--t)); color: var(--muted); }
 .gloss a { color: inherit; }
-.gcard { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); text-align: left; -webkit-user-select: text; user-select: text; }
+.gcard { margin-top: 8px; border-radius: 14px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); text-align: left; -webkit-user-select: text; user-select: text; }
 /* the rare word's meaning on a Kopfnuss's end screen, open; the card of the day's Kopfnuss, outlined */
-.rarecard { padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; -webkit-user-select: text; user-select: text; }
+.rarecard { border-radius: 14px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; -webkit-user-select: text; user-select: text; }
 #end .rarecard > h3 { margin: 0; }
 .rarecard .rw { font-size: calc(20 * var(--t)); font-weight: 800; }
-.kcard { background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.kcard { background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .khead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; }	/* the day under the title when both don't fit */
-.khead h2 { margin: 0; font-size: calc(18 * var(--t)); font-weight: 800; }
+.khead h2 { margin: 0; font-size: calc(20 * var(--t)); }
 .khead span { color: var(--muted); font-size: calc(14 * var(--t)); }
 .kcard p { margin: 0; }
 #end .gcard > h3 { margin: 0 0 4px; font-size: calc(16 * var(--t)); letter-spacing: .04em; color: var(--ink); text-transform: none; }
@@ -465,6 +472,9 @@ td.n { color: var(--muted); width: 1.5em; }
 	/* taken out of the column by position, not display: contents (WebKit then loses the main landmark) */
 	#play .boardwrap { position: absolute; right: 16px; top: 6px; width: var(--b); }
 	#play svg.board { width: 100%; }
+	#play .wordbar { margin: 0; }
+	#play .status { margin-top: 0; gap: 8px; }
+	#play .chips { margin-top: 0; }
 	/* the nest in the column, under "Noch N Wörter" */
 	#play .nestband { order: 1; }
 	#play .chips { order: 2; }

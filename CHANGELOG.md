@@ -7,6 +7,22 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.4 - 2026-12-16
+
+- "So geht's" ends without a version line of its own: version, Quellcode and Impressum stand at the
+  page's foot, the version in the settings too.
+- One word for one thing: the import's messages say "Backup" as the settings do (not "Sicherung"),
+  new puzzles come with "der nächsten Version" (not "Update"), and "So geht's" calls the Kopfnuss a
+  "schwereres Rätsel" as its card does.
+- A larger nest in the browser: it stands under the board on every phone held upright, as in the Home
+  Screen app, not small beside "Noch n Wörter" where the browser's bars take the height. The board
+  moves up a little; its letters keep their size.
+- "Probierrätsel noch einmal" stands in the first card of "So geht's".
+- A first visit in Safari no longer reloads the page now and then right after its start: it took its
+  own first service worker for a new release.
+- One look for every card: the same corners, padding and heading size; "Archiv" has its calendar
+  icon after the last day too.
+
 ## 2.3 - 2026-12-16
 
 - Kopfnüsse a little easier, from 17.12.2026 on: still a rare word to find, but the other hidden

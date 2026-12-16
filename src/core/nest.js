@@ -144,7 +144,7 @@ export function model({ progress: p0, deco = 0, egg = false, small = false, crop
 	const hasEgg = egg && p >= 0.5;
 	const box = crop && bird === 'none' ? [30, 50, 132, 58]
 		: crop && bird === 'home' ? [28, 40 - LIFT - (hasEgg ? CHICK : 0), 140, 68 + LIFT + (hasEgg ? CHICK : 0)]
-			: [0, -LIFT, 220, 120 + LIFT];
+			: [0, 29, 220, 77];	// in play: from the bird's head in the finished nest to just under the branch
 	return {
 		box: box.map(f1),
 		branch: !small,

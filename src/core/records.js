@@ -226,7 +226,7 @@ export const unsaved = st => Object.keys(st.solves).filter(k => !st.inFile[k]);
 
 export const BACKUP_KIND = 'wortnest-backup';
 export const BACKUP_VERSION = 2;
-export const BACKUP_TOO_BIG = 'Datei zu groß für eine Wortnest-Sicherung.';
+export const BACKUP_TOO_BIG = 'Datei zu groß für ein Wortnest-Backup.';
 
 /** the file's content: solves, starts, the factor brought along, settings; stats and the factor follow from them */
 export function backupJson(st, now = new Date()) {
@@ -254,8 +254,8 @@ export function readBackup(text) {
 	if (typeof text !== 'string' || text.length > BACKUP_MAX_BYTES) return { ok: false, error: BACKUP_TOO_BIG };
 	let j;
 	try { j = JSON.parse(text); } catch { return { ok: false, error: 'Keine JSON-Datei.' }; }
-	if (!isObj(j) || j.kind !== BACKUP_KIND || !(j.v >= 2)) return { ok: false, error: 'Keine Wortnest-Sicherung.' };
-	if (j.v > BACKUP_VERSION) return { ok: false, error: 'Sicherung einer neueren Version.' };
+	if (!isObj(j) || j.kind !== BACKUP_KIND || !(j.v >= 2)) return { ok: false, error: 'Kein Wortnest-Backup.' };
+	if (j.v > BACKUP_VERSION) return { ok: false, error: 'Backup einer neueren Version.' };
 	if ((Array.isArray(j.solves) && j.solves.length > ENTRIES_MAX) || (isObj(j.started) && Object.keys(j.started).length > ENTRIES_MAX))
 		return { ok: false, error: BACKUP_TOO_BIG };
 	const solves = (Array.isArray(j.solves) ? j.solves : []).map(cleanSolve).filter(Boolean);

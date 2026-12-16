@@ -10,8 +10,8 @@
 //	                      kopfnuss: first 402-light 402-dark 1280-light 1280-dark; offline: update load start race)
 //	BACKUP=/path.json     also import a real backup and compare, with play; BACKUP_DAY=date
 //	BROWSER=webkit        Playwright's WebKit instead of Chromium (CHROME is then ignored)
-//	JOBS=n                parts at once, each in a browser of its own (default: every CPU, WebKit 4 at most:
-//	                      more WebKits at once crash; 1: one after the other in this process)
+//	JOBS=n                parts at once, each in a browser of its own (default: every CPU; 8
+//	                      WebKits need about 5 GB; 1: one after the other in this process)
 //	PART_TIMEOUT=s        a part still running after this many seconds is stopped and fails (default 180)
 //	COVERAGE=dir          Chromium only: the page's JavaScript coverage of src/ as V8 dumps there
 //	                      (cov-<part>-<n>.json, a snapshot before each navigation and every 300 ms)
@@ -48,7 +48,7 @@ if (process.env.BROWSER && !WEBKIT && process.env.BROWSER !== 'chromium') throw 
 // play keeps the backup checks (they import the file it saves); the long parts go in slices,
 // each a browser and a game of its own. The longest first, so none starts last; the output in the
 // order of the parts.
-const JOBS = Number(process.env.JOBS) || (WEBKIT ? Math.min(4, availableParallelism()) : availableParallelism());
+const JOBS = Number(process.env.JOBS) || availableParallelism();
 const PART_TIMEOUT = 1000 * (Number(process.env.PART_TIMEOUT) || 180);
 if (!process.env.ONLY && JOBS > 1) {
 	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['looks', 'grow'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'],
@@ -218,11 +218,11 @@ const ownErrors = (page, log) => log.filter(e => !(e.source === 'csp' && /^style
  * @param {object} o ctx: context options; time; state: stored state (set once, not on reloads);
  *   root: the root font in px (iOS Dynamic Type: 17 L, 23 XXXL, 33 AX2); init: more init script
  */
-// WebKit keeps a closed context's web and network processes until the browser exits (about 0.3 GB
-// each; the looks part grew to 3 GB): a fresh browser every few contexts, while none is open
+// WebKit keeps a closed context's web and network processes until the browser exits (about 170 MB
+// together; the looks part grew to 3 GB): a fresh browser (0.3 s) for each context, while none is open
 let opened = 0;
 async function open(o = {}) {
-	if (WEBKIT && ++opened > 4 && !browser.contexts().length) {
+	if (WEBKIT && ++opened > 1 && !browser.contexts().length) {
 		await browser.close();
 		browser = await webkit.launch();
 		opened = 1;
@@ -354,6 +354,8 @@ function bonusPath(st) {
 const overlap = (list) => { for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) { const p = list[a], q = list[b]; if (p.x < q.r - 0.5 && q.x < p.r - 0.5 && p.y < q.b - 0.5 && q.y < p.b - 0.5) return `${p.n} / ${q.n}`; } return ''; };
 const boxes = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)].filter(e => !e.closest('[hidden]') && e.getClientRects().length).map(e => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, r: b.right, b: b.bottom, n: e.id || (typeof e.className === 'string' ? e.className : '') || e.tagName }; }), sel);
 const box = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e || e.closest('[hidden]')) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom }; }, sel);
+/** the board's letters from top to bottom: the word bar and the nest reach into the empty edge round them */
+const letters = async page => { const t = await boxes(page, '#board .tile circle'); return { y: Math.min(...t.map(b => b.y)), b: Math.max(...t.map(b => b.b)) }; };
 const sideways = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 // ---------- looks (done means 10): three screens, light and dark, three text sizes ----------
@@ -383,8 +385,9 @@ if (part('looks')) for (const [w, h] of [[390, 844], [820, 1180], [1180, 820]].f
 		const hk = await boxes(page, '.hdr > .ib, .name > .mark, .nt > *'), gk = await boxes(page, '.gbar > :not(.gl), .gl > *');
 		const o1 = overlap(hk), o2 = overlap(gk);
 		check(!o1 && !o2 && Math.max(...hk.map(b => b.r)) <= w + 0.5, `${tag}: the header fits, header and game bar: nothing overlaps`, o1 || o2);
+		const lets = await letters(page);
 		// upright one column; on its side (1180x820) a book: the board right of the column (ipad slice)
-		if (w < h) check(f.hdr.b <= f.gbar.y + 0.5 && f.gbar.b <= f.word.y + 0.5 && f.word.b <= f.board.y + 0.5 && f.board.b <= f.status.y + 0.5, `${tag}: header, game bar, word bar, board, status stacked without overlap`);
+		if (w < h) check(f.hdr.b <= f.gbar.y + 0.5 && f.gbar.b <= f.word.y + 0.5 && f.word.b <= lets.y + 0.5 && (await box(page, '#msg')).b <= lets.y + 0.5 && lets.b <= f.status.y + 0.5, `${tag}: header, game bar, word bar, the board's letters, status stacked without overlap`, `word bar to ${f.word.b.toFixed(1)}, letters ${lets.y.toFixed(1)} to ${lets.b.toFixed(1)}, status from ${f.status.y.toFixed(1)}`);
 		else check(f.hdr.b <= f.gbar.y + 0.5 && f.gbar.b <= f.word.y + 0.5 && f.word.b <= f.status.y + 0.5 && Math.max(f.hdr.r, f.gbar.r, f.word.r, f.status.r) <= f.board.x - 8, `${tag}: header, game bar, word bar, status stacked, the board beside them`);
 		if (root === 17) check(f.word.y >= 0 && f.board.b <= f.innerH && f.left.b <= f.innerH, `${tag}: word bar, board and "Noch … Wörter" without scrolling`, `board to ${Math.round(f.board.b)}, Noch to ${Math.round(f.left.b)} of ${f.innerH}`);
 		check(f.board.w >= Math.min(300, w - 40), `${tag}: the board is big enough to play`, `${Math.round(f.board.w)} px`);
@@ -574,7 +577,7 @@ if (part('looks') && slice('grow')) for (const [w, h] of [[1440, 900], [1180, 82
 // a short window narrower than 560 px: one column, the board under the word bar
 if (part('looks') && slice('land')) {
 	const { ctx, page } = await open({ ctx: { viewport: { width: 540, height: 400 } }, state: stateWith() });
-	const wb = await box(page, '.wordbar'), b = await box(page, 'svg.board');
+	const wb = await box(page, '.wordbar'), b = await letters(page);
 	check(b.y >= wb.b - 0.5 && (await sideways(page)) <= 0, 'land 540x400: one column, the board under the word bar');
 	await ctx.close();
 }
@@ -699,9 +702,9 @@ if (part('play')) {
 	await page.click('[data-day="2026-12-19"]');
 	st = await W(page);
 	check(st.date === '2026-12-19' && (await txt(page, '#day')).includes('Archiv'), 'play: an archive day opens');
-	// help: the version, the inspiration
+	// help: the example again, the inspiration
 	await page.click('.hdr [data-open="help"]');
-	check((await txt(page, '#sheet .ver')).startsWith(`Wortnest · Version ${VERSION}`) && await vis(page, '[data-act="example"]'), 'help: the version, "Probierrätsel noch einmal"');
+	check(await vis(page, '[data-act="example"]') && await page.$$eval('#sheet .ver', x => x.length) === 0 && /^(?:Version )?\d/.test(await txt(page, '#foot')), 'help: "Probierrätsel noch einmal"; the version only in the page\'s foot');
 	const credit = await page.evaluate(() => { const a = document.querySelector('.sheet a[href^="https://pzlgames.com/"]'); return a && { t: a.closest('p').textContent, rel: a.rel }; });
 	check(credit && credit.t.includes('Zanagrams') && credit.rel.includes('noreferrer'), 'help: names Zanagrams by PZL games, linked without a referrer', credit && credit.t);
 	await page.click('[data-close]');
@@ -1113,7 +1116,7 @@ const PUZ = index.batches.flatMap(b => [b.file, b.gloss]).map(f => `/wortnest/pu
 const swReady = page => page.waitForFunction(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === 'activated', null, { timeout: 15000 }).then(() => true, () => false);
 const css = page => page.evaluate(() => fetch('app.css').then(r => r.text()).then(t => (t.match(/build (\w+)/) || [])[1]));
 const cacheNames = page => page.evaluate(() => caches.keys());
-const versionLine = async page => { await page.click('.hdr [data-open="help"]'); const v = await txt(page, '#sheet .ver'); await page.click('[data-close]'); return v; };
+const versionLine = page => txt(page, '#foot');
 /** a release waits (polled from here: waitForFunction takes a returned promise for a yes), its
  * script URL ending in end when given */
 async function waiting(page, end = '') {
@@ -1185,8 +1188,8 @@ if (part('storage')) {
 		const files = [
 			['big.json', 'x'.repeat(rec.BACKUP_MAX_BYTES + 1), rec.BACKUP_TOO_BIG, 'a file over 4 MB'],
 			['text.json', 'Hallo', 'Keine JSON-Datei.', 'not JSON'],
-			['other.json', JSON.stringify({ kind: 'other-app', v: 1, solves: [] }), 'Keine Wortnest-Sicherung.', 'another app\'s JSON'],
-			['newer.json', JSON.stringify({ kind: rec.BACKUP_KIND, v: rec.BACKUP_VERSION + 1, solves: [] }), 'Sicherung einer neueren Version.', 'a newer version\'s'],
+			['other.json', JSON.stringify({ kind: 'other-app', v: 1, solves: [] }), 'Kein Wortnest-Backup.', 'another app\'s JSON'],
+			['newer.json', JSON.stringify({ kind: rec.BACKUP_KIND, v: rec.BACKUP_VERSION + 1, solves: [] }), 'Backup einer neueren Version.', 'a newer version\'s'],
 			['long.json', JSON.stringify({ kind: rec.BACKUP_KIND, v: rec.BACKUP_VERSION, solves: [...many, { ...one, puzzle: 'bffffffffff' }] }), rec.BACKUP_TOO_BIG, `over ${rec.ENTRIES_MAX} solves in the file`],
 			['merge.json', JSON.stringify({ kind: rec.BACKUP_KIND, v: rec.BACKUP_VERSION, solves: many, started: {}, settings: {} }), rec.MERGE_TOO_BIG, `${rec.ENTRIES_MAX} solves, with this browser's one past the limit`],
 		];
@@ -1308,6 +1311,7 @@ if (part('offline') && slice('update')) {
 	await ready(page);
 	check((await page.evaluate(() => sessionStorage.getItem('posted') || '')).includes('|skip'), '"Neu laden": the page asks the waiting release to take over', await page.evaluate(() => sessionStorage.getItem('posted')));
 	check((await txt(page, '#toast')).includes('Neue Version geladen.'), '"Neu laden": then the toast "Neue Version geladen."', await txt(page, '#toast'));
+	await page.waitForFunction(() => document.getElementById('foot').textContent, null, { timeout: 5000 }).catch(() => {});	// comes after the site's settings
 	check((await txt(page, '#foot')).startsWith(`Version ${VERSION} · bbbbbbb · Quellcode (GPLv3)`), 'the foot of the page: version, commit, source, licence', await txt(page, '#foot'));
 	{
 		// one line always: "Version" goes where the line would take two, and comes back with the room
@@ -1326,7 +1330,10 @@ if (part('offline') && slice('update')) {
 	check(JSON.stringify(await cacheNames(page)) === '["wortnest-bbbbbbb"]', '"Neu laden": the old release\'s cache is gone', JSON.stringify(await cacheNames(page)));
 	check(Object.keys(await page.evaluate(() => window.__wortnest.state().solves)).length === 1, 'update: the solve is kept');
 	// ignored: the next start takes it. A start is the app opened again after it was closed (the
-	// page gone); a mere reload may take it too (src/ui/update.js), Chromium doesn't always let it
+	// page gone); a mere reload may take it too (src/ui/update.js), Chromium doesn't always let it.
+	// The page touched first: an untouched one, just started, takes a release at once
+	await page.click('.hdr [data-open="help"]');
+	await page.click('[data-close]');
 	ROOT = C;
 	served.clear();
 	await askUpdate(page);
@@ -1524,7 +1531,7 @@ if (part('offline') && slice('race')) {
 	for (const until = Date.now() + 15000; Date.now() < until && !(log2.includes('dropped') && log2.includes('c0c0c0c')); await page.waitForTimeout(200)) log2 = await page.evaluate(() => localStorage.getItem('wortnest.errors') || '');
 	check(log2.includes('a new release was dropped before it took over') && log2.includes('c0c0c0c: install failed'), 'race: a release that fails to install is still logged as dropped', log2.slice(-600));
 	// the trace is capped
-	for (let i = 0; i < 70; i++) await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))).then(() => page.clock.runFor(61000));
+	for (let i = 0; i < 70; i++) await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))).then(() => page.clock.fastForward(61000));
 	const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('wortnest.updatetrace') || '[]').length);
 	check(kept > 0 && kept <= 60, 'race: the stored trace keeps the last 60 lines', `${kept}`);
 	check(!errors.length, 'race: no errors in the console', errors.join(' | '));
@@ -2259,17 +2266,18 @@ if (part('nest')) {
 	const quietFirst = st => Object.keys(st.targets).find(w => nestCore.lines({ targets: Object.fromEntries(Object.entries(st.targets).filter(([u]) => u !== w)) }).size === nestCore.lines(st).size);
 	const solveRest = async (page, st, found) => { for (const w of Object.keys(st.targets)) if (!found.includes(w) && !(await W(page)).solved) { await drag(page, st.targets[w].paths[0]); found.push(w); } };
 
-	// where it sits: the band where the board keeps its size, else small beside "Noch …"; on its side in the column
-	for (const [w, h, where] of [[390, 844, 'band'], [375, 667, 'mini'], [375, 548, 'mini'], [667, 375, 'side'], [1180, 688, 'side']]) {
+	// where it sits: under the board, "Noch …" under it, both on the screen; narrower where the height
+	// is short (Safari's bars at 402x670, a small phone), never the board; on its side in the column
+	for (const [w, h, where] of [[390, 844, 210], [402, 670, 210], [375, 667, 210], [375, 548, 100], [667, 375, 'side'], [1180, 688, 'side']]) {
 		const tag = `nest ${w}x${h}`;
 		if (!slice('main')) break;
 		const { ctx, page, errors } = await open({ ctx: { viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: true }, state: stateWith() });
-		const band = await vis(page, '#nestBand svg.nest'), mini = await vis(page, '#nestMini svg.nest');
+		const band = await vis(page, '#nestBand svg.nest');
 		const n = await box(page, '#play svg.nest'), bd = await box(page, 'svg.board'), lf = await box(page, '#left');
-		const where_ = `band ${band}, mini ${mini}, nest ${JSON.stringify(n && [n.x, n.y, n.r, n.b].map(Math.round))}, board ${JSON.stringify(bd && [bd.x, bd.y, bd.r, bd.b].map(Math.round))}, Noch ${JSON.stringify(lf && [lf.x, lf.y, lf.r, lf.b].map(Math.round))}`;
-		if (where === 'mini') check(mini && !band && Math.abs((n.y + n.h / 2) - (lf.y + lf.h / 2)) < 12 && n.r <= lf.x + 0.5 && lf.b <= h, `${tag}: the small nest beside "Noch …", on the screen`, where_);
-		else if (where === 'side') check(band && !mini && n.y >= lf.b - 0.5 && n.r <= bd.x + 0.5, `${tag}: on its side: the nest in the column under "Noch …"`, where_);
-		else check(band && !mini && n.y >= bd.b - 0.5 && n.b <= lf.y + 0.5 && lf.b <= h, `${tag}: the band between the board and "Noch …", on the screen`, where_);
+		const where_ = `band ${band}, nest ${JSON.stringify(n && [n.x, n.y, n.r, n.b].map(Math.round))}, board ${JSON.stringify(bd && [bd.x, bd.y, bd.r, bd.b].map(Math.round))}, Noch ${JSON.stringify(lf && [lf.x, lf.y, lf.r, lf.b].map(Math.round))}`;
+		if (where === 'side') check(band && n.y >= lf.b - 0.5 && n.r <= bd.x + 0.5, `${tag}: on its side: the nest in the column under "Noch …"`, where_);
+		else check(band && n.w >= where - 0.5 && n.w <= 210.5 && n.y >= bd.b - 8.5 && n.b <= lf.y + 0.5 && lf.b <= h, `${tag}: the nest between the board and "Noch …", on the screen, at least ${where} px wide`, where_);
+		if (w === 402) check((await box(page, '#foot')).b <= h, `${tag}: the foot on the screen too`, `foot to ${Math.round((await box(page, '#foot')).b)}`);
 		check(await page.$eval('#play svg.nest', s => s.getAttribute('aria-hidden') === 'true'), `${tag}: the drawing is hidden from screen readers ("Noch …" says it)`);
 		await shot(page, { path: `${SHOTS}/nest-${w}x${h}.png` });
 		check(!errors.length, `${tag}: no errors in the console`, errors.join(' | '));
