@@ -34,7 +34,7 @@ test('tools/release-notes.sh prints the section with joined lines', () => {
 	const version = JSON.parse(read('package.json')).version;
 	const notes = execFileSync('bash', [join(root, 'tools/release-notes.sh'), version], { encoding: 'utf8' });
 	const lines = notes.trimEnd().split('\n');
-	assert.ok(lines.length > 2 && lines[0] !== '', 'starts with text');
+	assert.ok(lines.length >= 1 && lines[0] !== '', 'starts with text');	// a release may have a single line
 	assert.ok(!lines.some(l => /^## /.test(l)), 'no version heading');
 	assert.ok(!lines.some(l => /^ /.test(l)), 'continuation lines joined');
 	assert.equal(notes, notes.trimEnd() + '\n', 'no trailing blank lines');
