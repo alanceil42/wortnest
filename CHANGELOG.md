@@ -7,8 +7,14 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.5 - 2026-12-16
+
 - Einstellungen, "Alle Daten löschen": deletes the solves, settings and error log in this browser, and
   Wortnest starts as on a first visit. The toast after it has Rückgängig, which puts everything back.
+- The debug report, the backup file's name and the Impressum link are Wortnest's own code now, no
+  longer a pinned copy of xxl-scorer's files (vendor/ is gone). Nothing changes on screen.
+- ui-check: "Brett drehen" is measured after the turn has ended, and a fetch that a reload cuts off
+  no longer counts as an error in WebKit.
 
 ## 2.4 - 2026-12-16
 
