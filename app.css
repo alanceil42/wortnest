@@ -330,6 +330,7 @@ input[type="text"] { font: inherit; font-size: max(16px, calc(16 * var(--t))); h
 .btn { min-height: calc(44 * var(--k)); border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
 .btn:active { background: var(--accent-soft); }
 .btn.pri { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn.bad { color: var(--bad-text); }	/* Alle Daten löschen */
 .btn:disabled { opacity: .5; cursor: default; }	/* Export, Debug-Bericht, Teilen while their file or text goes out */
 .two { display: flex; gap: 8px; flex-wrap: wrap; }
 .two .btn { flex: 1 1 8em; }

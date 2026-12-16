@@ -84,6 +84,10 @@ One object in localStorage, under keys that start with "wortnest.":
 factor0 is the factor of the days before 1.0's fresh start (2026-12-12), carried along until
 newer solves push it out.
 
+"Alle Daten löschen" (Einstellungen) removes every key that starts with "wortnest." and reloads.
+A copy goes to sessionStorage first (this tab only); the toast's Undo writes it back, and it is
+dropped when that toast ends.
+
 The **backup file** holds solves, starts, factor0 and settings; stats and the factor follow from them.
 Only backup files of version 2 (1.0) and later, kind "wortnest-backup" (2.0 on), are read.
 Reading one treats it as a file anyone could have edited: only known fields of the right type,
