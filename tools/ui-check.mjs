@@ -479,9 +479,12 @@ if (part('looks')) for (const sl of ['land', 'ipad'].filter(slice)) for (const [
 		await page.click('#pausecard');
 		check(await vis(page, '#board') && !(await vis(page, '#pausecard')), `land ${tag}: "Start" uncovers the board`);
 		await page.click('#bRotate');
-		await page.waitForTimeout(450);	// the turn (0.35 s)
+		// the turn (0.35 s) to its end: a fixed wait was too short with 8 WebKits at once, and a
+		// board caught mid-turn has a larger box
+		await page.waitForTimeout(450);
+		await page.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running'), null, { timeout: 5000 }).catch(() => {});
 		const rb = await box(page, 'svg.board');
-		check(Math.abs(rb.x - b.x) < 0.5 && Math.abs(rb.y - b.y) < 0.5 && Math.abs(rb.w - b.w) < 0.5, `land ${tag}: "Brett drehen" turns it where it is`);
+		check(Math.abs(rb.x - b.x) < 0.5 && Math.abs(rb.y - b.y) < 0.5 && Math.abs(rb.w - b.w) < 0.5, `land ${tag}: "Brett drehen" turns it where it is`, `board ${Math.round(rb.x)},${Math.round(rb.y)} ${Math.round(rb.w)} px, before ${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.w)} px`);
 		const st = await W(page), [word, t] = Object.entries(st.targets)[0];
 		await drag(page, t.paths[0]);
 		check((await W(page)).found.includes(word) && (await txt(page, '#chips')).includes(word), `land ${tag}: a word by drag on the board at the side`);
