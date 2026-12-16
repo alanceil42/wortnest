@@ -354,6 +354,8 @@ function bonusPath(st) {
 const overlap = (list) => { for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) { const p = list[a], q = list[b]; if (p.x < q.r - 0.5 && q.x < p.r - 0.5 && p.y < q.b - 0.5 && q.y < p.b - 0.5) return `${p.n} / ${q.n}`; } return ''; };
 const boxes = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)].filter(e => !e.closest('[hidden]') && e.getClientRects().length).map(e => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, r: b.right, b: b.bottom, n: e.id || (typeof e.className === 'string' ? e.className : '') || e.tagName }; }), sel);
 const box = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e || e.closest('[hidden]')) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom }; }, sel);
+/** the board's letters from top to bottom: the word bar and the nest reach into the empty edge round them */
+const letters = async page => { const t = await boxes(page, '#board .tile circle'); return { y: Math.min(...t.map(b => b.y)), b: Math.max(...t.map(b => b.b)) }; };
 const sideways = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 // ---------- looks (done means 10): three screens, light and dark, three text sizes ----------
@@ -383,8 +385,9 @@ if (part('looks')) for (const [w, h] of [[390, 844], [820, 1180], [1180, 820]].f
 		const hk = await boxes(page, '.hdr > .ib, .name > .mark, .nt > *'), gk = await boxes(page, '.gbar > :not(.gl), .gl > *');
 		const o1 = overlap(hk), o2 = overlap(gk);
 		check(!o1 && !o2 && Math.max(...hk.map(b => b.r)) <= w + 0.5, `${tag}: the header fits, header and game bar: nothing overlaps`, o1 || o2);
+		const lets = await letters(page);
 		// upright one column; on its side (1180x820) a book: the board right of the column (ipad slice)
-		if (w < h) check(f.hdr.b <= f.gbar.y + 0.5 && f.gbar.b <= f.word.y + 0.5 && f.word.b <= f.board.y + 0.5 && f.board.b <= f.status.y + 0.5, `${tag}: header, game bar, word bar, board, status stacked without overlap`);
+		if (w < h) check(f.hdr.b <= f.gbar.y + 0.5 && f.gbar.b <= f.word.y + 0.5 && f.word.b <= lets.y + 0.5 && (await box(page, '#msg')).b <= lets.y + 0.5 && lets.b <= f.status.y + 0.5, `${tag}: header, game bar, word bar, the board's letters, status stacked without overlap`, `word bar to ${f.word.b.toFixed(1)}, letters ${lets.y.toFixed(1)} to ${lets.b.toFixed(1)}, status from ${f.status.y.toFixed(1)}`);
 		else check(f.hdr.b <= f.gbar.y + 0.5 && f.gbar.b <= f.word.y + 0.5 && f.word.b <= f.status.y + 0.5 && Math.max(f.hdr.r, f.gbar.r, f.word.r, f.status.r) <= f.board.x - 8, `${tag}: header, game bar, word bar, status stacked, the board beside them`);
 		if (root === 17) check(f.word.y >= 0 && f.board.b <= f.innerH && f.left.b <= f.innerH, `${tag}: word bar, board and "Noch … Wörter" without scrolling`, `board to ${Math.round(f.board.b)}, Noch to ${Math.round(f.left.b)} of ${f.innerH}`);
 		check(f.board.w >= Math.min(300, w - 40), `${tag}: the board is big enough to play`, `${Math.round(f.board.w)} px`);
@@ -574,7 +577,7 @@ if (part('looks') && slice('grow')) for (const [w, h] of [[1440, 900], [1180, 82
 // a short window narrower than 560 px: one column, the board under the word bar
 if (part('looks') && slice('land')) {
 	const { ctx, page } = await open({ ctx: { viewport: { width: 540, height: 400 } }, state: stateWith() });
-	const wb = await box(page, '.wordbar'), b = await box(page, 'svg.board');
+	const wb = await box(page, '.wordbar'), b = await letters(page);
 	check(b.y >= wb.b - 0.5 && (await sideways(page)) <= 0, 'land 540x400: one column, the board under the word bar');
 	await ctx.close();
 }
@@ -2262,17 +2265,18 @@ if (part('nest')) {
 	const quietFirst = st => Object.keys(st.targets).find(w => nestCore.lines({ targets: Object.fromEntries(Object.entries(st.targets).filter(([u]) => u !== w)) }).size === nestCore.lines(st).size);
 	const solveRest = async (page, st, found) => { for (const w of Object.keys(st.targets)) if (!found.includes(w) && !(await W(page)).solved) { await drag(page, st.targets[w].paths[0]); found.push(w); } };
 
-	// where it sits: the band where the board keeps its size, else small beside "Noch …"; on its side in the column
-	for (const [w, h, where] of [[390, 844, 'band'], [375, 667, 'mini'], [375, 548, 'mini'], [667, 375, 'side'], [1180, 688, 'side']]) {
+	// where it sits: under the board, "Noch …" under it, both on the screen; narrower where the height
+	// is short (Safari's bars at 402x670, a small phone), never the board; on its side in the column
+	for (const [w, h, where] of [[390, 844, 210], [402, 670, 210], [375, 667, 210], [375, 548, 100], [667, 375, 'side'], [1180, 688, 'side']]) {
 		const tag = `nest ${w}x${h}`;
 		if (!slice('main')) break;
 		const { ctx, page, errors } = await open({ ctx: { viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: true }, state: stateWith() });
-		const band = await vis(page, '#nestBand svg.nest'), mini = await vis(page, '#nestMini svg.nest');
+		const band = await vis(page, '#nestBand svg.nest');
 		const n = await box(page, '#play svg.nest'), bd = await box(page, 'svg.board'), lf = await box(page, '#left');
-		const where_ = `band ${band}, mini ${mini}, nest ${JSON.stringify(n && [n.x, n.y, n.r, n.b].map(Math.round))}, board ${JSON.stringify(bd && [bd.x, bd.y, bd.r, bd.b].map(Math.round))}, Noch ${JSON.stringify(lf && [lf.x, lf.y, lf.r, lf.b].map(Math.round))}`;
-		if (where === 'mini') check(mini && !band && Math.abs((n.y + n.h / 2) - (lf.y + lf.h / 2)) < 12 && n.r <= lf.x + 0.5 && lf.b <= h, `${tag}: the small nest beside "Noch …", on the screen`, where_);
-		else if (where === 'side') check(band && !mini && n.y >= lf.b - 0.5 && n.r <= bd.x + 0.5, `${tag}: on its side: the nest in the column under "Noch …"`, where_);
-		else check(band && !mini && n.y >= bd.b - 0.5 && n.b <= lf.y + 0.5 && lf.b <= h, `${tag}: the band between the board and "Noch …", on the screen`, where_);
+		const where_ = `band ${band}, nest ${JSON.stringify(n && [n.x, n.y, n.r, n.b].map(Math.round))}, board ${JSON.stringify(bd && [bd.x, bd.y, bd.r, bd.b].map(Math.round))}, Noch ${JSON.stringify(lf && [lf.x, lf.y, lf.r, lf.b].map(Math.round))}`;
+		if (where === 'side') check(band && n.y >= lf.b - 0.5 && n.r <= bd.x + 0.5, `${tag}: on its side: the nest in the column under "Noch …"`, where_);
+		else check(band && n.w >= where - 0.5 && n.w <= 210.5 && n.y >= bd.b - 8.5 && n.b <= lf.y + 0.5 && lf.b <= h, `${tag}: the nest between the board and "Noch …", on the screen, at least ${where} px wide`, where_);
+		if (w === 402) check((await box(page, '#foot')).b <= h, `${tag}: the foot on the screen too`, `foot to ${Math.round((await box(page, '#foot')).b)}`);
 		check(await page.$eval('#play svg.nest', s => s.getAttribute('aria-hidden') === 'true'), `${tag}: the drawing is hidden from screen readers ("Noch …" says it)`);
 		await shot(page, { path: `${SHOTS}/nest-${w}x${h}.png` });
 		check(!errors.length, `${tag}: no errors in the console`, errors.join(' | '));

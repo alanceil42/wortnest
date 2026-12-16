@@ -262,15 +262,19 @@ function nestOf(G) {
 	const bird = G.solved && !vis.edges.size ? 'home' : 'sit';
 	return G.kopfnuss ? { progress: 1, deco: pr, egg: bird === 'home', bird } : { progress: pr, bird };
 }
-/** the band under the board when the screen has room for it below a full-size board, else the
- * small nest beside "Noch N Wörter"; a phone or iPad on its side: the band, in the column */
+/** the nest stands under the board, "Noch N Wörter" under it: 210 px wide where both stay on the
+ * screen, else as wide as the rest of the screen's height lets it (Safari's bars, a small phone,
+ * large text), down to 68 px; the board and the text keep their size. On its side a phone or iPad
+ * has it in the column, at app.css's width */
 const SIDE = matchMedia('(orientation: landscape) and (max-height: 500px) and (min-width: 560px), (orientation: landscape) and (min-width: 900px) and (min-height: 501px)');
-const BAND = 134;	// the band's height: the nest 210 px wide, and the gap
 function placeNest() {
-	const band = SIDE.matches || $('room').getBoundingClientRect().height - BAND >= svg.getBoundingClientRect().width;
-	const host = band ? $('nestBand') : $('nestMini');
-	if (playNest.el.parentNode !== host) host.append(playNest.el);
-	$('nestBand').hidden = !band; $('nestMini').hidden = band;
+	const host = $('nestBand'), el = playNest.el;
+	if (el.parentNode !== host) host.append(el);
+	if (SIDE.matches) { el.style.width = ''; return; }
+	// the page's own height down to the nest, whatever it is scrolled; under it the gap, the line, 4 px of air
+	const top = host.getBoundingClientRect().top - $('app').getBoundingClientRect().top;
+	const room = $('room').getBoundingClientRect().height - top - $('left').getBoundingClientRect().height - 8;
+	el.style.width = `${Math.round(Math.max(68, Math.min(210, room * 220 / 77)))}px`;
 }
 /** a board's nest as kept: a day's from its solve or its unfinished game; its Kopfnuss's on it */
 function keptNest(p, o = {}) {
@@ -860,10 +864,10 @@ function openSheet(kind, word = '') {
 		<div class="sr" id="monthLive" aria-live="polite"></div>`;
 	} else {
 		h = `<div class="top"><h2 id="sheetTitle">So geht's</h2>${close}</div>
-		<div class="group"><p class="text">Zieh den Finger über verbundene Buchstaben, mindestens 4. Oder tippe sie nacheinander an und den letzten noch einmal zum Abschicken. Jedes gefundene Wort macht Buchstaben und Linien frei, die kein anderes Wort mehr braucht.</p></div>
+		<div class="group"><p class="text">Zieh den Finger über verbundene Buchstaben, mindestens 4. Oder tippe sie nacheinander an und den letzten noch einmal zum Abschicken. Jedes gefundene Wort macht Buchstaben und Linien frei, die kein anderes Wort mehr braucht.</p>
+			<button class="btn" type="button" data-act="example">Probierrätsel noch einmal</button></div>
 		<div class="group"><p class="text">Ein echtes Wort, das nicht gesucht ist, zählt als Extrawort und nimmt 10 Sekunden von der Uhr. Jeden Tag ein Rätsel; verpasste Tage im Archiv (Kalender). Auf die Uhr tippen hält sie an.</p></div>
 		<div class="group"><p class="text">Nach jedem gelösten Tagesrätsel wartet eine Kopfnuss: ein schwereres Rätsel mit einem seltenen Wort, für alle dieselbe, auch im Archiv. Ihre Tipps gibt es jeden Tag neu. Sie zählt für „Gelöst“, nicht für die Serie und nicht für die erwartete Zeit.</p></div>
-		<button class="btn" type="button" data-act="example">Probierrätsel noch einmal</button>
 		<div class="group"><p class="text">Gespeichert wird nur auf diesem Gerät. Einstellungen, Backup sichert deine Lösungen als Datei.</p></div>
 		<div class="group"><p class="text">Wortnest ist eine deutsche Version von <a href="${ORIGINAL}" target="_blank" rel="noopener noreferrer nofollow">Zanagrams</a>, einem englischen Worträtsel von PZL games. Danke für die Idee! Wortnest ist ein Hobbyprojekt und nicht mit PZL games verbunden.</p></div>`;
 	}

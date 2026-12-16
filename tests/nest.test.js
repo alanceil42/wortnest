@@ -43,7 +43,7 @@ test('the model grows with progress: ring, wall, opening, egg', () => {
 	const empty = nest.model({ progress: 0 });
 	assert.equal(empty.count, 0);
 	assert.ok(empty.empty && !empty.wall && !empty.hollow && !empty.egg && empty.branch);
-	assert.deepEqual(empty.box, [0, -10.8, 220, 130.8]);
+	assert.deepEqual(empty.box, [0, 29, 220, 77]);
 	const half = nest.model({ progress: 0.5, egg: true });
 	assert.equal(half.count, 32);
 	assert.equal(half.back.length + half.front.length, 32);
