@@ -130,14 +130,14 @@ async function loadConfig() {
 	}
 }
 
-/** "Wortnest · Version 0.2 · 3ca4930 · Quellcode (GPLv3) · Impressum" at the page's foot (as
- * xxl-scorer's): the commit tells two builds of one version apart (a branch tried before its
- * release); full: in "So geht's", with the date too */
+/** "0.2 · 3ca4930 · Quellcode (GPLv3) · Impressum" at the page's foot, short to stay one line on a
+ * phone; the commit tells two builds of one version apart (a branch tried before its release);
+ * full: "Wortnest · Version 0.2 · ..." in "So geht's", with the date too */
 function verLine(id, full = false) {
 	const b = buildInfo();
 	const link = imprintLink(CONFIG);
 	const out = (href, text, attrs = '') => `<a${attrs} href="${esc(href)}" target="_blank" rel="noopener nofollow">${esc(text)}</a>`;
-	return `Wortnest · ${out(`${SOURCE}/releases/tag/v${b.version}`, `Version ${b.version}`)}`
+	return (full ? 'Wortnest · ' : '') + out(`${SOURCE}/releases/tag/v${b.version}`, full ? `Version ${b.version}` : b.version)
 		+ (b.commit ? ` · ${esc(b.commit)}` : '') + (full && b.date ? ` · ${esc(b.date)}` : '')
 		+ ` · ${out(SOURCE, 'Quellcode')} (GPLv3)`
 		+ (link ? ` · ${out(link.href, link.label, id ? ` id="${id}"` : '')}` : '');
@@ -936,6 +936,7 @@ $('fImport').addEventListener('change', async e => {
 });
 /** an import acts at once; Undo in the toast takes it back (no dialog) */
 function importBackup(b) {
+	persist();	// the open game kept as it stands, so the toast's Undo brings it back as it was
 	const before = JSON.stringify(ST);
 	const r = rec.mergeBackup(ST, b);
 	if (!r) { toast(rec.MERGE_TOO_BIG, { warn: true }); return; }
@@ -958,9 +959,14 @@ function reopen() {
 	showClock();
 	// a game in progress stays as it is; a fresh board or an end screen shows the day anew
 	if (day && (!G || !G.startedAt || G.solved || endG)) { openPuzzle(day); return; }
-	// it goes on as a replay once a solve of its board is kept (the file had one), and as a first
-	// game again when Undo takes that solve back: its end then matches the kept solve
-	if (G && !G.solved && G.replay !== !!ST.solves[G.puzzle]) { G.replay = !G.replay; persist(); }
+	// a game in progress whose board the file has solved: that solve's end screen, as on the device
+	// that solved it (the game is dropped; the toast's Undo brings it back as it was)
+	if (G && !G.solved && !G.replay && ST.solves[G.puzzle]) {
+		delete ST.current[G.puzzle]; save();
+		G = null; showStored(day, ST.solves[day.id]); return;
+	}
+	// a replay goes on as a first game again when Undo takes the file's solve back
+	if (G && !G.solved && G.replay && !ST.solves[G.puzzle]) { G.replay = false; persist(); render(); }
 }
 
 // ---------- the debug report ----------

@@ -1194,8 +1194,8 @@ if (part('storage')) {
 		await ctx.close();
 		rmSync(dir, { recursive: true, force: true });
 	}
-	// an import whose file has a solve of the board being played: the game goes on as a replay, so its
-	// end matches the kept solve (the file's); Undo makes it a first game again
+	// an import whose file has a solve of the board being played: that solve's end screen, as on the
+	// device that solved it; Undo brings the game back as it was
 	{
 		const dir = mkdtempSync(join(tmpdir(), 'wortnest-import-'));
 		const file = JSON.parse(stateWith([TODAY]));
@@ -1205,19 +1205,24 @@ if (part('storage')) {
 		await page.click('#pausecard');
 		await page.clock.runFor(600);
 		for (const w of t.slice(0, 2)) await drag(page, day.targets[w].paths[0]);
-		const replay = () => page.evaluate(id => ({ G: window.__wortnest.game().replay, kept: (window.__wortnest.state().current[id] || {}).replay }), day.id);
+		const now = () => page.evaluate(id => ({ G: !!window.__wortnest.game(), kept: !!window.__wortnest.state().current[id], ms: (window.__wortnest.state().solves[id] || {}).ms }), day.id);
 		await importInto(page, join(dir, 'b.json'));
-		const after = { ...await replay(), found: (await W(page)).found.length, view: await view(page) };
-		check(after.G === true && after.kept === true && after.found === 2 && after.view === 'play', 'import mid-game: the file solves the board being played: the game goes on as a replay, kept so', JSON.stringify(after));
+		const after = { ...await now(), view: await view(page), title: await txt(page, '#eTitle') };
+		check(after.view === 'end' && !after.G && !after.kept && after.ms === 99000 && after.title.startsWith('Gelöst'), 'import mid-game: the file solves the board being played: its end screen, the game dropped', JSON.stringify(after));
 		await page.click('#toast [data-act="toast"]');
-		const undone = await replay();
-		check(undone.G === false && undone.kept === false, 'import mid-game: Undo: a first game again', JSON.stringify(undone));
+		const undone = { ...await now(), view: await view(page), found: (await W(page)).found.length, replay: await page.evaluate(() => window.__wortnest.game().replay), stop: await vis(page, '#bStop') };
+		check(undone.view === 'play' && undone.G && undone.kept && undone.found === 2 && !undone.replay && !undone.stop && undone.ms === undefined, 'import mid-game: Undo: the game back as it was, a first game', JSON.stringify(undone));
+		// a replay of a solved board goes on as one after an import (the file adds nothing to it); the stop button stays
 		await page.clock.runFor(3100);
 		await importInto(page, join(dir, 'b.json'));
-		for (const w of t) if (!(await W(page)).found.includes(w)) await drag(page, day.targets[w].paths[0]);
-		await page.clock.runFor(1500);
-		const end = { title: await txt(page, '#eTitle'), share: await vis(page, '#bShare'), ms: (await page.evaluate(() => window.__wortnest.state())).solves[day.id].ms };
-		check(end.title === 'Wiederholung · gelöst in' && !end.share && end.ms === 99000, 'import mid-game: its end is a replay\'s (no Teilen), the kept solve the file\'s', JSON.stringify(end));
+		await page.click('#bAgain');
+		await page.click('#pausecard');
+		await page.clock.runFor(600);
+		await drag(page, day.targets[t[0]].paths[0]);
+		await page.clock.runFor(3100);
+		await importInto(page, join(dir, 'b.json'));
+		const re = { view: await view(page), replay: await page.evaluate(() => window.__wortnest.game().replay), stop: await vis(page, '#bStop') };
+		check(re.view === 'play' && re.replay && re.stop, 'import during a replay: it goes on, the stop button shown', JSON.stringify(re));
 		check(!errors.length, 'import mid-game: no errors', errors.join(' | '));
 		await ctx.close();
 		rmSync(dir, { recursive: true, force: true });
@@ -1295,7 +1300,7 @@ if (part('offline') && slice('update')) {
 	await ready(page);
 	check((await page.evaluate(() => sessionStorage.getItem('posted') || '')).includes('|skip'), '"Neu laden": the page asks the waiting release to take over', await page.evaluate(() => sessionStorage.getItem('posted')));
 	check((await txt(page, '#toast')).includes('Neue Version geladen.'), '"Neu laden": then the toast "Neue Version geladen."', await txt(page, '#toast'));
-	check((await txt(page, '#foot')).startsWith(`Wortnest · Version ${VERSION} · bbbbbbb · Quellcode (GPLv3)`), 'the foot of the page: version, commit, source, licence (as xxl-scorer)', await txt(page, '#foot'));
+	check((await txt(page, '#foot')).startsWith(`${VERSION} · bbbbbbb · Quellcode (GPLv3)`), 'the foot of the page: version, commit, source, licence (short: one line on a phone)', await txt(page, '#foot'));
 	check(await page.getAttribute('#foot a', 'href') === `https://github.com/alanceil42/wortnest/releases/tag/v${VERSION}`, 'the foot: the version links to its release', await page.getAttribute('#foot a', 'href'));
 	check(await css(page) === 'bbbbbbb' && (await versionLine(page)).includes('bbbbbbb'), '"Neu laden": the new release, page and files');
 	check(JSON.stringify(await cacheNames(page)) === '["wortnest-bbbbbbb"]', '"Neu laden": the old release\'s cache is gone', JSON.stringify(await cacheNames(page)));

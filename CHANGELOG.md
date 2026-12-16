@@ -16,6 +16,10 @@ that are not released yet collect under "Unreleased".
   second about two, the third about three, instead of one that may clear none. On the day and in
   the Kopfnuss.
 - A new icon for "Brett drehen": a square with an arrow, so it no longer looks like "Wiederholen".
+- Importing a backup in the middle of a game that the backup has solved shows that solve's end
+  screen, as on the device that solved it; "Rückgängig" brings the game back.
+- The line at the page's foot is shorter ("2.3 · ..." instead of "Wortnest · Version 2.3 · ..."),
+  so it stays one line on a phone.
 
 ## 2.2 - 2026-12-15
 
