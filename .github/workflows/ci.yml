@@ -22,8 +22,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
-      - name: Vendored files match SHA256SUMS
-        run: bash tools/vendor.sh --check
       # private addresses, home folders, session links, record numbers, mail addresses; the
       # maintainer's own terms aren't here and are checked before each push
       - name: Nothing private in the files

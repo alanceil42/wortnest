@@ -28,7 +28,7 @@ sys.path.insert(0, HERE)
 
 PORT = 8003
 HOME = os.path.join(tempfile.gettempdir(), 'wortnest-preview')   # state.json, server.log, srv/
-SITE = ['index.html', 'app.css', 'icon.svg', 'manifest.json', 'config.json', 'sw.js', 'icons', 'src', 'vendor']
+SITE = ['index.html', 'app.css', 'icon.svg', 'manifest.json', 'config.json', 'sw.js', 'icons', 'src']
 STOP_PATH = '/.preview-stop'
 RECORD_PATH = '/.preview-record'
 BOARDS_PATH = '/.preview-boards'

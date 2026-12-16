@@ -132,7 +132,7 @@ test('a navigation is the page only at the scope\'s root or index.html: a deeper
  * and every file's sum written in by tools/site-sums.py */
 function site() {
 	const dir = mkdtempSync(join(tmpdir(), 'wortnest-site-'));
-	for (const f of ['index.html', 'app.css', 'icon.svg', 'manifest.json', 'config.json', 'sw.js', 'icons', 'src', 'vendor', 'puzzles']) cpSync(join(root, f), join(dir, f), { recursive: true });
+	for (const f of ['index.html', 'app.css', 'icon.svg', 'manifest.json', 'config.json', 'sw.js', 'icons', 'src', 'puzzles']) cpSync(join(root, f), join(dir, f), { recursive: true });
 	writeFileSync(join(dir, 'sw.js'), sw.replace('$Format:%h$', 'abc1234'));
 	const run = spawnSync('python3', ['-I', join(root, 'tools/site-sums.py'), dir], { encoding: 'utf8' });
 	assert.equal(run.status, 0, run.stderr);

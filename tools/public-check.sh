@@ -28,7 +28,6 @@
 # puzzles/gloss-*.json are dictionary text, made by gen/gloss.py from the dump and
 # gen/gloss-fix.txt: ordinary words there (a first name, a family word) are no slip, so the
 # terms and record numbers skip them; gen/gloss-fix.txt itself is checked like any file.
-# vendor/ is third-party code, checked against vendor/SHA256SUMS by tools/vendor.sh: skipped.
 # Not mail addresses: example.org/.com/.net and .invalid ones, and stack frames (load@days.js).
 #
 # Prints every hit; exit 1 on any, 2 on a usage error.
@@ -151,7 +150,7 @@ else
 	cd "$here"
 	while IFS= read -r f; do
 		[[ -f "$f" ]] && file "$f" "$f"
-	done < <(git ls-files -co --exclude-standard | grep -v '^vendor/')
+	done < <(git ls-files -co --exclude-standard)
 	what="the working tree"
 	if git rev-parse -q --verify origin/main >/dev/null; then
 		for c in $(git rev-list origin/main..HEAD); do
@@ -164,7 +163,7 @@ else
 				grep -Iq . < <(git show "$c:$f") || continue	# binary or empty (no pipe: pipefail)
 				case "$f" in puzzles/gloss-*.json|puzzles/kopfnuss-*.json) scan "$c:$f" dict ;; *) scan "$c:$f" ;; esac \
 					< <(git show "$c:$f")
-			done < <(git diff-tree --no-commit-id --name-only -r --root "$c" | grep -v '^vendor/' || true)
+			done < <(git diff-tree --no-commit-id --name-only -r --root "$c")
 		done
 		what="$what and $(git rev-list --count origin/main..HEAD) commit(s) not on origin/main"
 	else

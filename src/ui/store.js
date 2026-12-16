@@ -30,7 +30,7 @@ export function saveState(st) {
 
 export const storageOk = () => writable;
 
-/** for xxl-scorer's startErrorLog (vendored debug.js): the log kept across reloads */
+/** for startErrorLog (debug.js): the log kept across reloads */
 export const errorStore = {
 	async load() {
 		try { return JSON.parse(localStorage.getItem(ERRORS) || '[]'); } catch { return []; }

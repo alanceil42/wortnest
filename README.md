@@ -57,8 +57,6 @@ are made in advance by a Python generator and shipped as JSON, a year at a time.
                                     file, the example puzzle, the device; pure, tested with node
     src/ui/                         the page: app.js, storage, first run, updates
     src/build.js                    the version; commit and date filled in by git archive
-    vendor/xxl-scorer/              a few files of xxl-scorer (debug report, file names, the
-                                    Impressum link), pinned by tools/vendor.sh
     puzzles/                        index.json and one batch-<start>.json per batch
     gen/                            the generator (Python, its board searches in Rust) and its word lists
     tests/, tools/                  the tests and the tools below
@@ -69,7 +67,6 @@ are made in advance by a Python generator and shipped as JSON, a year at a time.
     npm test                       the node tests (tools/test.sh)
     node tools/ui-check.mjs        the page in Chromium (Playwright): looks at three widths and
                                    text sizes, a game, the first run, offline and updates
-    bash tools/vendor.sh --check   the vendored files match their pinned commit
     bash tools/public-check.sh     nothing private in the files and the new commits
 
 `node tools/readme-picture.mjs` draws the pictures in this README (docs/phones*.png) and the
@@ -116,6 +113,7 @@ board). After a fix to a list, `gen.py --redo DAY,...` makes new boards for thos
 GNU General Public License, version 3 only (LICENSE). The word data the puzzles are made from
 comes with its own terms, listed in NOTICE: the German word list of enz/german-wordlist (CC0),
 wordfreq (CC BY-SA 4.0), the igerman98 dictionary (GPL 2 or 3), Wiktionary (CC BY-SA 4.0).
-Icons: Lucide (ISC). The files in vendor/xxl-scorer/: MIT.
+Icons: Lucide (ISC). The debug report, the backup file name and the Impressum link come from
+xxl-scorer (MIT).
 
 Copyright 2026 alanceil42 and contributors.

@@ -1,5 +1,5 @@
 // The page's rules that need no browser: the Content-Security-Policy in index.html;
-// no dialogs; the vendored files are the pinned ones; no third-party code at run time.
+// no dialogs; no third-party code at run time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -41,7 +41,9 @@ test('no request leaves the site: no http(s) URL in the page code', () => {
 		// address in the head (canonical, link preview), read by search engines and chat apps only
 		const links = ['https://pzlgames.com/games/zanagrams/', 'https://github.com/alanceil42/wortnest',
 			'https://de.wiktionary.org/wiki/', 'https://de.wikipedia.org/wiki/', 'https://creativecommons.org/licenses/by-sa/4.0/',
-			'https://alanceil42.github.io/wortnest/', 'https://alanceil42.github.io/wortnest/og.png'];
+			'https://alanceil42.github.io/wortnest/', 'https://alanceil42.github.io/wortnest/og.png',
+			// imprint.js: the base a relative Impressum path is read against, never loaded
+			'https://site.invalid/'];
 		const urls = (read(f).match(/https?:\/\/[^\s'"`)]+/g) || []).filter(u => !u.startsWith('http://www.w3.org/') && !links.includes(u));
 		assert.deepEqual(urls, [], f);
 	}
@@ -51,14 +53,6 @@ test('the link preview\'s picture is in the repository and published with the pa
 	assert.match(read('index.html'), /<meta property="og:image" content="https:\/\/alanceil42\.github\.io\/wortnest\/og\.png">/);
 	assert.ok(existsSync(join(root, 'og.png')));
 	assert.match(read('.github/workflows/pages.yml'), /git archive [^\n]*\n\s+index\.html [^\n]*\bog\.png\b/);
-});
-
-test('vendored xxl-scorer files match SHA256SUMS at the pinned commit', () => {
-	const dir = 'vendor/xxl-scorer';
-	const sums = read(`${dir}/SHA256SUMS`).trim().split('\n').map(l => l.split(/\s+/));
-	assert.ok(sums.length >= 6);
-	for (const [h, f] of sums) assert.equal(createHash('sha256').update(readFileSync(join(root, dir, f))).digest('hex'), h, f);
-	assert.match(read(`${dir}/PIN`), /^[0-9a-f]{40} /);
 });
 
 test('0.2: no "Ist doch ein Wort", no "kein Ziel", no Backup button or dot', () => {

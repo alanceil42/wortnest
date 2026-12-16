@@ -589,7 +589,7 @@ class Preview(unittest.TestCase):
 		self.assertEqual(sorted(os.listdir(os.path.join(site, 'puzzles'))), ['batch-2027-03-01.json', 'index.json'])
 		# not archived: the worker runs as "dev", network first, so a new board shows on reload
 		self.assertIn("'$Format:%h$'", open(os.path.join(site, 'sw.js'), encoding='utf-8').read())
-		for f in ('index.html', 'src/ui/app.js', 'vendor/xxl-scorer/src/ui/debug.js', 'icons/icon-192.png'):
+		for f in ('index.html', 'src/ui/app.js', 'src/ui/debug.js', 'icons/icon-192.png'):
 			self.assertTrue(os.path.isfile(os.path.join(site, f)), f)
 		# the recorder: in the copy only, before the page's script; the repository's page has none
 		html = open(os.path.join(site, 'index.html'), encoding='utf-8').read()
