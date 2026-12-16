@@ -141,6 +141,9 @@ export function startUpdates(o) {
 	when.then(() => scriptUrl()).then(url => sw.register(url, { updateViaCache: 'none' })).then(r => {
 		reg = r;
 		note(`registered${first ? ' (first visit, after the page\'s loads)' : ''}: ${workers()}`);
+		// a first visit's own worker is no new release: WebKit may still show it as installed and
+		// waiting once it controls the page, and the page reloaded itself for nothing
+		const own = first && !r.active ? r.installing || r.waiting : null;
 		// once per worker: a first visit sees its worker both as installing and in updatefound
 		const watched = new WeakSet();
 		const watch = w => {
@@ -158,7 +161,7 @@ export function startUpdates(o) {
 			});
 			// still starting: take over now rather than flash the toast and reload under it
 			const done = () => {
-				if (w.state === 'installed' && sw.controller) takeAtStart(w, starting);
+				if (w !== own && w.state === 'installed' && sw.controller) takeAtStart(w, starting);
 			};
 			w.addEventListener('statechange', done);
 			done();
@@ -167,7 +170,7 @@ export function startUpdates(o) {
 		let looks = 0;
 		const look = () => {
 			// at the start without the fallback reload of takeNow (no reload loop when held back)
-			if (r.waiting && sw.controller) takeAtStart(r.waiting, starting);
+			if (r.waiting && r.waiting !== own && sw.controller) takeAtStart(r.waiting, starting);
 			else if (starting && ++looks < 15) setTimeout(look, 200);
 			else starting = false;	// 3 s on: a release found later waits for the toast
 		};

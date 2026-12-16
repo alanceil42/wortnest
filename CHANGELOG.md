@@ -16,6 +16,8 @@ that are not released yet collect under "Unreleased".
   Screen app, not small beside "Noch n Wörter" where the browser's bars take the height. The board
   moves up a little; its letters keep their size.
 - "Probierrätsel noch einmal" stands in the first card of "So geht's".
+- A first visit in Safari no longer reloads the page now and then right after its start: it took its
+  own first service worker for a new release.
 - One look for every card: the same corners, padding and heading size; "Archiv" has its calendar
   icon after the last day too.
 

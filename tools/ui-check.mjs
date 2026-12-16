@@ -10,8 +10,8 @@
 //	                      kopfnuss: first 402-light 402-dark 1280-light 1280-dark; offline: update load start race)
 //	BACKUP=/path.json     also import a real backup and compare, with play; BACKUP_DAY=date
 //	BROWSER=webkit        Playwright's WebKit instead of Chromium (CHROME is then ignored)
-//	JOBS=n                parts at once, each in a browser of its own (default: every CPU, WebKit 4 at most:
-//	                      more WebKits at once crash; 1: one after the other in this process)
+//	JOBS=n                parts at once, each in a browser of its own (default: every CPU; 8
+//	                      WebKits need about 5 GB; 1: one after the other in this process)
 //	PART_TIMEOUT=s        a part still running after this many seconds is stopped and fails (default 180)
 //	COVERAGE=dir          Chromium only: the page's JavaScript coverage of src/ as V8 dumps there
 //	                      (cov-<part>-<n>.json, a snapshot before each navigation and every 300 ms)
@@ -48,7 +48,7 @@ if (process.env.BROWSER && !WEBKIT && process.env.BROWSER !== 'chromium') throw 
 // play keeps the backup checks (they import the file it saves); the long parts go in slices,
 // each a browser and a game of its own. The longest first, so none starts last; the output in the
 // order of the parts.
-const JOBS = Number(process.env.JOBS) || (WEBKIT ? Math.min(4, availableParallelism()) : availableParallelism());
+const JOBS = Number(process.env.JOBS) || availableParallelism();
 const PART_TIMEOUT = 1000 * (Number(process.env.PART_TIMEOUT) || 180);
 if (!process.env.ONLY && JOBS > 1) {
 	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['looks', 'grow'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'],
@@ -218,11 +218,11 @@ const ownErrors = (page, log) => log.filter(e => !(e.source === 'csp' && /^style
  * @param {object} o ctx: context options; time; state: stored state (set once, not on reloads);
  *   root: the root font in px (iOS Dynamic Type: 17 L, 23 XXXL, 33 AX2); init: more init script
  */
-// WebKit keeps a closed context's web and network processes until the browser exits (about 0.3 GB
-// each; the looks part grew to 3 GB): a fresh browser every few contexts, while none is open
+// WebKit keeps a closed context's web and network processes until the browser exits (about 170 MB
+// together; the looks part grew to 3 GB): a fresh browser (0.3 s) for each context, while none is open
 let opened = 0;
 async function open(o = {}) {
-	if (WEBKIT && ++opened > 4 && !browser.contexts().length) {
+	if (WEBKIT && ++opened > 1 && !browser.contexts().length) {
 		await browser.close();
 		browser = await webkit.launch();
 		opened = 1;
@@ -1311,6 +1311,7 @@ if (part('offline') && slice('update')) {
 	await ready(page);
 	check((await page.evaluate(() => sessionStorage.getItem('posted') || '')).includes('|skip'), '"Neu laden": the page asks the waiting release to take over', await page.evaluate(() => sessionStorage.getItem('posted')));
 	check((await txt(page, '#toast')).includes('Neue Version geladen.'), '"Neu laden": then the toast "Neue Version geladen."', await txt(page, '#toast'));
+	await page.waitForFunction(() => document.getElementById('foot').textContent, null, { timeout: 5000 }).catch(() => {});	// comes after the site's settings
 	check((await txt(page, '#foot')).startsWith(`Version ${VERSION} · bbbbbbb · Quellcode (GPLv3)`), 'the foot of the page: version, commit, source, licence', await txt(page, '#foot'));
 	{
 		// one line always: "Version" goes where the line would take two, and comes back with the room
