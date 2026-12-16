@@ -3,7 +3,7 @@
 //
 // Taken from the first prototype: tracing and
 // tapping, letters and lines vanishing once no open target needs them, bonus words -10 s, hints
-// from a word family not started yet, pause, the events it records.
+// that free a few lines of the board, pause, the events it records.
 
 import { isTime, EVENTS_MAX, TIME_MAX } from './records.js';
 
@@ -177,10 +177,49 @@ export const fam = w => w.slice(0, Math.min(5, w.length - 1));
 export const sameFamily = (a, b) => a.startsWith(fam(b)) || b.startsWith(fam(a));
 
 /**
- * A hint: the next letter of the hinted target; a new target once it is found or spelt
- * out, from a word family not started yet, else any open target. A target spelt out and still
- * open is picked again only when no other is open: its letters were all shown once (a
- * Kopfnuss's hints come back each day, so one word can be spelt out and the hints go on).
+ * The lines of open target w's path that no other open target needs: what vanishes once w is found.
+ * @param {string[]} open the targets not found yet
+ */
+export function freed(G, w, open) {
+	const others = new Set();
+	for (const u of open) {
+		if (u === w) continue;
+		const p = G.p.targets[u].paths[0];
+		for (let k = 1; k < p.length; k++) others.add(ek(p[k - 1], p[k]));
+	}
+	const p = G.p.targets[w].paths[0];
+	let n = 0;
+	for (let k = 1; k < p.length; k++) if (!others.has(ek(p[k - 1], p[k]))) n++;
+	return n;
+}
+
+/**
+ * The targets a hint may start on: the open ones whose find frees a number of lines closest to
+ * the hint's own number (the first hint of a game about one line, the second about two ...), so a
+ * hint clears some of the board without handing over its biggest part; among those, one from a
+ * word family not started yet. No open target frees a line: any of them. A target spelt out and
+ * still open only when no other is open: its letters were all shown once (a Kopfnuss's hints come
+ * back each day, so one word can be spelt out and the hints go on).
+ * @returns {string[]}
+ */
+export function hintPool(G) {
+	const open = Object.keys(G.p.targets).filter(w => !G.found.includes(w));
+	const unspelt = open.filter(w => !G.spelt.includes(w));
+	const left = unspelt.length ? unspelt : open;
+	const aim = hintsUsed(G) + 1;
+	const frees = left.map(w => [w, freed(G, w, open)]).filter(([, n]) => n > 0);
+	let near = left;
+	if (frees.length) {
+		const d = Math.min(...frees.map(([, n]) => Math.abs(n - aim)));
+		near = frees.filter(([, n]) => Math.abs(n - aim) === d).map(([w]) => w);
+	}
+	const untouched = near.filter(w => !G.found.some(u => sameFamily(w, u)));
+	return untouched.length ? untouched : near;
+}
+
+/**
+ * A hint: the next letter of the hinted target; a new target from hintPool() once it is found or
+ * spelt out.
  * @param {() => number} rand a number in [0, 1)
  * @returns {{w: string, k: number} | null} null when no hint is left
  */
@@ -188,12 +227,8 @@ export function hint(G, now, rand = Math.random) {
 	if (G.solved || G.hints <= 0) return null;
 	if (!G.hintW || G.found.includes(G.hintW) || G.hintK >= G.hintW.length) {
 		if (G.hintW && !G.found.includes(G.hintW) && !G.spelt.includes(G.hintW)) G.spelt.push(G.hintW);
-		const open = Object.keys(G.p.targets).filter(w => !G.found.includes(w));
-		if (!open.length) return null;
-		const unspelt = open.filter(w => !G.spelt.includes(w));
-		const left = unspelt.length ? unspelt : open;
-		const untouched = left.filter(w => !G.found.some(u => sameFamily(w, u)));
-		const pool = untouched.length ? untouched : left;
+		const pool = hintPool(G);
+		if (!pool.length) return null;
 		G.hintW = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
 		G.hintK = 0;
 	}

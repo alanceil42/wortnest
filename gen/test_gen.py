@@ -423,15 +423,26 @@ class Kopfnuss(unittest.TestCase):
 		apart = lambda ws: [w for k, w in enumerate(ws) if k % 40 == 0][:12]
 		rare = next(w for w in sorted(gen.LEX) if gen.rare_ok(w) and gen.rare_hidden(w))
 		low, top = apart(z(3.0, 3.4)), z(4.5, 9)
-		self.assertIsNone(gen.kn_words_off(low + [rare], rare))
-		self.assertIsNone(gen.kn_words_off(low + top[:1] + [rare], rare))
-		self.assertEqual(gen.kn_words_off(low + top[:2] + [rare], rare), '2 common targets')
-		self.assertRegex(gen.kn_words_off(apart(z(3.7, 4.4)) + [rare], rare), 'mean Zipf')
+		aim = gen.KN_AIM
+
+		def off(ts, r=rare):
+			"""the rules but the mean Zipf: aimed at the words' own mean"""
+			gen.kn_aim(gen.kn_mean(ts, r))
+			try: return gen.kn_words_off(ts, r)
+			finally: gen.kn_aim(aim)
+		self.assertIsNone(off(low + [rare]))
+		self.assertIsNone(off(low + top[:1] + [rare]))
+		self.assertEqual(off(low + top[:2] + [rare]), '2 common targets')
 		words = [w for w in sorted(gen.TARGET) if gen.LEX[w][0] < 3.6]
 		big = next(c for a in words if len(a) == 4 for c in [[w for w in words if a in w]] if gen.core(c) > gen.KN_MAXCORE)
-		self.assertRegex(gen.kn_words_off(big + [rare], rare), 'a word core of')
+		self.assertRegex(off(big + [rare]), 'a word core of')
 		self.assertFalse(gen.rare_hidden('HAUSSCHUH'))
-		self.assertEqual(gen.kn_words_off(low + ['HAUSSCHUH'], 'HAUSSCHUH'), 'a target inside the rare word')
+		self.assertEqual(off(low + ['HAUSSCHUH'], 'HAUSSCHUH'), 'a target inside the rare word')
+		# the mean Zipf within KN_BAND of KN_AIM: too common and too rare both off
+		self.assertRegex(gen.kn_words_off(apart(z(3.7, 4.4)) + [rare], rare), 'mean Zipf')
+		self.assertRegex(gen.kn_words_off(apart(z(2.5, 2.9)) + [rare], rare), 'mean Zipf')
+		near = apart(z(aim - 0.05, aim + 0.05))
+		self.assertIsNone(gen.kn_words_off(near + [rare], rare))
 
 	def test_rust_search(self):
 		"""kn.rs on fixed seeds: the same boards in one thread and in four, each passing gen.py's own check
@@ -439,7 +450,7 @@ class Kopfnuss(unittest.TestCase):
 		import hunbonus
 		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
 		todo = [(w, 7 + k) for k, w in enumerate([w for w in sorted(gen.LEX) if gen.rare_ok(w) and gen.rare_hidden(w)][:12])]
-		loose = dict(KN_TRIES=6000, KN_LINES=19, KN_MAXLINES=24, KN_CAP=200, KN_TOP=900, KN_MAXCOMMON=3, KN_MAXCORE=9, KN_MEAN=4.5)
+		loose = dict(KN_TRIES=6000, KN_LINES=19, KN_MAXLINES=24, KN_CAP=200, KN_TOP=900, KN_MAXCOMMON=3, KN_MAXCORE=9, KN_AIM=3.5, KN_BAND=1.5)
 		was = {k: getattr(gen, k) for k in loose}
 		for k, v in loose.items(): setattr(gen, k, v)
 		try:
@@ -599,6 +610,48 @@ class Preview(unittest.TestCase):
 		self.assertIn('0:09  hint', text)
 		self.assertNotIn(f' {w} ', text.split('not found:')[1] + ' ')
 		self.assertNotIn('b00000000000', text)
+
+	def test_kopfnuss(self):
+		"""--kopfnuss 3.3,3.5: a Kopfnuss on each day, each near its aim, rare words no real batch uses, their
+		meanings in a gloss file of the copy; the aims not printed while it runs, --show names them"""
+		import datetime, json, tempfile, hunbonus, preview
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		tries, gen.MAX_TRIES, kn_tries, aim = gen.MAX_TRIES, 150, gen.KN_TRIES, gen.KN_AIM
+		said = []
+		try:
+			gen.KN_TRIES = 30000
+			batch = preview.make_batch(2, 7, self.PUZZLES, today=datetime.date(2027, 3, 2), log=lambda s: None)
+			aimed, meant = preview.add_kopfnuesse(batch, [3.3, 3.5], self.PUZZLES, DATA, 8, said.append)
+		finally:
+			gen.MAX_TRIES, gen.KN_TRIES = tries, kn_tries
+			gen.kn_aim(aim)
+		self.assertEqual(sorted(aimed.values()), [3.3, 3.5])
+		taken = {d['kn']['rare'] for _, b in gen.batches(self.PUZZLES) for d in b['days'] if d.get('kn')}
+		for d in batch['days']:
+			k = d['kn']
+			self.assertLessEqual(abs(gen.kn_mean(k['targets'], k['rare']) - aimed[k['id']]), gen.KN_BAND)
+			self.assertNotIn(k['rare'], taken)
+			self.assertTrue(meant[k['rare']])
+		self.assertFalse(any('3.3' in s or '3.5' in s or 'Zipf' in s for s in said), said)
+		# every word of the boards gets its meaning, as a real batch's gloss file has them, not only the rare words
+		import gloss
+		full = gloss.batch_gloss([batch], DATA)[0]
+		self.assertEqual(set(full), gloss.batch_words(batch))
+		for w in meant: self.assertEqual(full[w], meant[w], w)
+		for d in batch['days']:
+			self.assertGreater(sum(1 for w in d['targets'] if full[w]), len(d['targets']) // 2, d['date'])
+		srv = tempfile.mkdtemp()
+		site = preview.write_site(srv, batch, full)
+		g = json.load(open(os.path.join(site, 'puzzles', 'gloss-2027-03-01.json'), encoding='utf-8'))
+		self.assertEqual((g['kind'], g['batch'], g['words']), ('wortnest-gloss', 'batch-2027-03-01.json', full))
+		boards = os.path.join(srv, 'boards.json'); record = os.path.join(srv, 'record.json')
+		preview.remember(boards, batch, aimed)
+		k = batch['days'][0]['kn']
+		json.dump({'games': [{'puzzle': k['id'], 'startedAt': '2027-03-01T10:00:00Z', 'solved': True, 'final': 400000,
+			'active': 420000, 'events': [{'t': 0, 'ty': 'start'}]}]}, open(record, 'w', encoding='utf-8'))
+		text = preview.show(json.load(open(record)), json.load(open(boards)))
+		self.assertIn(f"2027-03-01 Kopfnuss {k['id']}, solved, time 6:40", text)
+		self.assertIn(f"rare word {k['rare']}, aimed at mean Zipf {aimed[k['id']]}", text)
 
 	def test_server(self):
 		import tempfile, threading, urllib.error, urllib.request, preview

@@ -7,6 +7,14 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+- Kopfnüsse a little easier, from 17.12.2026 on: still a rare word to find, but the other hidden
+  words are rarer known ones instead of the rarest the board could take, for about five to seven
+  minutes.
+- Hints that help: a hint picks a word whose find clears a few lines, the first about one, the
+  second about two, the third about three, instead of one that may clear none. On the day and in
+  the Kopfnuss.
+- A new icon for "Brett drehen": a square with an arrow, so it no longer looks like "Wiederholen".
+
 ## 2.2 - 2026-12-15
 
 - Easier days, from 16.12.2026 on: fewer lines between the letters, at most four at one letter, and

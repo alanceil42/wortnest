@@ -131,9 +131,36 @@ def make_batch(days, seed, puzzles, easy=False, today=None, log=print):
 		'made': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'), 'days': out}
 
 
+def add_kopfnuesse(batch, aims, puzzles, data, jobs, log=print):
+	"""the batch's last len(aims) days each get a Kopfnuss, one per aimed mean Zipf, the aims in an order
+	from the seed and not said (--show says which was which); rare words no batch in puzzles/ uses.
+	-> ({Kopfnuss id: aim}, the rare words' meanings)"""
+	import contextlib, io, gen
+	rng = random.Random(batch['seed'] + 1)
+	aims = list(aims); rng.shuffle(aims)
+	taken = {d['kn']['rare'] for _, b in gen.batches(puzzles) for d in b['days'] if d.get('kn')}
+	words = sorted(w for w in gen.KN_WORDS if gen.rare_ok(w) and gen.rare_hidden(w) and w not in taken)
+	rng.shuffle(words)
+	aimed, meant = {}, {}
+	for n, (d, aim) in enumerate(zip(batch['days'][-len(aims):], aims), 1):
+		gen.kn_aim(aim)
+		t0, k = time.time(), None
+		while not k and words:
+			todo, words = [(w, rng.randrange(1 << 31)) for w in words[:jobs]], words[jobs:]
+			with contextlib.redirect_stdout(io.StringIO()):     # it says each board's mean Zipf
+				res = gen.kn_search(todo, jobs)
+				ok = [res[t] for t in todo if res[t]]
+				mean = gen.rare_meanings([b['rare'] for b in ok], data) if ok else {}
+			k = next((b for b in ok if b['rare'] in mean), None)
+		if not k: sys.exit('preview.py: no Kopfnuss came good (another --seed?)')
+		d['kn'] = k; aimed[k['id']] = aim; meant[k['rare']] = mean[k['rare']]
+		log(f"{d['date']} Kopfnuss {n} {k['id']}, {len(k['targets'])} targets, {time.time() - t0:.0f} s")
+	return aimed, meant
+
+
 # ---------- the site ----------
 
-def write_site(srv, batch):
+def write_site(srv, batch, meant=None):
 	"""the page from this checkout and the one batch, into srv/wortnest/ (built beside it, then
 	swapped in, so a running server never serves half of it)"""
 	os.makedirs(srv, exist_ok=True)
@@ -153,8 +180,15 @@ def write_site(srv, batch):
 	fn = f"batch-{batch['start']}.json"
 	with open(os.path.join(new, 'puzzles', fn), 'w', encoding='utf-8') as f:
 		json.dump(batch, f, ensure_ascii=False, separators=(',', ':'))
+	entry = {'file': fn, 'start': batch['start'], 'days': len(batch['days'])}
+	if meant:	# the words' meanings, in the real gloss file's form (an older --save file: the rare words only)
+		real = json.load(open(os.path.join(ROOT, 'puzzles', 'index.json'), encoding='utf-8'))['batches'][-1]['gloss']
+		head = {k: v for k, v in json.load(open(os.path.join(ROOT, 'puzzles', real), encoding='utf-8')).items() if k != 'words'}
+		entry['gloss'] = f"gloss-{batch['start']}.json"
+		with open(os.path.join(new, 'puzzles', entry['gloss']), 'w', encoding='utf-8') as f:
+			json.dump(dict(head, batch=fn, words=meant), f, ensure_ascii=False)
 	with open(os.path.join(new, 'puzzles', 'index.json'), 'w', encoding='utf-8') as f:
-		json.dump({'v': 1, 'batches': [{'file': fn, 'start': batch['start'], 'days': len(batch['days'])}]}, f, indent='\t')
+		json.dump({'v': 1, 'batches': [entry]}, f, indent='\t')
 		f.write('\n')
 	if os.path.exists(cur): os.rename(cur, old)
 	os.rename(new, cur)
@@ -281,15 +315,25 @@ def busy(port):
 
 # ---------- reading the recorded games ----------
 
-def remember(path, batch):
+def remember(path, batch, aimed=None):
 	"""every preview board so far, by id: what --show needs to read a game on it"""
 	try: boards = json.load(open(path, encoding='utf-8'))
 	except (OSError, ValueError): boards = {}
 	for d in batch['days']:
 		boards[d['id']] = {'date': d['date'], 'seed': batch['seed'], 'headline': d['headline'], 'easy': d['easy'],
 			'theme': d['theme'], 'targets': sorted(d['targets']), 'bonus': len(d['bonus'])}
+		k = d.get('kn')
+		if k: boards[k['id']] = {'date': d['date'], 'seed': batch['seed'], 'headline': k['headline'], 'easy': False,
+			'theme': None, 'targets': sorted(k['targets']), 'bonus': len(k['bonus']), 'kopfnuss': {'rare': k['rare'],
+			'aim': (aimed or {}).get(k['id']), 'mean': kn_mean(k)}}
 	with open(path + '.part', 'w', encoding='utf-8') as f: json.dump(boards, f, ensure_ascii=False)
 	os.replace(path + '.part', path)
+
+
+def kn_mean(k):
+	"""a Kopfnuss's mean Zipf beside its rare word, from the board alone (gen.kn_mean needs the word data)"""
+	zs = [t['z'] for w, t in k['targets'].items() if w != k['rare']]
+	return round(sum(zs) / len(zs), 2)
 
 
 def mmss(ms):
@@ -321,11 +365,13 @@ def show(st, known, n=1):
 		b = known[g['puzzle']]; ev = g.get('events') or []
 		found = [e['w'] for e in ev if e.get('ty') == 'word' and e.get('res') == 'target']
 		state = 'running' if g.get('current') else 'solved' if g.get('solved') else 'left'
-		out.append(f"{b['date']} {g['puzzle']}{' easy' if b['easy'] else ''}, {state}"
+		kn = b.get('kopfnuss')
+		what = (f"rare word {kn['rare']}, aimed at mean Zipf {kn['aim']} (the board's {kn['mean']})" if kn
+			else f"headline {b['headline']}, theme {b['theme']['group']}: {' '.join(b['theme']['words'])}")
+		out.append(f"{b['date']} {'Kopfnuss ' if kn else ''}{g['puzzle']}{' easy' if b['easy'] else ''}, {state}"
 			+ (f", time {mmss(g.get('final'))} (active {mmss(g.get('active'))})" if g.get('solved') else '')
 			+ (', a replay' if g.get('replay') else '')
-			+ f"; headline {b['headline']}, theme {b['theme']['group']}: {' '.join(b['theme']['words'])}, "
-			f"{len(b['targets'])} targets, {b['bonus']} bonus")
+			+ f"; {what}, {len(b['targets'])} targets, {b['bonus']} bonus")
 		for e in ev:
 			ty = e.get('ty'); t = mmss(e.get('t'))
 			if ty == 'word':
@@ -345,6 +391,10 @@ def main():
 	ap.add_argument('--days', type=int, default=1, help='boards: today and the days before (default 1)')
 	ap.add_argument('--easy', action='store_true', help='easy boards (a long compound as the headline)')
 	ap.add_argument('--seed', type=int, help='the boards of an earlier run again (it prints its seed)')
+	ap.add_argument('--kopfnuss', help='a Kopfnuss for each of the last days, one per mean Zipf aimed at, e.g. 3.3,3.5; '
+		'their order is not said until --show (at least as many days as aims)')
+	ap.add_argument('--save', metavar='FILE', help='make the boards into FILE and serve nothing (where the word data and Rust are)')
+	ap.add_argument('--load', metavar='FILE', help="serve the boards --save made (no word data, no Rust)")
 	ap.add_argument('--port', type=int, default=PORT)
 	ap.add_argument('--data', default=os.environ.get('WORTNEST_DATA', os.path.join(ROOT, '..', 'wortnest-private', 'gen')))
 	ap.add_argument('--stop', action='store_true', help='end the preview server')
@@ -364,19 +414,45 @@ def main():
 		print(show(fetch_json(a.port, RECORD_PATH, os.path.join(HOME, 'record.json')),
 			fetch_json(a.port, BOARDS_PATH, os.path.join(HOME, 'boards.json')), a.show))
 		return
+	if a.load:
+		try: made = json.load(open(a.load, encoding='utf-8'))
+		except (OSError, ValueError) as e: sys.exit(f'preview.py: {a.load}: {e}')
+		if made.get('kind') != 'wortnest-preview': sys.exit(f'preview.py: {a.load} is no file of --save')
+		return publish(a.port, made['batch'], made['aimed'], made['meant'])
+	aims = []
+	if a.kopfnuss:
+		try: aims = [float(x) for x in a.kopfnuss.split(',')]
+		except ValueError: sys.exit('preview.py: --kopfnuss takes mean Zipf values like 3.3,3.5')
+		if not all(2.5 <= x <= 4.2 for x in aims): sys.exit('preview.py: --kopfnuss aims from 2.5 to 4.2')
+		a.days = max(a.days, len(aims))
 	if not 1 <= a.days <= 30: sys.exit('preview.py: --days 1 to 30')
 	import gen, hunbonus
 	gen.load(a.data)
 	hunbonus.init(os.path.join(a.data, 'package', 'index'), gen)
 	seed = a.seed if a.seed is not None else secrets.randbelow(1 << 31)
 	print(f'seed {seed}', flush=True)
-	batch = make_batch(a.days, seed, os.path.join(ROOT, 'puzzles'), a.easy, log=lambda s: print(s, flush=True))
+	say = lambda s: print(s, flush=True)
+	batch = make_batch(a.days, seed, os.path.join(ROOT, 'puzzles'), a.easy, log=say)
+	aimed = add_kopfnuesse(batch, aims, os.path.join(ROOT, 'puzzles'), a.data, os.cpu_count() or 4, say)[0] if aims else {}
+	import gloss    # every word's meaning, as the real gloss file has them
+	meant = gloss.batch_gloss([batch], a.data)[0]
+	if a.save:
+		with open(a.save + '.part', 'w', encoding='utf-8') as f:
+			json.dump({'kind': 'wortnest-preview', 'batch': batch, 'aimed': aimed, 'meant': meant}, f, ensure_ascii=False)
+		os.replace(a.save + '.part', a.save)
+		print(f'saved: {a.save} (serve it with: python3 gen/preview.py --load FILE)')
+		return
+	publish(a.port, batch, aimed, meant)
+
+
+def publish(port, batch, aimed, meant):
+	"""the boards into the site copy and remember(), the server started"""
 	os.makedirs(HOME, exist_ok=True)
-	write_site(os.path.join(HOME, 'srv'), batch)
-	remember(os.path.join(HOME, 'boards.json'), batch)
-	how = serve_background(a.port)
-	port = '' if a.port == PORT else f' --port {a.port}'
-	print(f'server {how}: http://127.0.0.1:{a.port}/wortnest/  (python3 gen/preview.py{port} --stop ends it)')
+	write_site(os.path.join(HOME, 'srv'), batch, meant)
+	remember(os.path.join(HOME, 'boards.json'), batch, aimed)
+	how = serve_background(port)
+	opt = '' if port == PORT else f' --port {port}'
+	print(f'server {how}: http://127.0.0.1:{port}/wortnest/  (python3 gen/preview.py{opt} --stop ends it)')
 
 
 if __name__ == '__main__':

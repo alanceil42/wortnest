@@ -19,11 +19,10 @@ function replay(p, events) {
 		else if (ev.ty === 'resume') g.resume(G, ev.t);
 		else if (ev.ty === 'hint') {
 			// the page's random pick, replayed: the hinted word must be one the core could pick
-			const open = Object.keys(p.targets).filter(w => !G.found.includes(w));
-			const fresh = open.filter(w => !G.found.some(u => g.sameFamily(w, u)));
-			const pool = fresh.length ? fresh : open;
-			const k = G.hintW && !G.found.includes(G.hintW) ? -1 : pool.indexOf(ev.w);
-			assert.ok(G.hintW === ev.w || k >= 0, `${ev.w}: a target the hint could pick`);
+			const pool = g.hintPool(G);
+			let k = G.hintW && !G.found.includes(G.hintW) ? -1 : pool.indexOf(ev.w);
+			// recorded before hints went by the lines a word frees: the recorded word, as it was picked
+			if (k < 0 && G.hintW !== ev.w) { G.hintW = ev.w; G.hintK = 0; k = 0; }
 			assert.deepEqual(g.hint(G, ev.t, () => (k + 0.5) / pool.length), { w: ev.w, k: ev.k });
 		} else if (ev.ty === 'word') {
 			const r = g.submit(G, ev.path, ev.t, { down: ev.down, backs: ev.backs });
@@ -188,6 +187,33 @@ test('hints: next letter of one target, then a target from a family not started 
 	assert.equal(g.hint(G, 6000, rand), null, 'no hint left');
 });
 
+test('hints: the first about one line freed, the next about two (the Kopfnuss of 2026-12-16)', () => {
+	const batch = JSON.parse(readFileSync(new URL('../puzzles/batch-2026-12-12.json', import.meta.url), 'utf8'));
+	const p = batch.days.find(d => d.date === '2026-12-16').kn;
+	const G = g.newGame(p);
+	g.start(G, 0);
+	const find = (...ws) => { for (const w of ws) g.submit(G, p.targets[w].paths[0], 1000); };
+	find('PROMI', 'SILO', 'POLIS', 'MISERE', 'OPER', 'SPORN');
+	// played: EPOS, which frees no line; FALERNER would free 6, PROPOLIS 4
+	const open = Object.keys(p.targets).filter(w => !G.found.includes(w));
+	assert.equal(g.freed(G, 'EPOS', open), 0);
+	assert.equal(g.freed(G, 'FALERNER', open), 6);
+	assert.equal(g.freed(G, 'MISO', open), 1);
+	assert.deepEqual(g.hintPool(G), ['MOPS'], 'one line each; MISO of MISERE\'s family, found');
+	assert.equal(g.hint(G, 2000, () => 0).w, 'MOPS');
+	find('MISO', 'EPOS', 'MOPS', 'POSE', 'ROSE');
+	assert.deepEqual(g.hintPool(G), ['PESO'], 'the second hint: two lines');
+	find('PESO', 'PORE', 'SPORE', 'PROPOLIS');
+	assert.deepEqual(g.hintPool(G), ['FALERNER'], 'the last word open');
+});
+
+test('hints: no open word frees a line, any of them', () => {
+	const p = { id: 'x', letters: [...'ABCD'], edges: [[0, 1], [1, 2], [2, 3]],
+		targets: { ABCD: { paths: [[0, 1, 2, 3]] }, DCBA: { paths: [[3, 2, 1, 0]] } }, bonus: [] };
+	const G = g.newGame(p);
+	assert.deepEqual(g.hintPool(G), ['ABCD', 'DCBA']);
+});
+
 test('hints: every family started, any open target', () => {
 	const G = g.newGame(DAY);
 	g.start(G, 0);
@@ -199,11 +225,10 @@ test('hints: every family started, any open target', () => {
 
 test('hints: a word spelt out and still open is passed over while another word is open', () => {
 	// a Kopfnuss's hints come back each day: one word can be spelt out and the hints go on
-	const all = Object.keys(DAY.targets);
-	const w = [...all].sort((a, b) => a.length - b.length)[0];
-	const toW = () => (all.indexOf(w) + 0.5) / all.length;	// nothing found yet: every target in the pool
 	const G = g.newGame(DAY);
 	g.start(G, 0);
+	const w = g.hintPool(G)[0];
+	const toW = () => 0;	// the pool's first: w at the start, another one after it is spelt out
 	G.hints = w.length + 1;
 	for (let k = 1; k <= w.length; k++) assert.deepEqual(g.hint(G, k, toW), { w, k });
 	const next = g.hint(G, 100, toW);

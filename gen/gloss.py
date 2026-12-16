@@ -389,6 +389,19 @@ def write(path, obj):
 	os.replace(path + '.part', path)
 
 
+def batch_gloss(batches, data):
+	"""({WORT: explanation or None}, {WORT: kind}) for every word of the batches, as their gloss files
+	have them (also gen/preview.py's)"""
+	words = set().union(*(batch_words(b) for b in batches))
+	res, kind = build(words, data)
+	# a Kopfnuss's rare word or a word of known.txt that Wiktionary lacks: German Wikipedia's lead
+	rare = set().union(*(rare_words(b) for b in batches))
+	for w, e in wiki({w for w in rare | (known() & words) if not res[w]}, data).items():
+		if e: res[w], kind[w] = e, 'wikipedia'
+	apply_fixes(res, fixes(os.path.join(HERE, 'gloss-fix.txt')))
+	return res, kind
+
+
 def run(out, data, names=None, stats=False):
 	"""gloss files for the batches named (file names in out) or every batch of index.json;
 	sets each index entry's "gloss" field"""
@@ -397,13 +410,7 @@ def run(out, data, names=None, stats=False):
 	todo = [i for i in idx['batches'] if not names or i['file'] in names]
 	if names and len(todo) != len(set(names)): sys.exit(f'gloss.py: not all of {sorted(names)} in index.json')
 	batches = {i['file']: json.load(open(os.path.join(out, i['file']), encoding='utf-8')) for i in todo}
-	words = set().union(*(batch_words(b) for b in batches.values()))
-	res, kind = build(words, data)
-	# a Kopfnuss's rare word or a word of known.txt that Wiktionary lacks: German Wikipedia's lead
-	rare = set().union(*(rare_words(b) for b in batches.values()))
-	for w, e in wiki({w for w in rare | (known() & words) if not res[w]}, data).items():
-		if e: res[w], kind[w] = e, 'wikipedia'
-	apply_fixes(res, fixes(os.path.join(HERE, 'gloss-fix.txt')))
+	res, kind = batch_gloss(batches.values(), data)
 	for i in todo:
 		b = batches[i['file']]
 		gname = f"gloss-{b['start']}.json"
