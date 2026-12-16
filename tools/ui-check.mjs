@@ -13,6 +13,7 @@
 //	JOBS=n                parts at once, each in a browser of its own (default: every CPU; 8
 //	                      WebKits need about 5 GB; 1: one after the other in this process)
 //	PART_TIMEOUT=s        a part still running after this many seconds is stopped and fails (default 180)
+//	NAVS=1                each main-frame navigation printed with its time (an unexpected reload)
 //	COVERAGE=dir          Chromium only: the page's JavaScript coverage of src/ as V8 dumps there
 //	                      (cov-<part>-<n>.json, a snapshot before each navigation and every 300 ms)
 //
@@ -248,8 +249,15 @@ async function open(o = {}) {
 		if (/^Failed to load resource/.test(m.text()) && missing.length && missing.every(u => /\/(local\/config\.json|sw\.js)$/.test(u))) return;
 		errors.push(m.text());
 	});
-	page.on('pageerror', e => errors.push(`pageerror ${e.message}`));
+	// WebKit also reports a fetch that the page's own navigation cut off (a reload while the
+	// explanations load) as "<url> due to access control checks.": for this server's own files
+	// that can be nothing else (same origin, no access control), so no failure either
+	page.on('pageerror', e => {
+		if (WEBKIT && e.message.includes(`${new URL(BASE).host}/`) && / due to access control checks\.$/.test(e.message)) return;
+		errors.push(`pageerror ${e.message}`);
+	});
 	if (process.env.LOGS) page.on('console', m => console.log('  console:', m.text()));
+	if (process.env.NAVS) page.on('framenavigated', f => { if (f === page.mainFrame()) console.log(`  navigated ${new Date().toISOString()} ${f.url()}`); });
 	await page.clock.install({ time: o.time || at(TODAY) });
 	// a seeded state comes with this checkout's release, so no "Neue Version geladen." covers the shots
 	if (o.state) await page.addInitScript(([s, v]) => { if (!localStorage.getItem('wortnest.state')) { localStorage.setItem('wortnest.state', s); localStorage.setItem('wortnest.release', `${v} dev`); } }, [o.state, VERSION]);
