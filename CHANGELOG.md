@@ -7,6 +7,15 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.6 - 2026-12-18
+
+- Puzzles from 2026-12-19 show fewer lines: a word that can be traced in more than one way shows the
+  way that needs the fewest lines, so finding a word frees lines no other word needs.
+- Loan words from far-off languages or from English, and German words hardly anyone uses, are bonus
+  words now, no longer hidden words to find (from 2026-12-19).
+- Kopfnüsse from 2026-12-19: their other words come back less often, and they are as hard as aimed at
+  (until now often a little harder).
+
 ## 2.5 - 2026-12-16
 
 - Einstellungen, "Alle Daten löschen": deletes the solves, settings and error log in this browser, and

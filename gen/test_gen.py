@@ -152,11 +152,13 @@ class Days(unittest.TestCase):
 		self.assertEqual(gen.DAYOUT - gen.TARGET, set())
 		self.assertEqual(gen.DAYOUT & gen.THEME, set())
 		self.assertEqual(gen.DAYOUT & set(gen.POOL), set())
-		letters = list('KIEN' + 'X' * 12)
+		# one of its four-letter words alone on a line (a word the list keeps, so none is named here)
+		w = min(x for x in gen.DAYOUT if len(x) == 4 and len(set(x)) == 4)
+		letters = list(w + 'X' * 12)
 		line = {(0, 1), (1, 2), (2, 3)}
-		self.assertIn('KIEN', gen.evaluate(letters, line)[1])
+		self.assertIn(w, gen.evaluate(letters, line)[1])
 		_, targets, bonus, _ = gen.evaluate(letters, line, (), gen.DAYOUT)
-		self.assertNotIn('KIEN', targets)
+		self.assertNotIn(w, targets)
 
 	def test_busiest(self):
 		self.assertEqual(gen.busiest({(0, 1), (1, 2), (1, 5)}), 3)
@@ -407,15 +409,23 @@ class Kopfnuss(unittest.TestCase):
 		self.assertEqual(len({d['kn']['id'] for _, _, d in days}), len(days))
 
 	def test_same_seed_same_board(self):
-		# a Kopfnuss again from its rare word and its seed (the batch's seed, the word, its use)
+		# a Kopfnuss's seed comes from the batch's seed, its rare word, its use and its redo count; its
+		# board from that seed and the targets of the Kopfnüsse around it as they stood when it was
+		# made (KN_RECENT), so the served board is not made again from the final batch: the same seed
+		# and neighbours give the same board, and other neighbours can give another
 		import hunbonus
 		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
 		b, _, d = next(x for x in self.served() if x[2]['date'] >= gen.rules_from())
 		k = d['kn']
 		uses = sorted(x['date'] for x in b['days'] if x['kn']['rare'] == k['rare'])
 		self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], uses.index(d['date']) + 1, k.get('redo', 0)))
-		again = gen.kn_search([(k['rare'], k['seed'])])[k['rare'], k['seed']]
-		self.assertEqual(again, {x: v for x, v in k.items() if x != 'redo'})
+		key = (k['rare'], k['seed'])
+		near = {key: gen.kn_recent(b['days'], d['date'])}
+		self.assertTrue(near[key])
+		once, again = (gen.kn_search([key], recent=near)[key] for _ in range(2))
+		self.assertIsNotNone(once)
+		self.assertEqual(once, again)
+		self.assertEqual(once['id'], gen.board_id(once['letters'], {tuple(e) for e in once['edges']}))
 
 	def test_words_off(self):
 		# made from common words, so no served Kopfnuss is named
@@ -692,6 +702,77 @@ class Preview(unittest.TestCase):
 			s.server_close()
 
 
+def swapped(p):
+	"""a target of board p (a day or a Kopfnuss) whose first two paths, swapped, order_paths() puts
+	back, or None"""
+	t = {w: x['paths'] for w, x in p['targets'].items()}
+	for w in sorted(t):
+		if len(t[w]) > 1:
+			s = dict(t, **{w: [t[w][1], t[w][0]] + t[w][2:]})
+			if gen.order_paths(s) != s: return w
+	return None
+
+
+class Paths(unittest.TestCase):
+	"""order_paths: the page shows a target's first path only, so the first paths keep the fewest
+	lines; --repath orders a batch's boards"""
+
+	def test_fewest_lines_first(self):
+		# B's second path runs along A's lines: it goes first; C's two paths cost the same: kept as
+		# they were; D has one path; ordered paths stay as they are
+		t = {'A': [[0, 1, 2, 3]], 'B': [[8, 9, 10], [0, 1, 2], [12, 13, 14]], 'C': [[4, 5], [6, 7]], 'D': [[11, 15]]}
+		o = gen.order_paths(t)
+		self.assertEqual(o['B'], [[0, 1, 2], [8, 9, 10], [12, 13, 14]])
+		self.assertEqual((o['A'], o['C'], o['D']), (t['A'], t['C'], t['D']))
+		self.assertEqual(gen.order_paths(o), o)
+		self.assertEqual(t['B'], [[8, 9, 10], [0, 1, 2], [12, 13, 14]], 'the argument is left as it was')
+
+	def test_word_by_word(self):
+		# past ORDER_MAX combinations each word in turn, until none changes: the same answer here
+		t = {'A': [[0, 1, 2, 3]], 'B': [[8, 9, 10], [0, 1, 2]], 'C': [[12, 13], [3, 2]]}
+		was, gen.ORDER_MAX = gen.ORDER_MAX, 1
+		try:
+			self.assertEqual(gen.order_paths(t), {'A': [[0, 1, 2, 3]], 'B': [[0, 1, 2], [8, 9, 10]], 'C': [[3, 2], [12, 13]]})
+		finally:
+			gen.ORDER_MAX = was
+
+	def test_repath(self):
+		# from the rules date on each board's paths back in order, its id and words unchanged; a day as
+		# played keeps its order; --from before the rules date is refused
+		import argparse, contextlib, io
+		out, fn = served_copy(4)
+		b = read_json(out, fn)
+		hit = []
+		for k, d in enumerate(b['days']):
+			for p in (d, d['kn']):
+				w = swapped(p)
+				if w: p['targets'][w]['paths'][:2] = p['targets'][w]['paths'][1::-1]; hit.append((k, p is d, w))
+		self.assertTrue([h for h in hit if h[0] >= 1], 'a board under the rules with a target to reorder')
+		gen.write_json(os.path.join(out, fn), b, separators=(',', ':'))
+		with contextlib.redirect_stdout(io.StringIO()) as said:
+			gen.repath(argparse.Namespace(out=out, since=None))
+		self.assertIn(f'wrote {fn}: {sum(1 for h in hit if h[0] >= 1)} boards reordered from {gen.rules_from()}', said.getvalue())
+		after = read_json(out, fn)['days']
+		for k, day, w in hit:
+			p, q = (after[k], b['days'][k]) if day else (after[k]['kn'], b['days'][k]['kn'])
+			self.assertEqual(p['targets'][w]['paths'], q['targets'][w]['paths'][1::-1] + q['targets'][w]['paths'][2:] if k else q['targets'][w]['paths'])
+			self.assertEqual((p['id'], sorted(p['targets']), p['bonus']), (q['id'], sorted(q['targets']), q['bonus']))
+		self.assertEqual(read_json(out, 'index.json')['batches'][0]['sha256'], {fn: sha256_of(out, fn)})
+		with self.assertRaises(SystemExit) as e: gen.repath(argparse.Namespace(out=out, since=b['days'][0]['date']))
+		self.assertRegex(str(e.exception.code), r'--repath: --from \S+ is before ')
+
+	def test_kn_recent(self):
+		# the targets of the Kopfnüsse within KN_RECENT days either side, rare words aside; not the
+		# day's own, nor those still to be made, nor days without one
+		import datetime
+		day = lambda n: str(datetime.date(2027, 1, 1) + datetime.timedelta(n))
+		kn = lambda *ws: {'kn': {'rare': ws[0], 'targets': {w: {} for w in ws}}}
+		r = gen.KN_RECENT
+		days = [dict(kn('R0', 'OLD'), date=day(-r - 1)), dict(kn('R1', 'EDGE'), date=day(-r)), dict(kn('R2', 'OWN'), date=day(0)),
+			dict(kn('R3', 'SKIP'), date=day(1)), {'date': day(2)}, dict(kn('R4', 'LATE', 'EDGE'), date=day(r)), dict(kn('R5', 'FAR'), date=day(r + 1))]
+		self.assertEqual(gen.kn_recent(days, day(0), {day(1)}), {'EDGE', 'LATE'})
+
+
 class Cap(unittest.TestCase):
 	def test_draft3_as_the_page(self):
 		"""the page's expected time (src/core/timing.js) on the test fixture: 370.693 s at factor 1"""
@@ -780,6 +861,15 @@ class Check(unittest.TestCase):
 		b, idx, g = self.copy(); d = b['days'][k]
 		d['edges'], d['targets'] = d['kn']['edges'], d['kn']['targets']
 		self.broken(rf"{d['date']}: expected \d+ s, over the cap of {gen.HARD_CAP} s", b, idx, g)
+
+	def test_paths_order(self):
+		# a board under the rules whose paths order_paths() would reorder: a day's, a Kopfnuss's
+		for kind in ('day', 'kn'):
+			b, idx, g = self.copy()
+			k = next(k for k in self.ruled if swapped(b['days'][k] if kind == 'day' else b['days'][k]['kn']))
+			p = b['days'][k] if kind == 'day' else b['days'][k]['kn']
+			w = swapped(p); p['targets'][w]['paths'][:2] = p['targets'][w]['paths'][1::-1]
+			self.broken(rf"{b['days'][k]['date']}{' Kopfnuss' if kind == 'kn' else ''}: paths not in the order", b, idx, g)
 
 	def test_headlines_and_themes(self):
 		plain = [k for k in self.ruled if not self.batch['days'][k].get('easy')]
@@ -881,8 +971,18 @@ class Check(unittest.TestCase):
 		self.broken(rf'{tag}: \S+ has no key in the gloss file', b, idx, g)
 		b, idx, g = self.copy(); t = b['days'][k]['kn']['targets']; t[min(gen.STOP)] = dict(next(iter(t.values())))
 		self.broken(rf'{tag}: a target is on bonusonly.txt', b, idx, g)
+		# a Kopfnuss as played: a target today's lists make a bonus word stays, unreported
+		p = self.ruled[0] - 1
+		self.assertGreaterEqual(p, 0, 'a day as played in the copy')
+		b, idx, g = self.copy(); kn = b['days'][p]['kn']; t = kn['targets']
+		t[min(gen.STOP)] = t.pop(next(w for w in sorted(t) if w != kn['rare']))
+		g['words'].setdefault(min(gen.STOP), None)
+		code, out = self.run_check(b, idx, g)
+		self.assertEqual(code, 0, out)
 		# not hard by its words: the first day's Kopfnuss, made before that rule
-		b, idx, g = self.copy(); easy = next(d['kn'] for d in self.old if gen.kn_words_off(d['kn']['targets'], d['kn']['rare']))
+		# (one whose other targets are all targets still: a bonus word among them skips this check)
+		b, idx, g = self.copy(); easy = next(d['kn'] for d in self.old if gen.kn_words_off(d['kn']['targets'], d['kn']['rare'])
+			and all(w == d['kn']['rare'] or w in gen.TARGET for w in d['kn']['targets']))
 		b['days'][k]['kn'] = easy
 		self.broken(rf'{tag}: not hard by its words \(', b, idx, g)
 		# not a full board: node 0 cut off, the rest as the board then traces (id and targets agree)
@@ -1023,6 +1123,30 @@ class Modes(unittest.TestCase):
 		self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], 1, n))
 		self.assertEqual({x: v for x, v in after[self.REDO_DAY].items() if x != 'kn'}, {x: v for x, v in days[self.REDO_DAY].items() if x != 'kn'})
 
+	def test_kopfnuss_redo_from(self):
+		# DATE..: every Kopfnuss from DATE to the batch's end, in rounds; the day before untouched
+		out, fn = served_copy(3)
+		days = read_json(out, fn)['days']
+		said = self.done(self.start(out, '--kopfnuss-redo', days[1]['date'] + '..', '--jobs', '2'))
+		self.assertRegex(said, r'2 Kopfnüsse in \d+ rounds')
+		after = read_json(out, fn)['days']
+		self.assertEqual(after[0], days[0])
+		for d, was in zip(after[1:], days[1:]):
+			self.assertEqual((d['kn']['rare'], d['kn']['redo']), (was['kn']['rare'], was['kn'].get('redo', 0) + 1))
+			self.assertIn(f"redo {d['kn']['redo']}: {was['kn']['id']} -> {d['date']} {d['kn']['id']}", said)
+
+	def test_kopfnuss_redo_new_word(self):
+		# a day whose rare word is no longer one gets a new one, by --kopfnuss's plan
+		out, fn = served_copy(2)
+		b = read_json(out, fn); d = b['days'][1]
+		d['kn']['rare'] = sorted(d['kn']['targets'])[0]          # a target: no rare word
+		gen.write_json(os.path.join(out, fn), b)
+		said = self.done(self.start(out, '--kopfnuss-redo', d['date']))
+		self.assertIn(f"a new rare word for 1: {d['date']} {d['kn']['rare']}: no rare word now", said)
+		k = read_json(out, fn)['days'][1]['kn']
+		self.assertTrue(gen.rare_ok(k['rare']))
+		self.assertIsNone(gen.kn_words_off(k['targets'], k['rare']))
+
 	def test_batch_after_batch(self):
 		# a new batch inside an earlier one cuts it there; no headline or theme pair of the days kept
 		# comes back; index.json lists both, the earlier keeps its gloss entry. One before the earlier's
@@ -1069,10 +1193,8 @@ class Modes(unittest.TestCase):
 		with contextlib.redirect_stdout(buf): gen.kopfnuss(a(out))
 		self.assertEqual(buf.getvalue(), f'{fn}: every day has its Kopfnuss\n')
 		refused(r"--kopfnuss-redo: no Kopfnuss on \['2099-01-01'\]", gen.kopfnuss_redo, a(out), ['2099-01-01'])
-		b = read_json(out, fn); d = b['days'][1]
-		d['kn']['rare'] = sorted(d['kn']['targets'])[0]          # a target: no rare word
-		gen.write_json(os.path.join(out, fn), b)
-		refused(rf"--kopfnuss-redo: {d['date']}'s rare word is no longer one", gen.kopfnuss_redo, a(out), [d['date']])
+		refused(r'--kopfnuss-redo: \S+ is before ', gen.kopfnuss_redo, a(out), [read_json(out, fn)['days'][0]['date'] + '..'])
+		d = read_json(out, fn)['days'][1]
 		refused(r'--redo: \[.*\] not all in ', gen.redo, a(out), [d['date'], '2099-01-01'])
 
 
@@ -1100,7 +1222,7 @@ def run_parallel(jobs):
 	names = [t.id().split('.', 1)[1] for t in _tests(unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__]))]
 	# the slow ones first (runs of gen.py, the gloss files, boards from their seeds), so no
 	# worker starts one last
-	slow = ('Modes.test_kopfnuss', 'Cores.test_redo_jobs', 'Modes.test_kopfnuss_redo', 'Modes.test_rebonus', 'Check.test_bonus_lists', 'Modes.test_batch_after_batch', 'Seeds.test_redo_changes_only_its_day', 'Gloss.test_batch_coverage_and_same_bytes',
+	slow = ('Modes.test_kopfnuss', 'Modes.test_kopfnuss_redo_from', 'Modes.test_kopfnuss_redo_new_word', 'Cores.test_redo_jobs', 'Modes.test_kopfnuss_redo', 'Modes.test_rebonus', 'Check.test_bonus_lists', 'Modes.test_batch_after_batch', 'Seeds.test_redo_changes_only_its_day', 'Gloss.test_batch_coverage_and_same_bytes',
 		'Kopfnuss.test_same_seed_same_board', 'Seeds.test_same_seed_same_board', 'Preview.test_boards_and_site')
 	names.sort(key=lambda n: slow.index(n) if n in slow else len(slow))
 	ran = bad = skipped = 0

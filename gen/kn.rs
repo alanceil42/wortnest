@@ -3,11 +3,12 @@
 //
 // stdin, one record a line:
 //	o KEY NUMBER        a rule, every one is needed: minlines maxlines cap (s) top (s) common (Zipf x 100)
-//	                    maxcommon maxcore keep threads aim (mean Zipf x 100)
+//	                    maxcommon maxcore keep threads aim band (mean Zipf x 100) repeat (Zipf x 100 a recent word)
 //	t WORD ZIPF100      a target word, in gen.py's sort order
 //	p WORD | s WORD     a word to fill the board with | to start it with
-//	r WORD SEED TRIES   a rare word to search boards for
-// stdout, a line per board, the mean Zipf nearest to aim first, up to keep a rare word:
+//	r WORD SEED TRIES RECENT   a rare word to search boards for; RECENT: targets of recent Kopfnüsse (a,b,...
+//	                    or -), each on a board counted against it as `repeat`
+// stdout, a line per board, within band of aim, the mean Zipf nearest to aim (plus repeat per recent target) first, up to keep a rare word:
 //	b RARE SEED SUM COUNT LETTERS EDGES   (Zipf x 100 summed over COUNT targets; edges a-b,...)
 //	d RARE SEED FULL HARD PASSED     once per r record, after its boards: how many tries got how far
 mod board;
@@ -16,11 +17,14 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 #[derive(Default)]
-struct Rules { minlines: u32, maxlines: u32, cap: f64, top: f64, common: i64, maxcommon: usize, maxcore: u32, keep: usize, threads: usize, aim: i64 }
+struct Rules { minlines: u32, maxlines: u32, cap: f64, top: f64, common: i64, maxcommon: usize, maxcore: u32, keep: usize, threads: usize, aim: i64, band: i64, repeat: i64 }
 
-fn search(rare: &[u8], seed: u64, tries: usize, r: &Rules, ws: &Words, pool: &[Vec<u8>], trie: &Words, seeds: &[Vec<u8>], lim: &Limits) -> (Vec<(i64, i64, Board)>, [usize; 3]) {
+fn search(rare: &[u8], seed: u64, tries: usize, recent: &[Vec<u8>], r: &Rules, ws: &Words, pool: &[Vec<u8>], trie: &Words, seeds: &[Vec<u8>], lim: &Limits) -> (Vec<(i64, i64, i64, Board)>, [usize; 3]) {
 	let mut rng = Rng(seed);
-	let (mut best, mut count): (Vec<(i64, i64, Board)>, _) = (vec![], [0; 3]);
+	let (mut best, mut count): (Vec<(i64, i64, i64, Board)>, _) = (vec![], [0; 3]);
+	// a recent Kopfnuss's target on the board costs `repeat`; kept from the fill instead, the boards came
+	// out commoner, outside the band (measured 2026-12-18)
+	let recent: Vec<usize> = recent.iter().filter_map(|w| ws.id(w)).collect();
 	for _ in 0..tries {
 		let mut b = Board::new();
 		let s = &seeds[rng.below(seeds.len())];
@@ -37,8 +41,13 @@ fn search(rare: &[u8], seed: u64, tries: usize, r: &Rules, ws: &Words, pool: &[V
 		let z: Vec<i64> = found.iter().filter(|f| f.0 != EXTRA).map(|f| ws.val[f.0]).collect();
 		if z.iter().filter(|&&x| x >= r.common).count() > r.maxcommon || core(&w) > r.maxcore { continue; }
 		count[2] += 1;
-		best.push((z.iter().sum(), z.len() as i64, b));
-		best.sort_by_key(|x| (x.0 * 10000 / x.1 - r.aim * 100).abs());
+		// the mean Zipf's distance to aim, both x 10000, plus repeat x 100 for each recent target
+		let (sum, n) = (z.iter().sum::<i64>(), z.len() as i64);
+		let off = (sum * 100 / n - r.aim * 100).abs();
+		if off > r.band * 100 { continue; }      // gen.py would refuse it: kept, it could push one in the band out
+		let again = found.iter().filter(|f| recent.contains(&f.0)).count() as i64;
+		best.push((off + again * r.repeat * 100, sum, n, b));
+		best.sort_by_key(|x| x.0);
 		best.truncate(r.keep);
 	}
 	(best, count)
@@ -53,12 +62,13 @@ fn main() {
 		match f[0] {
 			"o" => { let v: f64 = f[2].parse().unwrap(); match f[1] {
 				"minlines" => r.minlines = v as u32, "maxlines" => r.maxlines = v as u32, "cap" => r.cap = v, "top" => r.top = v, "common" => r.common = v as i64,
-				"maxcommon" => r.maxcommon = v as usize, "maxcore" => r.maxcore = v as u32, "keep" => r.keep = v as usize, "threads" => r.threads = v as usize, "aim" => r.aim = v as i64,
+				"maxcommon" => r.maxcommon = v as usize, "maxcore" => r.maxcore = v as u32, "keep" => r.keep = v as usize, "threads" => r.threads = v as usize, "aim" => r.aim = v as i64, "band" => r.band = v as i64, "repeat" => r.repeat = v as i64,
 				k => panic!("rule {k}") } }
 			"t" => ws.add(enc(f[1]), f[2].parse().unwrap()),
 			"p" => pool.push(enc(f[1])),
 			"s" => seeds.push(enc(f[1])),
-			"r" => jobs.push((f[1].to_string(), f[2].parse::<u64>().unwrap(), f[3].parse::<usize>().unwrap())),
+			"r" => jobs.push((f[1].to_string(), f[2].parse::<u64>().unwrap(), f[3].parse::<usize>().unwrap(),
+				f[4].split(',').filter(|w| *w != "-").map(enc).collect::<Vec<_>>())),
 			k => panic!("record {k}"),
 		}
 	}
@@ -66,10 +76,10 @@ fn main() {
 	for w in &pool { trie.add(w.clone(), 0); }
 	let lim = Limits { nb: neighbours(), lines: r.maxlines, busy: 8 };
 	let (at, out) = (AtomicUsize::new(0), Mutex::new(()));
-	std::thread::scope(|s| for _ in 0..r.threads { s.spawn(|| while let Some((rare, seed, tries)) = jobs.get(at.fetch_add(1, Ordering::Relaxed)) {
-		let (best, c) = search(&enc(rare), *seed, *tries, &r, &ws, &pool, &trie, &seeds, &lim);
+	std::thread::scope(|s| for _ in 0..r.threads { s.spawn(|| while let Some((rare, seed, tries, recent)) = jobs.get(at.fetch_add(1, Ordering::Relaxed)) {
+		let (best, c) = search(&enc(rare), *seed, *tries, recent, &r, &ws, &pool, &trie, &seeds, &lim);
 		let _one = out.lock().unwrap();
-		for (sum, n, b) in best { println!("b {rare} {seed} {sum} {n} {}", b.text()); }
+		for (_, sum, n, b) in best { println!("b {rare} {seed} {sum} {n} {}", b.text()); }
 		println!("d {rare} {seed} {} {} {}", c[0], c[1], c[2]);
 	}); });
 }

@@ -10,9 +10,11 @@
 # - every day's Kopfnuss ("kn", gen.py --kopfnuss): hard, one rare word with a meaning, all its
 #   words in the gloss file; a rare word back sooner than gen.KN_GAP days is reported
 # - from gen/rules-from.txt's date on: at most gen.DAY_LINES lines a day and gen.DAY_BUSY at one letter, no
-#   notondays.txt word as a day's target, every Kopfnuss hard by its words (gen.kn_words_off)
+#   notondays.txt word as a day's target, every Kopfnuss hard by its words (gen.kn_words_off), every
+#   board's paths in gen.order_paths()'s order (the page shows a target's first path only)
 # - days before gen/rules-from.txt's date were made under older rules and stay as played: their
-#   dates, headlines and theme pairs are checked, their words only reported (not their Kopfnüsse)
+#   dates, headlines and theme pairs are checked, their words only reported (their Kopfnüsse's
+#   targets not at all: their id, size and hardness are checked)
 # - --bonus: every bonus list from the rules date on is what today's lists give (after a list
 #   change, gen.py --rebonus brings them in step); the boards in --jobs processes (default: every
 #   CPU; about 5 minutes on one)
@@ -44,6 +46,12 @@ def fail(msg):
 	print(msg); bad += 1
 
 
+def in_order(p):
+	"""a board's paths as gen.order_paths() leaves them"""
+	paths = {w: x['paths'] for w, x in p['targets'].items()}
+	return gen.order_paths(paths) == paths
+
+
 for w in sorted(gen.DAYOUT - gen.TARGET | gen.DAYOUT & gen.THEME): fail(f'notondays.txt: {w} is no target anyway, or a theme word')
 
 # allow.txt: found when traced, a bonus word, never a target; a board of their own shows it,
@@ -71,6 +79,7 @@ for fn in files:
 		if ruled:
 			e = {tuple(x) for x in d['edges']}
 			if len(e) > gen.DAY_LINES or gen.busiest(e) > gen.DAY_BUSY: fail(f'{day}: {len(e)} lines, {gen.busiest(e)} at one letter (gen.py --redo)')
+			if not in_order(d): fail(f'{day}: paths not in the order that shows the fewest lines (gen.py --repath)')
 		h = d['headline']
 		if h in heads: fail(f'{day}: headline {h} again (first {heads[h]})')
 		heads[h] = day
@@ -198,22 +207,29 @@ for i in sorted(idx, key=lambda i: i['start']):
 		edges = {tuple(e) for e in k['edges']}
 		if k['id'] != gen.board_id(k['letters'], edges): fail(f"{tag}: id is not the board's")
 		paths = {w: x['paths'] for w, x in k['targets'].items()}
-		e2, t2, b2, nodes = gen.evaluate(k['letters'], edges, {r})
-		if set(t2) != set(k['targets']) or e2 != edges: fail(f'{tag}: targets or lines are not what the board traces')
+		# a Kopfnuss before the rules date stays as played: its targets came from the word lists of
+		# its day, so today's lists judge only the ones after it
+		ruled = d['date'] >= FROM
+		if ruled:
+			e2, t2, b2, nodes = gen.evaluate(k['letters'], edges, {r})
+			if set(t2) != set(k['targets']) or e2 != edges: fail(f'{tag}: targets or lines are not what the board traces')
+		else:
+			nodes = {i for ps in paths.values() for p in ps for i in p}
 		if len(nodes) < 16 or not 12 <= len(k['targets']) <= 16 or max(map(len, k['targets'])) < 7:
 			fail(f'{tag}: not a full board (16 letters, 12-16 targets, one of 7+)')
 		if not gen.KN_LINES <= len(edges) <= gen.KN_MAXLINES or gen.draft3(edges, paths) <= gen.KN_CAP:
 			fail(f'{tag}: not hard ({len(edges)} lines, expected {gen.draft3(edges, paths):.0f} s)')
 		if d['date'] >= FROM and gen.draft3(edges, paths) > gen.KN_TOP: fail(f'{tag}: too hard (expected {gen.draft3(edges, paths):.0f} s, over {gen.KN_TOP})')
-		odd = [w for w in k['targets'] if w != r and w not in gen.TARGET]
+		odd = [w for w in k['targets'] if w != r and w not in gen.TARGET] if ruled else []
 		if odd: fail(f'{tag}: {len(odd)} targets beside the rare word are no targets now')
 		for w in list(k['targets']) + list(k['bonus']):
 			if gen.bad(w): fail(f'{tag}: a word matches disallow.txt or disallow-exact.txt')
 			if w not in gloss: fail(f"{tag}: {w} has no key in the gloss file (gen/gloss.py)")
-		if any(w in gen.STOP for w in k['targets']): fail(f'{tag}: a target is on bonusonly.txt')
-		if d['date'] >= FROM and not odd:
+		if ruled and any(w in gen.STOP for w in k['targets']): fail(f'{tag}: a target is on bonusonly.txt')
+		if ruled and not odd:
 			off = gen.kn_words_off(k['targets'], r)
 			if off: fail(f'{tag}: not hard by its words ({off})')
+		if d['date'] >= FROM and not in_order(k): fail(f'{tag}: paths not in the order that shows the fewest lines (gen.py --repath)')
 	print(f"{i['file']}: {n} Kopfnüsse checked, {len({d['kn']['rare'] for d in b['days'] if d.get('kn')})} rare words")
 
 if notes: print(f"note: {notes} notes (targets of days as played that differ under today's rules; short gaps)")
