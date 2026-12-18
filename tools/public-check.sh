@@ -51,8 +51,9 @@ mailok='(@users\.noreply\.github\.com|^noreply@anthropic\.com|^noreply@github\.c
 idok='(<[^>]*@users\.noreply\.github\.com>|^Claude <noreply@anthropic\.com>|^GitHub <noreply@github\.com>)$'
 # blanked out before a record number is looked for: SVG path data (d="M3 A12 ...", and
 # path('M10 32 ...') in JavaScript) and the hour of a timestamp (2026-11-19T08:00). Only these
-# parts; the rest of the line is still checked.
-blank='s/(^|[^[:alnum:]_])d="[^"]*"/\1d=""/g; s/(^|[^[:alnum:]_])points="[^"]*"/\1points=""/g; s/(^|[^[:alnum:]_])path\('"'"'[^'"'"']*'"'"'/\1path('"'"''"'"'/g; s/([0-9}])T[0-9]{2}:/\1 /g; s/T[0-9]{2}:[0-9]{2}:[0-9]{2}/ /g'
+# parts; the rest of the line is still checked. Also a holiday's name a term for a short word
+# would meet (Pi-Tag, gen/specials.txt).
+blank='s/(^|[^[:alnum:]_])Pi-Tag($|[^[:alnum:]_])/\1-Tag\2/g; s/(^|[^[:alnum:]_])d="[^"]*"/\1d=""/g; s/(^|[^[:alnum:]_])points="[^"]*"/\1points=""/g; s/(^|[^[:alnum:]_])path\('"'"'[^'"'"']*'"'"'/\1path('"'"''"'"'/g; s/([0-9}])T[0-9]{2}:/\1 /g; s/T[0-9]{2}:[0-9]{2}:[0-9]{2}/ /g'
 
 terms=()
 tf="${PUBLIC_TERMS:-$here/../$name-private/public-terms.txt}"

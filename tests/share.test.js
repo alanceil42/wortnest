@@ -13,6 +13,11 @@ test('the line, the row, the address, each on a line of its own', () => {
 	assert.equal(shareText({ date: '2027-01-01', ms: 754_000, hints: 3, words: 9 }), `Wortnest Fr 01.01.2027: 12:34, 3 Tipps\n${sq(9)} ${bulb(3)}`);
 });
 
+test('a special day names itself; its Kopfnuss stays a Kopfnuss', () => {
+	assert.equal(shareText({ special: 'Heiligabend', date: '2026-12-24', ms: 161_400, hints: 0, words: 14 }), `Wortnest Heiligabend 24.12.2026: 2:41, ohne Tipp\n${sq(14)}`);
+	assert.equal(shareText({ special: '', kopfnuss: true, date: '2026-12-24', ms: 527_000, hints: 2, words: 9 }), `Wortnest Kopfnuss 24.12.2026: 8:47, 2 Tipps\n${sq(9)} ${bulb(2)}`);
+});
+
 test('with the time hidden the line says "gelöst" instead', () => {
 	assert.equal(shareText({ date: '2026-12-03', ms: 161_400, hints: 2, words: 3, hideTime: true }), `Wortnest Do 03.12.2026: gelöst, 2 Tipps\n${sq(3)} ${bulb(2)}`);
 });

@@ -145,11 +145,22 @@ A board starts from a theme group and a seed word, then places more words where 
 letters, until all 16 cells are full, never over 17 lines or 4 at one letter. Then every word the lines allow is traced; targets and
 bonus words are what the lexicon says. Of the first six boards that keep the
 rules the best wins (about 14 targets, several families, a word found inside several other targets, a long headline, a few
-bonus words); a board with an expected time over 1.5 x the year's median is never kept. notondays.txt holds short rare words that a day only
+bonus words); a board with an expected time over 1.5 x the year's median is never kept. A target that
+can be traced along several paths lists first the one that, with the other targets' first paths,
+shows the fewest lines (then shares the most), so a found word frees lines no open word needs;
+`gen.py --repath` orders a batch's boards so, check.py checks it. notondays.txt holds short rare words that a day only
 takes as bonus words; a Kopfnuss hides them. The search is gen/day.rs, in Rust (compiled when
 needed, board.rs shared with the Kopfnuss search): a year takes seconds. gen.py traces and scores every
 board again and stops when the two disagree. A seed always gives the same board. No headline and no pair of theme words comes twice across all batches. check.py proves
 a batch against the lists as they are today; words.py lists every word of a batch for reading.
+
+Special days (gen/specials.txt: holidays, the Advent Sundays and a few fun days, from SPECIAL_FROM)
+get a board of their own, its entry a `special` with the name the page shows: SPECIAL_T of the
+day's words (own words, which say the day alone, and words that fit beside them; a family counts
+once), at least SPECIAL_OWN own ones and the longest target one of them, up to SPECIAL_LINES lines
+and an expected time of at least SPECIAL_FLOOR. The day's words are targets that day only. Their
+theme pairs are kept apart among special days within SPECIAL_PAIRS days. Their Kopfnuss takes the
+day's rare word where one gives a board, with KN_SPECIAL of the day's words on it.
 
 gloss.py writes each batch's explanations (puzzles/gloss-<start>.json, named in index.json with
 the sha256 of both files; `gloss.py --sha256` sets only the sums) from the German Wiktionary's
@@ -164,5 +175,8 @@ picked by hand: worth knowing, with a meaning, no mere specialist terms) go roun
 (the gap shrinks only when no word is free). A Kopfnuss is hard by its lines (21 or 22, expected
 time over KN_CAP, at most KN_TOP) and by its words: no target inside the rare word, at most one common target, no
 big family, and of 60,000 tries the board whose targets' mean Zipf is nearest to KN_AIM (within
-KN_BAND), so it is hard by known but rarer words, not by many unknown ones. That search is gen/kn.rs; a
-full board gets more rare words until it has its lines. gen.py checks every board it finds. Boards repeat from their seeds.
+KN_BAND), so it is hard by known but rarer words, not by many unknown ones. Each target of a
+Kopfnuss of the KN_RECENT days around counts KN_REPEAT off that aim, so their words come back less;
+`--kopfnuss-redo DATE..` remakes them in date order. That search is gen/kn.rs; a
+full board gets more rare words until it has its lines. gen.py checks every board it finds. Boards repeat from their seeds (a Kopfnuss from its seed and
+the Kopfnüsse around it as they stood when it was made).
