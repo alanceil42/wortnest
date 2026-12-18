@@ -19,6 +19,7 @@ const SENSE = new RegExp(`^(?:\\[[0-9]{1,3}[a-z]?\\] )?(?:(?:${LABELS.join('|')}
 
 const WORD = /^[A-ZÄÖÜ]{4,16}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const NAME = /^[0-9A-Za-zÄÖÜäöüß][0-9A-Za-zÄÖÜäöüß. -]{0,29}$/;   // a special day's name: plain text the page shows
 // what would read as a link or an address, markup, and characters that hide or turn text
 const URLISH = /:\/\/|[Ww][Ww][Ww]\.|\b[a-z0-9-]+\.(?:de|com|org|net|info|io|ru|cn|xyz|ly|me|co|at|ch)\b/;
 const ODD = /[<>\u0000-\u001f\u007f​-‏‪-‮⁦-⁩﻿]/;
@@ -76,16 +77,23 @@ for (const b of index.batches) {
 		assert.equal(data.start, b.start);
 		for (const d of data.days) {
 			const what = `${b.file} ${d.date}`;
-			keysIn(d, ['id', 'seed', 'score', 'easy', 'headline', 'theme', 'letters', 'edges', 'targets', 'bonus', 'date', 'kn', 'redo'], what);
+			keysIn(d, ['id', 'seed', 'score', 'easy', 'headline', 'special', 'theme', 'letters', 'edges', 'targets', 'bonus', 'date', 'kn', 'redo'], what);
 			assert.match(d.date, DATE);
 			board(d, what);
 			int(d.score, 0, 1000, `${what} score`);
 			assert.equal(typeof d.easy, 'boolean', what);
 			if ('redo' in d) int(d.redo, 1, 99, `${what} redo`);
+			// a special day (a holiday's own board): its name, shown on the page, is its theme group
+			if ('special' in d) {
+				keysIn(d.special, ['name'], `${what} special`);
+				assert.match(d.special.name, NAME, `${what}: special day's name`);
+				assert.ok(d.theme && d.theme.group === d.special.name, `${what}: a special day's theme is its own`);
+			}
 			if (d.theme) {
 				keysIn(d.theme, ['group', 'words'], `${what} theme`);
-				assert.match(d.theme.group, /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß -]{0,29}$/, `${what}: theme group`);
-				assert.ok(Array.isArray(d.theme.words) && d.theme.words.length >= 2 && d.theme.words.length <= 3 && d.theme.words.every(w => w in d.targets), `${what}: theme words`);
+				assert.match(d.theme.group, d.special ? NAME : /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß -]{0,29}$/, `${what}: theme group`);
+				const [lo, hi] = d.special ? [6, 7] : [2, 3];
+				assert.ok(Array.isArray(d.theme.words) && d.theme.words.length >= lo && d.theme.words.length <= hi && d.theme.words.every(w => w in d.targets), `${what}: theme words`);
 			}
 			if (d.kn) {
 				keysIn(d.kn, ['id', 'seed', 'rare', 'headline', 'letters', 'edges', 'targets', 'bonus', 'redo'], `${what} Kopfnuss`);

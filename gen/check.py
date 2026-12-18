@@ -2,7 +2,7 @@
 # check.py — the batches in puzzles/ against the lexicon and today's word lists:
 # - every target allowed by today's rules (an easy board's
 #   headline: its two parts are), every board with 2-3 words of one theme group as targets,
-#   no word of disallow.txt anywhere, no bonusonly.txt word as a target, consecutive days
+#   no word of disallow.txt anywhere, no bonusonly.txt word as a target (a special day's list wins on its day), consecutive days
 # - all batches together: no headline twice, no pair of theme words twice, and index.json
 #   lists every batch file, without overlapping days, each with its gloss file (gen/gloss.py)
 #   holding every target and bonus word, at most GLOSS_KIB gzip, and the sha256 of both
@@ -64,7 +64,7 @@ for w in ('BETING', 'VORSTAG'):
 		fail(f'allow list: {w} is not a bonus word')
 
 groups = {name: set(words) for name, window, words in gen.themes_file(os.path.join(HERE, 'themes.txt'))}
-heads, pairs = {}, {}
+heads, pairs, spairs = {}, {}, {}
 for fn in files:
 	b = json.load(open(fn, encoding='utf-8'))
 	start = datetime.date.fromisoformat(b['start'])
@@ -73,50 +73,72 @@ for fn in files:
 		if day != str(start + datetime.timedelta(days=k)):
 			fail(f'{day}: day {k} of the batch should be {start + datetime.timedelta(days=k)}')
 		ruled = day >= FROM
-		if day >= gen.CAP_FROM:
-			t = gen.draft3({tuple(e) for e in d['edges']}, {w: x['paths'] for w, x in d['targets'].items()})
-			if t > gen.HARD_CAP: fail(f'{day}: expected {t:.0f} s, over the cap of {gen.HARD_CAP} s (gen.py --redo)')
-		if ruled:
-			e = {tuple(x) for x in d['edges']}
-			if len(e) > gen.DAY_LINES or gen.busiest(e) > gen.DAY_BUSY: fail(f'{day}: {len(e)} lines, {gen.busiest(e)} at one letter (gen.py --redo)')
-			if not in_order(d): fail(f'{day}: paths not in the order that shows the fewest lines (gen.py --repath)')
-		h = d['headline']
-		if h in heads: fail(f'{day}: headline {h} again (first {heads[h]})')
-		heads[h] = day
-		th = d.get('theme')
-		if th:
-			for p in itertools.combinations(sorted(th['words']), 2):
-				if p in pairs: fail(f'{day}: theme pair {p[0]}+{p[1]} again (first {pairs[p]})')
-				pairs[p] = day
-		elif ruled:
-			fail(f'{day}: no theme')
-		for w in list(d['targets']) + list(d['bonus']):
-			if ruled and gen.bad(w): fail(f'{day}: {w} matches disallow.txt or disallow-exact.txt')
-		for w in ('BRICHT', 'TRAF', 'GALT', 'EICH', 'ALTMARK', 'JAHRE', 'DINGE', 'GESETZE', 'GESETZES'):
-			if w in d['targets'] and ruled: fail(f'{day}: {w} is a target')
-		if not ruled:
-			for w in d['targets']:
-				if w in gen.STOP or (w in gen.LEX and w not in gen.TARGET and w != h):
-					notes += 1
-			continue
-		if th:
-			ws = th['words']
-			if th['group'] not in groups: fail(f'{day}: theme group {th["group"]} not in themes.txt')
-			elif not 2 <= len(ws) <= 3 or not set(ws) <= groups[th['group']] or not set(ws) <= set(d['targets']):
-				fail(f'{day}: theme {th["group"]} {ws}: not 2-3 of its words as targets')
-			elif sorted(w for w in d['targets'] if w in groups[th['group']]) != sorted(ws):
-				fail(f'{day}: theme {th["group"]}: recorded {ws}, the board has more of its words')
-		for w in d['targets']:
-			if d.get('easy') and w == h:
-				if w in gen.STOP or w in gen.NAMES: fail(f'{day}: headline {w} is on bonusonly.txt or names.txt')
-				parts = gen.split_compound(w)
-				if not parts or parts[0] not in d['targets'] or parts[2] not in d['targets']:
-					fail(f'{day}: headline {w} without its parts')
+		# a special day (specials.txt): its own rules, and its words targets that day (gen.day_words)
+		sp = gen.special_of(day)
+		if d.get('special') and (not sp or d['special'].get('name') != sp['name']):
+			fail(f"{day}: special {d['special']} is not specials.txt's day ({sp and sp['name']})"); sp = None
+		elif sp and not d.get('special'): fail(f"{day}: {sp['name']} without its special board (gen.py --redo)"); sp = None
+		with gen.day_words(sp['words'] if sp else ()):
+			if day >= gen.CAP_FROM:
+				t = gen.draft3({tuple(e) for e in d['edges']}, {w: x['paths'] for w, x in d['targets'].items()})
+				if t > gen.HARD_CAP: fail(f'{day}: expected {t:.0f} s, over the cap of {gen.HARD_CAP} s (gen.py --redo)')
+				if sp and t < gen.SPECIAL_FLOOR: fail(f"{day}: expected {t:.0f} s, under a special day's {gen.SPECIAL_FLOOR} s (gen.py --redo)")
+			if ruled:
+				e = {tuple(x) for x in d['edges']}
+				if len(e) > (gen.SPECIAL_LINES if sp else gen.DAY_LINES) or gen.busiest(e) > gen.DAY_BUSY: fail(f'{day}: {len(e)} lines, {gen.busiest(e)} at one letter (gen.py --redo)')
+				if not in_order(d): fail(f'{day}: paths not in the order that shows the fewest lines (gen.py --repath)')
+			h = d['headline']
+			if h in heads: fail(f'{day}: headline {h} again (first {heads[h]})')
+			heads[h] = day
+			th = d.get('theme')
+			if th and sp:      # a special day's pairs: not twice among special days SPECIAL_PAIRS days apart
+				for p in itertools.combinations(sorted(th['words']), 2):
+					near = [x for x in spairs.get(p, ()) if (datetime.date.fromisoformat(day) - datetime.date.fromisoformat(x)).days <= gen.SPECIAL_PAIRS]
+					if near: fail(f'{day}: theme pair {p[0]}+{p[1]} again (first {near[0]}, a special day within {gen.SPECIAL_PAIRS} days)')
+					spairs.setdefault(p, []).append(day)
+			elif th:
+				for p in itertools.combinations(sorted(th['words']), 2):
+					if p in pairs: fail(f'{day}: theme pair {p[0]}+{p[1]} again (first {pairs[p]})')
+					pairs[p] = day
+			elif ruled:
+				fail(f'{day}: no theme')
+			for w in list(d['targets']) + list(d['bonus']):
+				if ruled and gen.bad(w): fail(f'{day}: {w} matches disallow.txt or disallow-exact.txt')
+			for w in ('BRICHT', 'TRAF', 'GALT', 'EICH', 'ALTMARK', 'JAHRE', 'DINGE', 'GESETZE', 'GESETZES'):
+				if w in d['targets'] and ruled: fail(f'{day}: {w} is a target')
+			if not ruled:
+				for w in d['targets']:
+					if w in gen.STOP or (w in gen.LEX and w not in gen.TARGET and w != h):
+						notes += 1
 				continue
-			if w in gen.STOP: fail(f'{day}: {w} is on bonusonly.txt')
-			elif w in gen.DAYOUT: fail(f'{day}: {w} is on notondays.txt')
-			elif w not in gen.LEX: fail(f'{day}: {w} not in the lexicon')
-			elif w not in gen.TARGET: fail(f"{day}: {w} is no target now ({gen.why_not_target(w) or 'not a base form'})")
+			if th and sp:
+				ws = th['words']
+				own = [w for w in ws if w in sp['own']]
+				counted = gen.special_distinct([w for w in d['targets'] if w in sp['words']])
+				if th['group'] != sp['name']: fail(f"{day}: theme group {th['group']}, not the special day's {sp['name']}")
+				elif sorted(ws) != counted: fail(f'{day}: theme {ws}: the day words on the board that count are {counted}')
+				elif not gen.SPECIAL_T[0] <= len(ws) <= gen.SPECIAL_T[1] or len(own) < gen.SPECIAL_OWN:
+					fail(f'{day}: {len(ws)} day words, {len(own)} own: not {gen.SPECIAL_T[0]}-{gen.SPECIAL_T[1]} with {gen.SPECIAL_OWN} own (gen.py --redo)')
+				if h not in sp['own'] or h != max(d['targets'], key=lambda w: (len(w), w)):
+					fail(f"{day}: headline {h}: not the longest target, or no own word of {sp['name']}")
+			elif th:
+				ws = th['words']
+				if th['group'] not in groups: fail(f'{day}: theme group {th["group"]} not in themes.txt')
+				elif not 2 <= len(ws) <= 3 or not set(ws) <= groups[th['group']] or not set(ws) <= set(d['targets']):
+					fail(f'{day}: theme {th["group"]} {ws}: not 2-3 of its words as targets')
+				elif sorted(w for w in d['targets'] if w in groups[th['group']]) != sorted(ws):
+					fail(f'{day}: theme {th["group"]}: recorded {ws}, the board has more of its words')
+			for w in d['targets']:
+				if d.get('easy') and w == h:
+					if w in gen.STOP or w in gen.NAMES: fail(f'{day}: headline {w} is on bonusonly.txt or names.txt')
+					parts = gen.split_compound(w)
+					if not parts or parts[0] not in d['targets'] or parts[2] not in d['targets']:
+						fail(f'{day}: headline {w} without its parts')
+					continue
+				if w in gen.STOP and not (sp and w in sp['words']): fail(f'{day}: {w} is on bonusonly.txt')   # a special day's list wins on its day
+				elif w in gen.DAYOUT: fail(f'{day}: {w} is on notondays.txt')
+				elif w not in gen.LEX: fail(f'{day}: {w} not in the lexicon')
+				elif w not in gen.TARGET: fail(f"{day}: {w} is no target now ({gen.why_not_target(w) or 'not a base form'})")
 	old = sum(1 for d in b['days'] if d['date'] < FROM)
 	print(f"{os.path.basename(fn)}: {len(b['days'])} days checked" + (f' ({old} as played: words reported only)' if old else ''))
 
@@ -202,34 +224,39 @@ for i in sorted(idx, key=lambda i: i['start']):
 			gap = (datetime.date.fromisoformat(d['date']) - datetime.date.fromisoformat(used[r])).days
 			if gap < gen.KN_GAP: print(f'note: {tag}: its rare word again after {gap} days'); notes += 1
 		used[r] = d['date']
-		if d['date'] >= FROM and not gen.rare_ok(r): fail(f'{tag}: {r} is no rare word by the rules (kopfnuss-words.txt)')
-		elif not gen.rare_gloss_ok(r, gloss.get(r)): fail(f'{tag}: {r} without a usable meaning in the gloss file')
-		edges = {tuple(e) for e in k['edges']}
-		if k['id'] != gen.board_id(k['letters'], edges): fail(f"{tag}: id is not the board's")
-		paths = {w: x['paths'] for w, x in k['targets'].items()}
-		# a Kopfnuss before the rules date stays as played: its targets came from the word lists of
-		# its day, so today's lists judge only the ones after it
-		ruled = d['date'] >= FROM
-		if ruled:
-			e2, t2, b2, nodes = gen.evaluate(k['letters'], edges, {r})
-			if set(t2) != set(k['targets']) or e2 != edges: fail(f'{tag}: targets or lines are not what the board traces')
-		else:
-			nodes = {i for ps in paths.values() for p in ps for i in p}
-		if len(nodes) < 16 or not 12 <= len(k['targets']) <= 16 or max(map(len, k['targets'])) < 7:
-			fail(f'{tag}: not a full board (16 letters, 12-16 targets, one of 7+)')
-		if not gen.KN_LINES <= len(edges) <= gen.KN_MAXLINES or gen.draft3(edges, paths) <= gen.KN_CAP:
-			fail(f'{tag}: not hard ({len(edges)} lines, expected {gen.draft3(edges, paths):.0f} s)')
-		if d['date'] >= FROM and gen.draft3(edges, paths) > gen.KN_TOP: fail(f'{tag}: too hard (expected {gen.draft3(edges, paths):.0f} s, over {gen.KN_TOP})')
-		odd = [w for w in k['targets'] if w != r and w not in gen.TARGET] if ruled else []
-		if odd: fail(f'{tag}: {len(odd)} targets beside the rare word are no targets now')
-		for w in list(k['targets']) + list(k['bonus']):
-			if gen.bad(w): fail(f'{tag}: a word matches disallow.txt or disallow-exact.txt')
-			if w not in gloss: fail(f"{tag}: {w} has no key in the gloss file (gen/gloss.py)")
-		if ruled and any(w in gen.STOP for w in k['targets']): fail(f'{tag}: a target is on bonusonly.txt')
-		if ruled and not odd:
-			off = gen.kn_words_off(k['targets'], r)
-			if off: fail(f'{tag}: not hard by its words ({off})')
-		if d['date'] >= FROM and not in_order(k): fail(f'{tag}: paths not in the order that shows the fewest lines (gen.py --repath)')
+		# a special day's Kopfnuss: its words targets (its rare word not), its rare word may be the day's own
+		sp = gen.special_of(d['date']) if d.get('special') else None
+		with gen.day_words(sp['words'] if sp else (), drop={r}):
+			if d['date'] >= FROM and not (gen.rare_ok(r) or sp and gen.special_rare_ok(r, sp)):
+				fail(f'{tag}: {r} is no rare word by the rules (kopfnuss-words.txt, or the special day\'s in specials.txt)')
+			elif not gen.rare_gloss_ok(r, gloss.get(r)): fail(f'{tag}: {r} without a usable meaning in the gloss file')
+			edges = {tuple(e) for e in k['edges']}
+			if k['id'] != gen.board_id(k['letters'], edges): fail(f"{tag}: id is not the board's")
+			paths = {w: x['paths'] for w, x in k['targets'].items()}
+			# a Kopfnuss before the rules date stays as played: its targets came from the word lists of
+			# its day, so today's lists judge only the ones after it
+			ruled = d['date'] >= FROM
+			if ruled:
+				e2, t2, b2, nodes = gen.evaluate(k['letters'], edges, {r})
+				if set(t2) != set(k['targets']) or e2 != edges: fail(f'{tag}: targets or lines are not what the board traces')
+			else:
+				nodes = {i for ps in paths.values() for p in ps for i in p}
+			if len(nodes) < 16 or not 12 <= len(k['targets']) <= 16 or max(map(len, k['targets'])) < 7:
+				fail(f'{tag}: not a full board (16 letters, 12-16 targets, one of 7+)')
+			if not gen.KN_LINES <= len(edges) <= gen.KN_MAXLINES or gen.draft3(edges, paths) <= gen.KN_CAP:
+				fail(f'{tag}: not hard ({len(edges)} lines, expected {gen.draft3(edges, paths):.0f} s)')
+			if d['date'] >= FROM and gen.draft3(edges, paths) > gen.KN_TOP: fail(f'{tag}: too hard (expected {gen.draft3(edges, paths):.0f} s, over {gen.KN_TOP})')
+			odd = [w for w in k['targets'] if w != r and w not in gen.TARGET] if ruled else []
+			if odd: fail(f'{tag}: {len(odd)} targets beside the rare word are no targets now')
+			for w in list(k['targets']) + list(k['bonus']):
+				if gen.bad(w): fail(f'{tag}: a word matches disallow.txt or disallow-exact.txt')
+				if w not in gloss: fail(f"{tag}: {w} has no key in the gloss file (gen/gloss.py)")
+			if ruled and any(w in gen.STOP and not (sp and w in sp['words']) for w in k['targets']): fail(f'{tag}: a target is on bonusonly.txt')
+			if ruled and not odd:
+				off = gen.kn_words_off(k['targets'], r)
+				if off: fail(f'{tag}: not hard by its words ({off})')
+			if d['date'] >= FROM and not in_order(k): fail(f'{tag}: paths not in the order that shows the fewest lines (gen.py --repath)')
+			if sp and len(set(sp['words']) & set(k['targets'])) < gen.KN_SPECIAL: fail(f"{tag}: fewer than {gen.KN_SPECIAL} of {sp['name']}'s words")
 	print(f"{i['file']}: {n} Kopfnüsse checked, {len({d['kn']['rare'] for d in b['days'] if d.get('kn')})} rare words")
 
 if notes: print(f"note: {notes} notes (targets of days as played that differ under today's rules; short gaps)")

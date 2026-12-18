@@ -169,9 +169,12 @@ const index = JSON.parse(readFileSync(join(REPO, 'puzzles/index.json'), 'utf8'))
 const DAYS = dayMap(index.batches.map(b => JSON.parse(readFileSync(join(REPO, 'puzzles', b.file), 'utf8'))));
 const LAST = [...DAYS.keys()].at(-1);
 const TODAY = '2026-12-20';
+/** a special day's name, '' on other days; the name Teilen gives a day ("Heiligabend 24.12.2026", "Do 03.12.2026") */
+const SPEC = date => DAYS.get(date)?.special?.name || '';
+const shareDay = date => (SPEC(date) ? `${SPEC(date)} ${longDate(date)}` : shortDay(date));
 /** the header's line under the name, full or short ("16.12."), as app.js makes it */
-const headLine = (date, kn, short) => `${kn ? 'Kopfnuss · ' : ''}${short ? dayMonth(date) : shortDay(date)}${date === TODAY ? '' : ' · Archiv'}`;
-const isHead = (t, date, kn) => t === headLine(date, kn, false) || t === headLine(date, kn, true);
+const headLine = (date, kn, short, plain = false) => `${kn ? 'Kopfnuss · ' : SPEC(date) && !plain ? SPEC(date) + ' · ' : ''}${short ? dayMonth(date) : shortDay(date)}${date === TODAY ? '' : ' · Archiv'}`;
+const isHead = (t, date, kn) => t === headLine(date, kn, false) || t === headLine(date, kn, true) || t === headLine(date, kn, true, true);
 /** the name alone on its line (or hidden, under 300 px), the day's line under it on one line */
 const headShape = page => page.evaluate(() => {
 	const n = document.querySelector('.nt h1').getBoundingClientRect(), d = document.getElementById('day'), r = d.getBoundingClientRect();
@@ -601,6 +604,7 @@ if (part('play')) {
 	const { ctx, page, errors } = await open({ ctx: { colorScheme: 'light', isMobile: true, hasTouch: true }, state: stateWith(), init: TOUCH });
 	let st = await W(page);
 	check(st && st.date === TODAY, 'play: today\'s puzzle by the Berlin date', st && st.date);
+	check(!!SPEC(TODAY) && await page.evaluate(() => getComputedStyle(document.getElementById('word'), '::before').content) === `"\u2605 ${SPEC(TODAY)} \u2605"`, 'play: today, a special day (4. Advent), its name in the empty word slot', SPEC(TODAY));
 	check((await txt(page, '#ctime')) === '0:00' && !st.startedAt, 'play: the clock waits for the start');
 	check(await vis(page, '#pausecard') && (await txt(page, '#pausecard b')) === 'Start' && !(await vis(page, '#board')), 'play: a new board is covered: "Start", the letters hidden');
 	await page.clock.runFor(5000);
@@ -655,6 +659,8 @@ if (part('play')) {
 	check((await W(page)).pausedBy === 'menu', 'play: opening a sheet pauses');
 	const cal = await calendar(page), days = cal.days.map(d => d.day);
 	check(cal.opened === monthGrid(TODAY.slice(0, 7)).title && days[0] === '2026-12-12' && days.at(-1) === TODAY && days.length === 9, 'play: the Archiv opens on today\'s month and holds the days reached only', `${cal.opened}: ${days.join(',')}`);
+	const stars = await page.$$eval('.cal .cd.spec', b => b.map(x => x.dataset.day));
+	check(stars.join() === days.filter(SPEC).join(), 'play: the Archiv stars the special days, only them', stars.join());
 	await page.click('[data-close]');
 	check(!(await W(page)).pausedBy, 'play: back from the sheet the game goes on by itself');
 	await page.reload();
@@ -673,8 +679,8 @@ if (part('play')) {
 	check(await page.evaluate(() => document.getElementById('eDet').hidden) && await vis(page, '#end [data-open="archive"]') && await vis(page, '#bShare') && await vis(page, '#bAgain') && (await txt(page, '#bAgain')) === 'Wiederholen' && (await page.getAttribute('#bShare', 'aria-label')) === 'Teilen' && !(await page.$('#bNext, #bKnSkip')), 'end: Details shut; Archiv, Wiederholen, Teilen (its icon), no Nächstes');
 	check(await page.evaluate(() => { const r = [...document.querySelectorAll('#end .btns.acts .btn')].map(b => b.getBoundingClientRect()); return r.length === 3 && r.every(x => Math.abs(x.top - r[0].top) < 1) && r[0].left < r[1].left && r[1].left < r[2].left; }), 'end: Archiv, Wiederholen and Teilen side by side on one line');
 	check(await vis(page, '#eKn') && (await txt(page, '#eKnDay')) === `vom ${longDate(TODAY)}` && (await txt(page, '#bKn')) === 'Kopfnuss spielen', 'end: the day\'s Kopfnuss card under them', await txt(page, '#eKn'));
-	check(await shares(page, 'ok') === `Wortnest ${shortDay(TODAY)}: ${await txt(page, '#eTime')}, 1 Tipp\n${'\u{1F7E9}'.repeat(words.length)} \u{1F4A1}\n${CANON}`, 'end: Teilen: the share sheet gets the day, the time, the hints and the public address (not the server it ran on)');
-	check(await shares(page, 'fail') === `Wortnest ${shortDay(TODAY)}: ${await txt(page, '#eTime')}, 1 Tipp\n${'\u{1F7E9}'.repeat(words.length)} \u{1F4A1}\n${CANON}` && (await txt(page, '#toast')) === 'Kopiert.', 'end: Teilen: the sheet fails, the text goes onto the clipboard, "Kopiert."');
+	check(await shares(page, 'ok') === `Wortnest ${shareDay(TODAY)}: ${await txt(page, '#eTime')}, 1 Tipp\n${'\u{1F7E9}'.repeat(words.length)} \u{1F4A1}\n${CANON}`, 'end: Teilen: the share sheet gets the day, the time, the hints and the public address (not the server it ran on)');
+	check(await shares(page, 'fail') === `Wortnest ${shareDay(TODAY)}: ${await txt(page, '#eTime')}, 1 Tipp\n${'\u{1F7E9}'.repeat(words.length)} \u{1F4A1}\n${CANON}` && (await txt(page, '#toast')) === 'Kopiert.', 'end: Teilen: the sheet fails, the text goes onto the clipboard, "Kopiert."');
 	check(await shares(page, 'abort') === '' && !(await vis(page, '#toast')), 'end: Teilen: the sheet closed by the player: nothing else');
 	await page.click('#bDetails');
 	const rows = await page.$$eval('#eWords tr', r => r.length - 1);
@@ -1720,7 +1726,7 @@ if (part('end')) {
 		await page.click('#bShare');
 		await page.waitForTimeout(50);
 		const out = await page.evaluate(() => window.__out);
-		check(out.startsWith(`Wortnest ${shortDay(TODAY)}: `) && (await txt(page, '#toast')) === 'Kopiert.' && !(await page.$('textarea')), 'end: Teilen without clipboard API: the whole text copied by the old way, "Kopiert.", the textarea gone', out.split('\n')[0]);
+		check(out.startsWith(`Wortnest ${shareDay(TODAY)}: `) && (await txt(page, '#toast')) === 'Kopiert.' && !(await page.$('textarea')), 'end: Teilen without clipboard API: the whole text copied by the old way, "Kopiert.", the textarea gone', out.split('\n')[0]);
 		await copy(false);
 		await page.click('#bShare');
 		await page.waitForTimeout(50);
@@ -1730,7 +1736,7 @@ if (part('end')) {
 		await page.click('[data-act="example"]');
 		check(await view(page) === 'intro', 'end: the example from the end screen');
 		await page.click('#bSkip');
-		check(await view(page) === 'end' && (await txt(page, '#day')) === shortDay(TODAY), 'end: … and back on the end screen', `${await view(page)} ${await txt(page, '#day')}`);
+		check(await view(page) === 'end' && isHead(await txt(page, '#day'), TODAY, false), 'end: … and back on the end screen', `${await view(page)} ${await txt(page, '#day')}`);
 		check(!errors.length, 'end: no errors in the console', errors.join(' | '));
 		await ctx.close();
 	}
@@ -2090,7 +2096,7 @@ if (part('kopfnuss')) {
 		check(JSON.stringify([s0, s1, s2, s3, s4]) === JSON.stringify([{ rare: true, cards: '', sel: rw }, { rare: false, cards: other, sel: other }, { rare: true, cards: '', sel: rw }, { rare: false, cards: '', sel: '' }, { rare: true, cards: '', sel: rw }]), `kopfnuss ${tag}: one explanation at a time: the rare word's selected first, another chip replaces it, the rare chip brings it back, a second tap shuts it`, JSON.stringify([s0, s1, s2, s3, s4]));
 		await page.click('#bDay');
 		await page.waitForTimeout(300);
-		check(await view(page) === 'end' && (await txt(page, '#day')) === shortDay(TODAY) && (await txt(page, '#eTiles .st:nth-child(3)')) === streakTile, `kopfnuss ${tag}: back on the day's end, the streak as before`, `${streakTile} / ${await txt(page, '#eTiles .st:nth-child(3)')}`);
+		check(await view(page) === 'end' && isHead(await txt(page, '#day'), TODAY, false) && (await txt(page, '#eTiles .st:nth-child(3)')) === streakTile, `kopfnuss ${tag}: back on the day's end, the streak as before`, `${streakTile} / ${await txt(page, '#eTiles .st:nth-child(3)')}`);
 		check((await txt(page, '#eKnText')) === `Gelöst in ${fmt(s.ms)}.` && (await txt(page, '#bKn')) === 'Ansehen', `kopfnuss ${tag}: the card says solved, "Ansehen"`, await txt(page, '#eKn'));
 		await page.click('#bKn');
 		await page.waitForTimeout(300);

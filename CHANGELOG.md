@@ -9,6 +9,8 @@ that are not released yet collect under "Unreleased".
 
 ## 2.6 - 2026-12-18
 
+- Holidays, the Advent Sundays and a few fun days have a puzzle of their own from 2026-12-20: the
+  day's name above the board, more of its words to find, a Kopfnuss of the day, a star in the Archiv.
 - Puzzles from 2026-12-19 show fewer lines: a word that can be traced in more than one way shows the
   way that needs the fewest lines, so finding a word frees lines no other word needs.
 - Loan words from far-off languages or from English, and German words hardly anyone uses, are bonus

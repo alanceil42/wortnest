@@ -44,6 +44,8 @@ let ST = loadState();
 let DAYS = new Map();	// date -> puzzle
 let BYID = new Map();	// puzzle id -> puzzle
 let TODAY = berlinDate();
+/** a special day's name ("Heiligabend"), '' on other days */
+const SPECIAL = date => DAYS.get(date)?.special?.name || '';
 let G = null;	// the game on the board
 let day = null;	// its puzzle
 let endG = null;	// what the end screen shows
@@ -325,20 +327,22 @@ function showView(v) {
 	if (v !== 'end') endG = null;
 	offerUpdate();
 }
-/** the line under the name: "Mi 16.12.2026", "Kopfnuss · Mi 16.12.2026", " · Archiv" after an older
- * day's; short, the date is "16.12." */
-const dayLine = (date, kopfnuss, short) => `${kopfnuss ? 'Kopfnuss · ' : ''}${short ? dayMonth(date) : shortDay(date)}${date === TODAY ? '' : ' · Archiv'}`;
-/** a day's line, full and short, for setDay */
-const dayLabel = (date, kopfnuss = false) => [dayLine(date, kopfnuss, false), dayLine(date, kopfnuss, true)];
+/** the line under the name: "Mi 16.12.2026", "Kopfnuss · Mi 16.12.2026", "Heiligabend · Do 24.12.2026"
+ * on a special day, " · Archiv" after an older day's; short, the date is "16.12." */
+const dayLine = (date, kopfnuss, short, plain = false) => `${kopfnuss ? 'Kopfnuss · ' : SPECIAL(date) && !plain ? SPECIAL(date) + ' · ' : ''}${short ? dayMonth(date) : shortDay(date)}${date === TODAY ? '' : ' · Archiv'}`;
+/** a day's line, full and short, for setDay; a special day's last without its name ("20.12."), which
+ * the empty word slot shows anyway */
+const dayLabel = (date, kopfnuss = false) => [dayLine(date, kopfnuss, false), dayLine(date, kopfnuss, true), dayLine(date, kopfnuss, true, true)];
 /** the header's line for a board: its day's, a Kopfnuss's with "Kopfnuss · " before it */
 const boardLabel = p => dayLabel(p.date, !!p.kopfnuss);
 let dayText = ['', ''];
-/** the header's line under the name: a text, or [full, short] (dayLabel) */
+/** the header's line under the name: a text, or [full, short, ...] (dayLabel), the first that fits */
 function setDay(label) {
-	dayText = Array.isArray(label) ? label : [label, label];
+	dayText = Array.isArray(label) ? label : [label];
 	fitDay();
 }
-/** the line stays one line under the name: where the full one would take two, the short one */
+/** the line stays one line under the name: where the full one would take two, the short one (then
+ * the next, the last one in any case) */
 function fitDay() {
 	const el = $('day');
 	const put = text => {
@@ -347,17 +351,19 @@ function fitDay() {
 		const parts = text.split(/(?<=\d\d\.\d\d\.)(?=\d{4})/);
 		el.replaceChildren(...parts.flatMap((t, i) => (i ? [document.createElement('wbr'), t] : [t])));
 	};
-	const [full, short] = dayText;
-	if (short === full) { put(full); return; }
+	const texts = dayText.filter((t, i) => t !== dayText[i - 1]);
 	// measured as plain text on one line, to the fraction of a pixel: Chrome breaks at a <wbr> even
 	// under nowrap, and a whole-pixel scrollWidth misses a line a third of a pixel too wide
-	el.textContent = full;
-	el.style.whiteSpace = 'nowrap';
-	const r = document.createRange();
-	r.selectNodeContents(el);
-	const long = r.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.01;
-	el.style.whiteSpace = '';
-	put(long ? short : full);
+	const fits = text => {
+		el.textContent = text;
+		el.style.whiteSpace = 'nowrap';
+		const r = document.createRange();
+		r.selectNodeContents(el);
+		const ok = r.getBoundingClientRect().width <= el.getBoundingClientRect().width + 0.01;
+		el.style.whiteSpace = '';
+		return ok;
+	};
+	put(texts.slice(0, -1).find(fits) ?? texts.at(-1));
 }
 
 // ---------- opening a day ----------
@@ -375,6 +381,8 @@ function openPuzzle(p, { fresh = false } = {}) {
 	if (G && G.puzzle !== p.id) leaveGame();
 	day = p;
 	setDay(boardLabel(p));
+	// a special day's name in the empty word slot ("★ Heiligabend ★", app.css), until a word is traced
+	{ const sp = !p.kopfnuss && SPECIAL(p.date); $('word').dataset.spec = sp ? `★ ${sp} ★` : ''; document.documentElement.classList.toggle('special', !!sp); }
 	const snap = ST.current[p.id];
 	const solve = ST.solves[p.id];
 	if (!fresh && snap) {
@@ -764,7 +772,7 @@ $('bDay').addEventListener('click', e => { const d = $('bDay').dataset.date; if 
 $('bShare').addEventListener('click', () => busy($('bShare'), share));
 async function share() {
 	const e = endG; if (!e || e.replay) return;
-	const text = shareText({ date: e.date, kopfnuss: !!e.p.kopfnuss, ms: e.final, hints: e.hints, words: e.found.length, hideTime: ST.settings.hideTime, url: shareUrl(document.querySelector('link[rel="canonical"]')?.href, location.href) });
+	const text = shareText({ special: e.p.kopfnuss ? '' : SPECIAL(e.date), date: e.date, kopfnuss: !!e.p.kopfnuss, ms: e.final, hints: e.hints, words: e.found.length, hideTime: ST.settings.hideTime, url: shareUrl(document.querySelector('link[rel="canonical"]')?.href, location.href) });
 	if (matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function') {
 		try { await navigator.share({ text }); return; } catch (err) {
 			if (err && err.name === 'AbortError') return;	// closed by the player
@@ -903,8 +911,8 @@ function monthHtml(months) {
 		// what the list said: the time (unless hidden), a Kopfnuss begun
 		const solved = x => (ST.settings.hideTime ? 'gelöst' : `gelöst in ${fmt(x.ms)}`);
 		const kc = k && !ks && ST.current[k.id];
-		const label = `${spokenDay(d)}: ${s ? solved(s) : st}${ks ? `, Kopfnuss ${solved(ks)}` : kc && kc.startedAt ? ', Kopfnuss angefangen' : ''}`;
-		return `<button class="cd${s ? ' ok' : ''}${st === 'offen' ? ' open' : ''}${cur}" type="button" data-day="${d}" aria-label="${esc(label)}"${cur ? ' aria-current="date"' : ''}><span class="cn"></span>${n}</button>`;
+		const label = `${spokenDay(d)}${SPECIAL(d) ? `, ${SPECIAL(d)}` : ''}: ${s ? solved(s) : st}${ks ? `, Kopfnuss ${solved(ks)}` : kc && kc.startedAt ? ', Kopfnuss angefangen' : ''}`;
+		return `<button class="cd${SPECIAL(d) ? ' spec' : ''}${s ? ' ok' : ''}${st === 'offen' ? ' open' : ''}${cur}" type="button" data-day="${d}" aria-label="${esc(label)}"${cur ? ' aria-current="date"' : ''}><span class="cn"></span>${n}</button>`;
 	};
 	const grid = cells.map(cell).join('');
 	const sum = [solvedN && `${solvedN} ${plural(solvedN, 'Tag', 'Tage')} gelöst`, startedN && `${startedN} angefangen`, knN && `${knN} ${plural(knN, 'Kopfnuss', 'Kopfnüsse')}`].filter(Boolean).join(', ');
