@@ -61,6 +61,11 @@
 #   holidays and a few fun days get a board of SPECIAL_T words of their own list, the day's name shown;
 #   their words are targets that day only; their Kopfnuss has KN_SPECIAL of them and, where the list
 #   names one, a rare word of the day
+# 2.7: no target on both boards of a date (kn_apart, from KN_APART_FROM): a word found on the day came
+#   back in its Kopfnuss; --kopfnuss after its plan sends a day whose board took one to --kopfnuss-redo
+# 2.7: the short common words come back less on days (REIS on 39 days a year): a normal board scores
+#   DAY_REPEAT less for each target of the DAY_RECENT days before it, picked from its first DAY_NPICK boards;
+#   --redo takes its normal days one by one in date order, each seeing the ones before
 # 0.2.4: --rebonus: a list change that only adds bonus words refreshes every day's bonus list in
 #   place (boards and ids unchanged); --redo alone left them on the days it didn't touch
 #
@@ -89,6 +94,14 @@ import argparse, datetime, hashlib, itertools, json, math, os, random, re, sys, 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAX_TRIES = int(os.environ.get('MAX_TRIES', 20000))  # board attempts per board (no wall time: a seed always gives the same board)
 DAY_PICK = int(os.environ.get('DAY_PICK', 6))   # of so many boards that keep the rules the best by score() is taken
+# a normal board (no headline, not special): of DAY_NPICK (in DAY_NPICK / DAY_PICK times the tries) the best by score() less
+# DAY_REPEAT for each target that was a target on one of the DAY_RECENT days before. The 247 normal days from 2026-12-22
+# redone so: a target again within 30 days 1,308 -> 479 times, the commonest on 39 -> 18 days, distinct targets 1,839 ->
+# 2,083 (all days of the year from then), the score and lines alike. Measured before: a hard rule (no recent target) left 31 days without a clean board, a weight of 30 made the
+# days easier for little more, 6 boards to pick from half the gain
+DAY_NPICK = int(os.environ.get('DAY_NPICK', 96))
+DAY_REPEAT = 10
+DAY_RECENT = 30
 N = 4
 GEN = 'g4'
 MIN_GAP = 28         # days before a theme group comes back (a seasonal one: SEASON_GAP)
@@ -771,19 +784,22 @@ def day_check(v, score_said, letters, edges, avoid, pairs):
 	}
 
 
-def day_search(days, avoid=frozenset(), pairs=frozenset(), jobs=1):
+def day_search(days, avoid=frozenset(), pairs=frozenset(), jobs=1, recent=None):
 	"""{key: (board or None, tries, kept)} for days {key: [variant, ...]}: the variants are tried in turn
 	until one has a board. A variant (seed, group, headline or None, words to place, own words or ()):
 	2 or 3 words of the group (name, window, words) as targets, an easy board's headline placed first; a
 	special day's (own words given) SPECIAL_T, its words targets by day_words. avoid: headlines
 	already used (all batches); pairs: theme-word pairs already used. Of the first DAY_PICK boards in
-	MAX_TRIES tries that keep a day's rules the best by score(). The search is day.rs's, in jobs threads."""
+	MAX_TRIES tries that keep a day's rules the best by score(); a normal board (no headline, not special) of the
+	first DAY_NPICK by score() less DAY_REPEAT for each of its targets in recent[key] (day_recent). The search is
+	day.rs's, in jobs threads."""
 	fam = {}
 	f = lambda w: fam.setdefault(family(w), len(fam))
 	dash = lambda ws: ','.join(ws) or '-'
 	rules = {'maxlines': DAY_LINES, 'busy': DAY_BUSY, 'cap': HARD_CAP, 'corew': CORE_W, 'corecap': CORE_CAP,
 		'pick': DAY_PICK, 'probe': EASY_PROBE, 'fill': DAY_FILL, 'threads': jobs, 'smin': SPECIAL_T[0], 'smax': SPECIAL_T[1],
-		'sown': SPECIAL_OWN, 'slines': SPECIAL_LINES, 'sfloor': SPECIAL_FLOOR, 'sthemew': SPECIAL_THEMEW}
+		'sown': SPECIAL_OWN, 'slines': SPECIAL_LINES, 'sfloor': SPECIAL_FLOOR, 'sthemew': SPECIAL_THEMEW,
+		'npick': DAY_NPICK, 'repeatw': DAY_REPEAT}
 	text = [f'o {k} {v}' for k, v in rules.items()] + [f't {w} {f(w)}' for w in sorted(TARGET - DAYOUT)]
 	text += [f'b {w}' for w in sorted(LEX) if w not in TARGET or w in DAYOUT] + [f'p {w}' for w in POOL for _ in range(KNOWN_PICK if w in KNOWN else 1)]
 	text += [f'a {w}' for w in sorted(avoid)] + [f'x {a} {b}' for a, b in sorted(pairs)]
@@ -793,8 +809,10 @@ def day_search(days, avoid=frozenset(), pairs=frozenset(), jobs=1):
 		for i, k in enumerate(keys):
 			if k not in todo: continue
 			ask.append(f'd {i}')
+			if (recent or {}).get(k): ask.append(f"r {','.join(sorted(recent[k]))}")
 			for seed, (name, _, words), head, put, own in todo[k]:
-				ask.append(f"v {seed} {MAX_TRIES} {head or '-'} {f(head) if head else 0} {dash(split_compound(head)[::2] if head else [])} "
+				tries = MAX_TRIES if head or own else MAX_TRIES * DAY_NPICK // DAY_PICK
+				ask.append(f"v {seed} {tries} {head or '-'} {f(head) if head else 0} {dash(split_compound(head)[::2] if head else [])} "
 					f"{dash([w for w in words if w not in DAYOUT])} {dash([w for w in put if w not in DAYOUT])} {dash(own)}")
 		for kind, i, *r in rust_lines('day', text + ask):
 			k = keys[int(i)]
@@ -807,11 +825,17 @@ def day_search(days, avoid=frozenset(), pairs=frozenset(), jobs=1):
 	return res
 
 
-def board(seed, group, avoid=frozenset(), pairs=frozenset(), headline=None, place_words=None):
+def board(seed, group, avoid=frozenset(), pairs=frozenset(), headline=None, place_words=None, recent=frozenset()):
 	"""one day board (day_search): (board or None, tries, kept, seconds)"""
 	t0 = time.time()
-	b, tries, kept = day_search({0: [(seed, group, headline, place_words or group[2], ())]}, avoid, pairs)[0]
+	b, tries, kept = day_search({0: [(seed, group, headline, place_words or group[2], ())]}, avoid, pairs, recent={0: recent})[0]
 	return b, tries, kept, time.time() - t0
+
+
+def day_recent(days, date):
+	"""the targets of the days (batch entries) within DAY_RECENT days before date"""
+	day = datetime.date.fromisoformat(str(date))
+	return {w for d in days if 0 < (day - datetime.date.fromisoformat(d['date'])).days <= DAY_RECENT for w in d['targets']}
 
 
 HEADZ = {}   # an easy board's headline: its wordfreq Zipf (the lexicon stops at 12 letters)
@@ -1005,25 +1029,32 @@ def redo(a, dates):
 			f"{' '.join(b['theme']['words'])}] {len(b['targets'])} targets | "
 			+ ' '.join(sorted(b['targets'], key=lambda w: (-len(w), w))), flush=True)
 
+	# a normal board's pick depends on the days before it (day_recent): with DAY_REPEAT the days go one by one
+	# in date order, each seeing every day settled before it; else in rounds, all at once
+	every = lambda: [d for _, b in all_b for d in b['days']]
 	todo, rnd = [i for i in idx if i not in special], 0
 	while todo:
 		rnd += 1
-		done = day_search({i: redo_variants(batch, old[i], avoid, longs) for i in todo}, frozenset(avoid), frozenset(pairs), a.jobs)
+		part = todo[:1] if DAY_REPEAT else todo
+		done = day_search({i: redo_variants(batch, old[i], avoid, longs) for i in part}, frozenset(avoid), frozenset(pairs), a.jobs,
+			{i: day_recent(every(), old[i]['date']) for i in part} if DAY_REPEAT else None)
 		nxt = []
-		for i in todo:
+		for i in part:
 			b, d = done[i][0], old[i]
 			if not b: sys.exit(f"{d['date']}: no board for the redo")
 			if clashes(b, avoid, pairs): nxt.append(i); continue
 			settle(i, b)
-		print(f'round {rnd}: {len(todo)} days, {len(nxt)} to the next round (a headline or theme pair taken)', flush=True)
-		if len(nxt) == len(todo): sys.exit(f'gen.py --redo: round {rnd} settled no day')
-		todo = nxt
+		if len(part) > 1: print(f'round {rnd}: {len(part)} days, {len(nxt)} to the next round (a headline or theme pair taken)', flush=True)
+		if len(nxt) == len(part): sys.exit(f'gen.py --redo: round {rnd} settled no day')
+		todo = nxt + todo[len(part):]
 	for i in sorted(special):
 		b = special_board(redo_seed(batch, old[i]), special[i], old[i]['date'], avoid, sdays, a.jobs)
 		if not b: sys.exit(f"{old[i]['date']}: no board for {special[i]['name']}")
 		settle(i, b)
 	write_json(os.path.join(a.out, fn), batch, separators=(',', ':'))
 	print('wrote', fn, flush=True)
+	clash = [batch['days'][i]['date'] for i in idx if batch['days'][i].get('kn') and set(batch['days'][i]['kn']['targets']) & kn_apart(batch['days'][i])]
+	if clash: print(f"a Kopfnuss takes a target of its new day on {', '.join(clash)}: gen.py --kopfnuss-redo them", flush=True)
 	glosses(a, [fn])
 
 
@@ -1059,6 +1090,9 @@ KN_KEEP = 5          # the boards nearest the aim kn.rs hands back for a word: t
 # Kopfnüsse, SARI in 44)
 KN_RECENT = int(os.environ.get('KN_RECENT', 30))
 KN_REPEAT = float(os.environ.get('KN_REPEAT', 0.05))
+# a Kopfnuss takes no target of its own day's board (from KN_APART_FROM; before it they stay as played: 28 of 340
+# dates from 2026-12-21 had one, a special day's words or a reversed pair such as EBER and REBE)
+KN_APART_FROM = os.environ.get('KN_APART_FROM', '2026-12-22')
 KN_RESEED = 3        # --kopfnuss-redo: a day without a board tries so many more seeds
 KN_SPECIAL = 2       # a special day's Kopfnuss: at least so many of its words as targets
 KN_SPECIAL_SEEDS = 12  # ... and so many seeds a word: the day's rare word is worth more tries (MYRRHE: the tenth)
@@ -1118,13 +1152,13 @@ def kn_words_off(targets, rare):
 	return None
 
 
-def kn_check(rare, seed, letters, edges, theme=()):
+def kn_check(rare, seed, letters, edges, theme=(), apart=()):
 	"""the Kopfnuss of a board kn.rs found, by this file's own evaluate() and draft3(); None when a rule
 	fails here. A board that traces to other lines or targets than kn.rs said is an error. theme: a
-	special day's words, KN_SPECIAL of them targets"""
+	special day's words, KN_SPECIAL of them targets; apart: words that may not be targets (kn_apart)"""
 	e2, targets, bonus, nodes = evaluate(letters, edges, {rare})
 	if e2 != edges or rare not in targets or len(nodes) < N * N or not 12 <= len(targets) <= 16 \
-		or theme and len(set(theme) & set(targets)) < KN_SPECIAL:
+		or theme and len(set(theme) & set(targets)) < KN_SPECIAL or set(apart) & set(targets):
 		sys.exit(f'gen.py: kn.rs and evaluate() disagree on a board (seed {seed})')
 	if max(len(w) for w in targets) < 7 or not KN_LINES <= len(edges) <= KN_MAXLINES: return None
 	# a target with several paths: draft3 takes the first, which may be another one than in kn.rs
@@ -1139,12 +1173,13 @@ def kn_check(rare, seed, letters, edges, theme=()):
 	}
 
 
-def kn_search(todo, jobs=1, recent=None, theme=()):
+def kn_search(todo, jobs=1, recent=None, theme=(), apart=None):
 	"""{(rare, seed): board or None}: of KN_TRIES tries per (rare word, seed) the board with its mean
 	Zipf nearest to KN_AIM, KN_REPEAT further for each of recent[(rare, seed)] on it, that keeps the rules: 12-16 targets (every target word of the lexicon on it, and rare), all
 	16 letters, one target of 7+, KN_LINES to KN_MAXLINES lines, the page's expected time over KN_CAP and at most KN_TOP,
 	and kn_words_off's; theme: a special day's words, KN_SPECIAL of them placed first and targets (its
-	words targets by day_words). The search is kn.rs's, in jobs threads; each board is checked here."""
+	words targets by day_words); apart[(rare, seed)]: words that may not be targets on it (kn_apart). The search
+	is kn.rs's, in jobs threads; each board is checked here."""
 	if not todo: return {}
 	z = lambda w: round(100 * LEX[w][0])
 	pool = sorted(w for w in TARGET if 4 <= len(w) <= 9 and KN_FILL_LO <= LEX[w][0] < KN_FILL)
@@ -1153,12 +1188,14 @@ def kn_search(todo, jobs=1, recent=None, theme=()):
 	text = [f'o {k} {v}' for k, v in rules.items()] + [f't {w} {z(w)}' for w in sorted(TARGET)]
 	th = ','.join(w for w in theme if w in TARGET) or '-'
 	text += [f'p {w}' for w in pool] + [f's {w}' for w in pool if len(w) >= 7]
-	text += [f"r {w} {s} {KN_TRIES} {','.join(sorted((recent or {}).get((w, s), ()))) or '-'} {th} {KN_SPECIAL if theme else 0}" for w, s in todo]
+	lst = lambda ws: ','.join(sorted(ws)) or '-'
+	text += [f"r {w} {s} {KN_TRIES} {lst((recent or {}).get((w, s), ()))} {th} {KN_SPECIAL if theme else 0} {lst((apart or {}).get((w, s), ()))}"
+		for w, s in todo]
 	res = {}
 	for kind, rare, seed, *f in rust_lines('kn', text):
 		key = (rare, int(seed))
 		if kind == 'b':
-			if not res.get(key): res[key] = kn_check(rare, int(seed), list(f[2]), edge_set(f[3]), theme)
+			if not res.get(key): res[key] = kn_check(rare, int(seed), list(f[2]), edge_set(f[3]), theme, (apart or {}).get(key, ()))
 		else:
 			b = res.setdefault(key, None)
 			print(f"{rare}: " + (f"mean Zipf {kn_mean(b['targets'], rare):.2f}" if b else 'no board by the rules'), flush=True)
@@ -1176,15 +1213,17 @@ def special_rare_ok(w, sp):
 
 def kn_special(batch, d, sp, fallback, jobs, recent, redo=0, meanings=None):
 	"""a special day's Kopfnuss: a rare word of its list (the first with a meaning and a board), else
-	fallback (the planned one), KN_SPECIAL of the day's words on it; KN_SPECIAL_SEEDS seeds a word. None
-	when no word gives one"""
+	fallback (the planned one), KN_SPECIAL of the day's words on it, none of its day's targets (kn_apart: so
+	the day's words the day's board left); KN_SPECIAL_SEEDS seeds a word. None when no word gives one"""
+	apart = kn_apart(d)
+	theme = [w for w in sp['words'] if w not in apart]
 	cand = [w for w in sp['rare'] if special_rare_ok(w, sp)]
 	ok = meanings if meanings is not None else rare_meanings(cand, DATA)
 	for w in [w for w in cand if w in ok] + ([fallback] if fallback else []):
 		for r in range(redo + 1, redo + KN_SPECIAL_SEEDS + 1):
 			seed = kn_seed(batch, f"{w}@{d['date']}", 1, r)
 			with day_words(sp['words'], drop={w}):
-				b = kn_search([(w, seed)], jobs, {(w, seed): recent}, theme=sp['words'])[(w, seed)]
+				b = kn_search([(w, seed)], jobs, {(w, seed): recent}, theme=theme, apart={(w, seed): apart})[(w, seed)]
 			if b: b['redo'] = r; return b
 	return None
 
@@ -1286,10 +1325,15 @@ def kopfnuss(a):
 			w = d['kn']['rare']
 		if since is not None and since < KN_GAP: short.append(f'{date} {w} {since}')
 		print(kn_line(d), flush=True)
+	# a board is made for its rare word and use, before the plan settles which day it goes to: one that took a
+	# target of that day's board is made anew for its day
+	clash = [d['date'] for d in todo if set(d['kn']['targets']) & kn_apart(d)]
 	write_json(os.path.join(a.out, fn), batch, separators=(',', ':'))
 	print(f"wrote {fn}: {len(todo)} Kopfnüsse, {len({w for _, w, _, _ in plan})} rare words, "
-		f"{len(dead)} without a board; gaps under {KN_GAP} days: {', '.join(short) or 'none'}", flush=True)
-	glosses(a, [fn])
+		f"{len(dead)} without a board; gaps under {KN_GAP} days: {', '.join(short) or 'none'}"
+		f"; a target of its day on {len(clash)}", flush=True)
+	if clash: kopfnuss_redo(a, clash)
+	else: glosses(a, [fn])
 
 
 def kn_recent(days, date, skip=()):
@@ -1299,6 +1343,11 @@ def kn_recent(days, date, skip=()):
 	lo, hi = str(day - datetime.timedelta(days=KN_RECENT)), str(day + datetime.timedelta(days=KN_RECENT))
 	return {w for d in days if lo <= d['date'] <= hi and d['date'] != date and d['date'] not in skip and d.get('kn')
 		for w in d['kn']['targets'] if w != d['kn']['rare']}
+
+
+def kn_apart(d):
+	"""the words a day's Kopfnuss may not have as targets: its day's targets (from KN_APART_FROM on)"""
+	return set(d['targets']) if d['date'] >= KN_APART_FROM else set()
 
 
 def kopfnuss_redo(a, dates):
@@ -1337,7 +1386,8 @@ def kopfnuss_redo(a, dates):
 			rnd += 1
 			part, pending = todo[:max(1, a.jobs)], {d['date'] for d, *_ in todo}
 			recent = {(k['rare'], kn_seed(batch, k['rare'], n, r)): kn_recent(batch['days'], d['date'], pending) for d, k, n, r in part}
-			res = kn_search(list(recent), a.jobs, recent)
+			apart = {(k['rare'], kn_seed(batch, k['rare'], n, r)): kn_apart(d) for d, k, n, r in part}
+			res = kn_search(list(recent), a.jobs, recent, apart=apart)
 			taken, later = {}, []
 			for d, k, n, r in part:
 				key = k['rare'], kn_seed(batch, k['rare'], n, r)
@@ -1458,7 +1508,7 @@ def main():
 	os.makedirs(a.out, exist_ok=True)
 	# earlier batches: cut at our start (their days from here on are replaced), and what
 	# they used: headlines, theme pairs, when each group came last
-	avoid, pairs, last, sdays = set(), set(), {}, []
+	avoid, pairs, last, sdays, before = set(), set(), {}, [], []
 	for fn, b in batches(a.out):
 		if fn == name: continue
 		if b['start'] >= str(start):
@@ -1468,6 +1518,7 @@ def main():
 			print(f'{fn}: cut to {len(keep)} days (was {len(b["days"])}), the rest is replaced', flush=True)
 			b['days'] = keep
 			write_json(os.path.join(a.out, fn), b, separators=(',', ':'))
+		before += keep
 		for d in keep:
 			avoid.add(d['headline'])
 			th = d.get('theme')
@@ -1521,7 +1572,7 @@ def main():
 		for g in groups:
 			if b: break
 			for s2 in range(seed, seed + 3):
-				b, tries, kept, dt = board(s2, g, avoid, pairs)
+				b, tries, kept, dt = board(s2, g, avoid, pairs, recent=day_recent(before + days, day))
 				if b: break
 			if not b: print(f'{day}: group {g[0]} gave no board', flush=True)
 		if not b: sys.exit(f'{day}: no board in any group')
