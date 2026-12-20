@@ -12,6 +12,7 @@
 # - from gen/rules-from.txt's date on: at most gen.DAY_LINES lines a day and gen.DAY_BUSY at one letter, no
 #   notondays.txt word as a day's target, every Kopfnuss hard by its words (gen.kn_words_off), every
 #   board's paths in gen.order_paths()'s order (the page shows a target's first path only)
+# - from gen.KN_APART_FROM on, no Kopfnuss target (its rare word aside) is a target of its day's board
 # - days before gen/rules-from.txt's date were made under older rules and stay as played: their
 #   dates, headlines and theme pairs are checked, their words only reported (their Kopfnüsse's
 #   targets not at all: their id, size and hardness are checked)
@@ -257,6 +258,8 @@ for i in sorted(idx, key=lambda i: i['start']):
 				if off: fail(f'{tag}: not hard by its words ({off})')
 			if d['date'] >= FROM and not in_order(k): fail(f'{tag}: paths not in the order that shows the fewest lines (gen.py --repath)')
 			if sp and len(set(sp['words']) & set(k['targets'])) < gen.KN_SPECIAL: fail(f"{tag}: fewer than {gen.KN_SPECIAL} of {sp['name']}'s words")
+			both = (set(k['targets']) - {r}) & gen.kn_apart(d)
+			if both: fail(f"{tag}: {len(both)} targets of its day's board too (gen.py --kopfnuss-redo)")
 	print(f"{i['file']}: {n} Kopfnüsse checked, {len({d['kn']['rare'] for d in b['days'] if d.get('kn')})} rare words")
 
 if notes: print(f"note: {notes} notes (targets of days as played that differ under today's rules; short gaps)")

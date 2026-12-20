@@ -61,6 +61,8 @@
 #   holidays and a few fun days get a board of SPECIAL_T words of their own list, the day's name shown;
 #   their words are targets that day only; their Kopfnuss has KN_SPECIAL of them and, where the list
 #   names one, a rare word of the day
+# 2.7: no target on both boards of a date (kn_apart, from KN_APART_FROM): a word found on the day came
+#   back in its Kopfnuss; --kopfnuss after its plan sends a day whose board took one to --kopfnuss-redo
 # 0.2.4: --rebonus: a list change that only adds bonus words refreshes every day's bonus list in
 #   place (boards and ids unchanged); --redo alone left them on the days it didn't touch
 #
@@ -1059,6 +1061,9 @@ KN_KEEP = 5          # the boards nearest the aim kn.rs hands back for a word: t
 # Kopfnüsse, SARI in 44)
 KN_RECENT = int(os.environ.get('KN_RECENT', 30))
 KN_REPEAT = float(os.environ.get('KN_REPEAT', 0.05))
+# a Kopfnuss takes no target of its own day's board (from KN_APART_FROM; before it they stay as played: 28 of 340
+# dates from 2026-12-21 had one, a special day's words or a reversed pair such as EBER and REBE)
+KN_APART_FROM = os.environ.get('KN_APART_FROM', '2026-12-22')
 KN_RESEED = 3        # --kopfnuss-redo: a day without a board tries so many more seeds
 KN_SPECIAL = 2       # a special day's Kopfnuss: at least so many of its words as targets
 KN_SPECIAL_SEEDS = 12  # ... and so many seeds a word: the day's rare word is worth more tries (MYRRHE: the tenth)
@@ -1118,13 +1123,13 @@ def kn_words_off(targets, rare):
 	return None
 
 
-def kn_check(rare, seed, letters, edges, theme=()):
+def kn_check(rare, seed, letters, edges, theme=(), apart=()):
 	"""the Kopfnuss of a board kn.rs found, by this file's own evaluate() and draft3(); None when a rule
 	fails here. A board that traces to other lines or targets than kn.rs said is an error. theme: a
-	special day's words, KN_SPECIAL of them targets"""
+	special day's words, KN_SPECIAL of them targets; apart: words that may not be targets (kn_apart)"""
 	e2, targets, bonus, nodes = evaluate(letters, edges, {rare})
 	if e2 != edges or rare not in targets or len(nodes) < N * N or not 12 <= len(targets) <= 16 \
-		or theme and len(set(theme) & set(targets)) < KN_SPECIAL:
+		or theme and len(set(theme) & set(targets)) < KN_SPECIAL or set(apart) & set(targets):
 		sys.exit(f'gen.py: kn.rs and evaluate() disagree on a board (seed {seed})')
 	if max(len(w) for w in targets) < 7 or not KN_LINES <= len(edges) <= KN_MAXLINES: return None
 	# a target with several paths: draft3 takes the first, which may be another one than in kn.rs
@@ -1139,12 +1144,13 @@ def kn_check(rare, seed, letters, edges, theme=()):
 	}
 
 
-def kn_search(todo, jobs=1, recent=None, theme=()):
+def kn_search(todo, jobs=1, recent=None, theme=(), apart=None):
 	"""{(rare, seed): board or None}: of KN_TRIES tries per (rare word, seed) the board with its mean
 	Zipf nearest to KN_AIM, KN_REPEAT further for each of recent[(rare, seed)] on it, that keeps the rules: 12-16 targets (every target word of the lexicon on it, and rare), all
 	16 letters, one target of 7+, KN_LINES to KN_MAXLINES lines, the page's expected time over KN_CAP and at most KN_TOP,
 	and kn_words_off's; theme: a special day's words, KN_SPECIAL of them placed first and targets (its
-	words targets by day_words). The search is kn.rs's, in jobs threads; each board is checked here."""
+	words targets by day_words); apart[(rare, seed)]: words that may not be targets on it (kn_apart). The search
+	is kn.rs's, in jobs threads; each board is checked here."""
 	if not todo: return {}
 	z = lambda w: round(100 * LEX[w][0])
 	pool = sorted(w for w in TARGET if 4 <= len(w) <= 9 and KN_FILL_LO <= LEX[w][0] < KN_FILL)
@@ -1153,12 +1159,14 @@ def kn_search(todo, jobs=1, recent=None, theme=()):
 	text = [f'o {k} {v}' for k, v in rules.items()] + [f't {w} {z(w)}' for w in sorted(TARGET)]
 	th = ','.join(w for w in theme if w in TARGET) or '-'
 	text += [f'p {w}' for w in pool] + [f's {w}' for w in pool if len(w) >= 7]
-	text += [f"r {w} {s} {KN_TRIES} {','.join(sorted((recent or {}).get((w, s), ()))) or '-'} {th} {KN_SPECIAL if theme else 0}" for w, s in todo]
+	lst = lambda ws: ','.join(sorted(ws)) or '-'
+	text += [f"r {w} {s} {KN_TRIES} {lst((recent or {}).get((w, s), ()))} {th} {KN_SPECIAL if theme else 0} {lst((apart or {}).get((w, s), ()))}"
+		for w, s in todo]
 	res = {}
 	for kind, rare, seed, *f in rust_lines('kn', text):
 		key = (rare, int(seed))
 		if kind == 'b':
-			if not res.get(key): res[key] = kn_check(rare, int(seed), list(f[2]), edge_set(f[3]), theme)
+			if not res.get(key): res[key] = kn_check(rare, int(seed), list(f[2]), edge_set(f[3]), theme, (apart or {}).get(key, ()))
 		else:
 			b = res.setdefault(key, None)
 			print(f"{rare}: " + (f"mean Zipf {kn_mean(b['targets'], rare):.2f}" if b else 'no board by the rules'), flush=True)
@@ -1176,15 +1184,17 @@ def special_rare_ok(w, sp):
 
 def kn_special(batch, d, sp, fallback, jobs, recent, redo=0, meanings=None):
 	"""a special day's Kopfnuss: a rare word of its list (the first with a meaning and a board), else
-	fallback (the planned one), KN_SPECIAL of the day's words on it; KN_SPECIAL_SEEDS seeds a word. None
-	when no word gives one"""
+	fallback (the planned one), KN_SPECIAL of the day's words on it, none of its day's targets (kn_apart: so
+	the day's words the day's board left); KN_SPECIAL_SEEDS seeds a word. None when no word gives one"""
+	apart = kn_apart(d)
+	theme = [w for w in sp['words'] if w not in apart]
 	cand = [w for w in sp['rare'] if special_rare_ok(w, sp)]
 	ok = meanings if meanings is not None else rare_meanings(cand, DATA)
 	for w in [w for w in cand if w in ok] + ([fallback] if fallback else []):
 		for r in range(redo + 1, redo + KN_SPECIAL_SEEDS + 1):
 			seed = kn_seed(batch, f"{w}@{d['date']}", 1, r)
 			with day_words(sp['words'], drop={w}):
-				b = kn_search([(w, seed)], jobs, {(w, seed): recent}, theme=sp['words'])[(w, seed)]
+				b = kn_search([(w, seed)], jobs, {(w, seed): recent}, theme=theme, apart={(w, seed): apart})[(w, seed)]
 			if b: b['redo'] = r; return b
 	return None
 
@@ -1286,10 +1296,15 @@ def kopfnuss(a):
 			w = d['kn']['rare']
 		if since is not None and since < KN_GAP: short.append(f'{date} {w} {since}')
 		print(kn_line(d), flush=True)
+	# a board is made for its rare word and use, before the plan settles which day it goes to: one that took a
+	# target of that day's board is made anew for its day
+	clash = [d['date'] for d in todo if set(d['kn']['targets']) & kn_apart(d)]
 	write_json(os.path.join(a.out, fn), batch, separators=(',', ':'))
 	print(f"wrote {fn}: {len(todo)} Kopfnüsse, {len({w for _, w, _, _ in plan})} rare words, "
-		f"{len(dead)} without a board; gaps under {KN_GAP} days: {', '.join(short) or 'none'}", flush=True)
-	glosses(a, [fn])
+		f"{len(dead)} without a board; gaps under {KN_GAP} days: {', '.join(short) or 'none'}"
+		f"; a target of its day on {len(clash)}", flush=True)
+	if clash: kopfnuss_redo(a, clash)
+	else: glosses(a, [fn])
 
 
 def kn_recent(days, date, skip=()):
@@ -1299,6 +1314,11 @@ def kn_recent(days, date, skip=()):
 	lo, hi = str(day - datetime.timedelta(days=KN_RECENT)), str(day + datetime.timedelta(days=KN_RECENT))
 	return {w for d in days if lo <= d['date'] <= hi and d['date'] != date and d['date'] not in skip and d.get('kn')
 		for w in d['kn']['targets'] if w != d['kn']['rare']}
+
+
+def kn_apart(d):
+	"""the words a day's Kopfnuss may not have as targets: its day's targets (from KN_APART_FROM on)"""
+	return set(d['targets']) if d['date'] >= KN_APART_FROM else set()
 
 
 def kopfnuss_redo(a, dates):
@@ -1337,7 +1357,8 @@ def kopfnuss_redo(a, dates):
 			rnd += 1
 			part, pending = todo[:max(1, a.jobs)], {d['date'] for d, *_ in todo}
 			recent = {(k['rare'], kn_seed(batch, k['rare'], n, r)): kn_recent(batch['days'], d['date'], pending) for d, k, n, r in part}
-			res = kn_search(list(recent), a.jobs, recent)
+			apart = {(k['rare'], kn_seed(batch, k['rare'], n, r)): kn_apart(d) for d, k, n, r in part}
+			res = kn_search(list(recent), a.jobs, recent, apart=apart)
 			taken, later = {}, []
 			for d, k, n, r in part:
 				key = k['rare'], kn_seed(batch, k['rare'], n, r)

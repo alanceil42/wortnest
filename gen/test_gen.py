@@ -514,7 +514,7 @@ class Kopfnuss(unittest.TestCase):
 		key = (k['rare'], k['seed'])
 		near = {key: gen.kn_recent(b['days'], d['date'])}
 		self.assertTrue(near[key])
-		once, again = (gen.kn_search([key], recent=near)[key] for _ in range(2))
+		once, again = (gen.kn_search([key], recent=near, apart={key: gen.kn_apart(d)})[key] for _ in range(2))
 		self.assertIsNotNone(once)
 		self.assertEqual(once, again)
 		self.assertEqual(once['id'], gen.board_id(once['letters'], {tuple(e) for e in once['edges']}))
@@ -864,6 +864,14 @@ class Paths(unittest.TestCase):
 			dict(kn('R3', 'SKIP'), date=day(1)), {'date': day(2)}, dict(kn('R4', 'LATE', 'EDGE'), date=day(r)), dict(kn('R5', 'FAR'), date=day(r + 1))]
 		self.assertEqual(gen.kn_recent(days, day(0), {day(1)}), {'EDGE', 'LATE'})
 
+	def test_kn_apart(self):
+		# a day's targets, from KN_APART_FROM on; before it nothing (the dates as played)
+		import datetime
+		first = datetime.date.fromisoformat(gen.KN_APART_FROM)
+		d = lambda n: {'date': str(first + datetime.timedelta(n)), 'targets': {'EINS': {}, 'ZWEI': {}}}
+		self.assertEqual(gen.kn_apart(d(0)), {'EINS', 'ZWEI'})
+		self.assertEqual(gen.kn_apart(d(-1)), set())
+
 
 class Cap(unittest.TestCase):
 	def test_draft3_as_the_page(self):
@@ -1010,6 +1018,16 @@ class Check(unittest.TestCase):
 				self.broken(regex, *self.copy())
 			finally:
 				setattr(gen, const, old)
+
+	def test_apart(self):
+		# from KN_APART_FROM on no word is a target on both boards of a date (the Kopfnuss's rare word aside);
+		# the days before stay as played (test_ok passes with the copy's days before it)
+		self.assertTrue(self.batch['days'][0]['date'] < gen.KN_APART_FROM <= self.batch['days'][-1]['date'])
+		k = next(k for k in self.ruled if self.batch['days'][k]['date'] >= gen.KN_APART_FROM)
+		b, idx, g = self.copy(); d = b['days'][k]
+		w = next(w for w in sorted(d['kn']['targets']) if w != d['kn']['rare'])
+		d['targets'][w] = d['kn']['targets'][w]
+		self.broken(rf"{d['date']} Kopfnuss: 1 targets of its day's board too", b, idx, g)
 
 	def test_words(self):
 		k = self.ruled[0]
@@ -1159,7 +1177,8 @@ class Modes(unittest.TestCase):
 	"""gen.py's other modes on a copy of the served batch's first days: --rebonus, --kopfnuss (with
 	--jobs), --kopfnuss-redo, a batch after another; the refusals in this process. No word is named:
 	players read this repository."""
-	ENV = dict(os.environ, MAX_TRIES='600', NO_GLOSS='1')     # no explanations: none read here
+	# no explanations: none read here; no target on both boards of a date on every day of the copies
+	ENV = dict(os.environ, MAX_TRIES='600', NO_GLOSS='1', KN_APART_FROM='2000-01-01')
 	GEN = [sys.executable, os.path.join(HERE, 'gen.py'), '--data', DATA]
 	REDO_DAY = 1        # test_kopfnuss_redo's day of the two: the first under the rules
 
@@ -1223,6 +1242,7 @@ class Modes(unittest.TestCase):
 			self.assertTrue(gen.KN_LINES <= len(k['edges']) <= gen.KN_MAXLINES, d['date'])
 			self.assertGreater(gen.draft3({tuple(e) for e in k['edges']}, {w: t['paths'] for w, t in k['targets'].items()}), gen.KN_CAP)
 			self.assertIsNone(gen.kn_words_off(k['targets'], k['rare']), d['date'])
+			self.assertFalse((set(k['targets']) - {k['rare']}) & set(d['targets']), d['date'])
 			if sp: self.assertIn(k['seed'], [gen.kn_seed(b, f"{k['rare']}@{d['date']}", 1, r) for r in range(1, gen.KN_SPECIAL_SEEDS + 1)], d['date'])
 			else: self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], 1))
 		self.assertEqual(len({d['kn']['rare'] for d in days}), 3)
@@ -1242,6 +1262,7 @@ class Modes(unittest.TestCase):
 		self.assertEqual((k['rare'], k['redo']), (was['rare'], n))
 		self.assertNotEqual(k['id'], was['id'])
 		self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], 1, n))
+		self.assertFalse((set(k['targets']) - {k['rare']}) & set(after[self.REDO_DAY]['targets']))
 		self.assertEqual({x: v for x, v in after[self.REDO_DAY].items() if x != 'kn'}, {x: v for x, v in days[self.REDO_DAY].items() if x != 'kn'})
 
 	def test_kopfnuss_redo_from(self):
