@@ -145,7 +145,8 @@ A board starts from a theme group and a seed word, then places more words where 
 letters, until all 16 cells are full, never over 17 lines or 4 at one letter. Then every word the lines allow is traced; targets and
 bonus words are what the lexicon says. Of the first six boards that keep the
 rules the best wins (about 14 targets, several families, a word found inside several other targets, a long headline, a few
-bonus words); a board with an expected time over 1.5 x the year's median is never kept. A target that
+bonus words); a normal day picks from its first DAY_NPICK, each target of the DAY_RECENT days before costing DAY_REPEAT,
+so the short common words come back less (`--redo` takes such days one by one in date order); a board with an expected time over 1.5 x the year's median is never kept. A target that
 can be traced along several paths lists first the one that, with the other targets' first paths,
 shows the fewest lines (then shares the most), so a found word frees lines no open word needs;
 `gen.py --repath` orders a batch's boards so, check.py checks it. notondays.txt holds short rare words that a day only

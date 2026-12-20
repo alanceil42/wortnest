@@ -217,6 +217,35 @@ class Days(unittest.TestCase):
 		self.assertLessEqual(gen.busiest({tuple(e) for e in b['edges']}), gen.DAY_BUSY)
 		self.assertFalse(gen.DAYOUT & set(b['targets']))
 
+	def test_recent_targets_pick(self):
+		"""a normal board is picked with fewer targets of the days before (day.rs's r record); its score stays
+		score()'s (day_check), and an easy board's pick ignores them"""
+		import hunbonus
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		g = next(g for g in gen.THEMES if not g[1] and len(g[2]) >= 3)
+		was, gen.MAX_TRIES = gen.MAX_TRIES, 1500
+		try:
+			b0 = gen.board(77, g)[0]
+			recent = set(b0['targets'])
+			b1, tries, kept, _ = gen.board(77, g, recent=recent)
+			w, z = next((w, z) for w, z in gen.long_compounds(hunbonus.D) if len(w) <= 12 and len(gen.easy_words(g, w)) >= 2
+				and gen.board(5, g, headline=w, place_words=gen.easy_words(g, w))[0])
+			e0 = gen.board(5, g, headline=w, place_words=gen.easy_words(g, w))[0]
+			e1 = gen.board(5, g, headline=w, place_words=gen.easy_words(g, w), recent=set(e0['targets']))[0]
+		finally:
+			gen.MAX_TRIES = was
+		self.assertTrue(b0 and b1)
+		self.assertEqual(kept, gen.DAY_NPICK)
+		self.assertLess(len(recent & set(b1['targets'])), len(recent))
+		self.assertLessEqual(b1['score'], b0['score'])
+		self.assertEqual(e0, e1)
+
+	def test_day_recent(self):
+		days = [{'date': '2027-01-01', 'targets': {'REIS': {}}}, {'date': '2027-01-30', 'targets': {'TIER': {}}},
+			{'date': '2027-01-31', 'targets': {'EBER': {}}}, {'date': '2027-02-01', 'targets': {'REBE': {}}}]
+		self.assertEqual(gen.day_recent(days, '2027-01-31'), {'REIS', 'TIER'})
+		self.assertEqual(gen.day_recent(days, '2027-02-01'), {'TIER', 'EBER'})
+
 
 class Themes(unittest.TestCase):
 	def test_groups(self):
@@ -388,7 +417,8 @@ class Cores(unittest.TestCase):
 		self.assertEqual(a - b, gen.CORE_W * 3)            # the core's 3 points (POSTEN, APOSTEL: families of their own)
 
 	def test_redo_jobs(self):
-		# days in parallel: no headline or theme pair twice, and a second run gives the same boards
+		# --jobs: no headline or theme pair twice, and a second run gives the same boards; the normal days one by
+		# one in date order (each picks against the targets of the days before it), so no rounds
 		import json, shutil, tempfile
 		out = tempfile.mkdtemp()
 		env = dict(os.environ, MAX_TRIES='600', NO_GLOSS='1')      # no explanations: none read here
@@ -404,7 +434,7 @@ class Cores(unittest.TestCase):
 		for o, p in runs:
 			stdout = p.communicate()[0]
 			self.assertEqual(p.returncode, 0, stdout)
-			self.assertIn('round 1: 4 days', stdout)
+			self.assertNotIn('round', stdout)
 			after = json.load(open(os.path.join(o, 'batch-2030-04-01.json'), encoding='utf-8'))['days']
 			self.assertEqual([d['redo'] for d in after], [1] * 4)
 			self.assertEqual(len({d['headline'] for d in after}), 4)

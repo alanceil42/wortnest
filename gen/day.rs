@@ -3,20 +3,23 @@
 //
 // stdin, one record a line (- for an empty field):
 //	o KEY NUMBER        a rule, every one is needed: maxlines busy cap (s) corew corecap pick probe fill threads,
-//	                    and a special day's: smin smax (theme words) sown (of them its own) slines sfloor (s) sthemew
+//	                    a special day's: smin smax (theme words) sown (of them its own) slines sfloor (s) sthemew,
+//	                    and a normal board's (no headline, not special): npick (its pick) repeatw (see r)
 //	t WORD FAMILY       a day's target word, its family as a number
 //	b WORD              any other word (a bonus word on a day)
 //	p WORD              a word to fill a board with
 //	a WORD | x A B      a headline used before | a pair of theme words used before
-//	d DAY               a day to find a board for; its v records follow, tried in turn until one has a board:
+//	d DAY               a day to find a board for; its r and v records follow, the v tried in turn until one has a board:
+//	r WORD,...          the targets of the days just before: a normal board scores repeatw less for each it has
+//	                    (when picking only: SCORE stays score()'s), so the short common words come back less often
 //	v SEED TRIES HEAD FAMILY PART,PART THEME,... PLACE,... OWN,...
 //	                    HEAD: an easy day's compound, placed first, and its two parts, targets too; THEME: the
 //	                    words of the theme, 2 or 3 of them on the board; PLACE: those of them to place; OWN: a
 //	                    special day's own words (- on other days): smin to smax theme words, sown of them own
 //	                    and the longest target too, up to slines lines, an expected time of sfloor s at least
 // stdout, a line a day:
-//	b DAY V SCORE TRIES KEPT LETTERS EDGES   the best of the first pick boards that keep the rules, by
-//	                                         gen.py's score(); V: which of its v records, from 0
+//	b DAY V SCORE TRIES KEPT LETTERS EDGES   the best of the first pick (npick) boards that keep the rules, by
+//	                                         gen.py's score() (less the repeats); V: which of its v records, from 0
 //	n DAY                                    no board
 mod board;
 use board::*;
@@ -26,11 +29,16 @@ use std::sync::Mutex;
 
 #[derive(Default)]
 struct Rules { maxlines: u32, busy: u32, cap: f64, corew: i64, corecap: u32, pick: usize, probe: usize, fill: usize, threads: usize,
-	smin: usize, smax: usize, sown: usize, slines: u32, sfloor: f64, sthemew: i64 }
+	smin: usize, smax: usize, sown: usize, slines: u32, sfloor: f64, sthemew: i64, npick: usize, repeatw: i64 }
 
 struct Variant { seed: u64, tries: usize, head: Option<Vec<u8>>, fam: i64, parts: Vec<Vec<u8>>, theme: Vec<Vec<u8>>, place: Vec<Vec<u8>>, own: Vec<Vec<u8>> }
 
-impl Variant { fn special(&self) -> bool { !self.own.is_empty() } }
+impl Variant {
+	fn special(&self) -> bool { !self.own.is_empty() }
+	fn normal(&self) -> bool { self.head.is_none() && !self.special() }
+}
+
+type Recent = HashSet<Vec<u8>>;
 
 struct Lists { targets: Words, others: Words, pool: Vec<Vec<u8>>, avoid: HashSet<Vec<u8>>, pairs: HashSet<(Vec<u8>, Vec<u8>)> }
 
@@ -77,8 +85,8 @@ fn distinct<'a>(th: &[&'a Vec<u8>], l: &Lists) -> Vec<&'a Vec<u8>> {
 	th.iter().filter(|x| !th.iter().any(|y| beats(y, x) && (y.windows(x.len()).any(|s| s == &x[..]) || fam(y) == fam(x)))).copied().collect()
 }
 
-// the board's score as gen.py's score(), or None when it breaks a rule
-fn rate(b: &mut Board, v: &Variant, l: &Lists, r: &Rules) -> Option<i64> {
+// the board's score as gen.py's score() and how many of its targets are in recent, or None when it breaks a rule
+fn rate(b: &mut Board, v: &Variant, l: &Lists, r: &Rules, recent: &Recent) -> Option<(i64, i64)> {
 	let extra = v.head.as_deref().filter(|h| l.targets.id(h).is_none());
 	let found = evaluate(b, extra, &l.targets, 16)?;
 	let n = found.len() as i64;
@@ -106,23 +114,26 @@ fn rate(b: &mut Board, v: &Variant, l: &Lists, r: &Rules) -> Option<i64> {
 	let bonus = (count(b, &l.others, 6 + own) - own).min(6) as i64;
 	let long7 = w.iter().filter(|x| x.len() >= 7).count() as i64;
 	let themed = if v.special() { r.sthemew * th.len() as i64 } else { 0 };
-	Some(themed - 6 * (n - 14).abs() - 5 * (long7 - 3).max(0) + if long.len() >= 9 { 4 } else { 0 } + 2 * bonus
-		+ 3 * fams.len() as i64 - 4 * (big - n / 3).max(0) + r.corew * core(&w).min(r.corecap) as i64)
+	let again = w.iter().filter(|x| recent.contains(**x)).count() as i64;
+	Some((themed - 6 * (n - 14).abs() - 5 * (long7 - 3).max(0) + if long.len() >= 9 { 4 } else { 0 } + 2 * bonus
+		+ 3 * fams.len() as i64 - 4 * (big - n / 3).max(0) + r.corew * core(&w).min(r.corecap) as i64, again))
 }
 
-fn search(v: &Variant, l: &Lists, r: &Rules, lims: &(Limits, Limits)) -> Option<(i64, usize, usize, Board)> {
+fn search(v: &Variant, l: &Lists, r: &Rules, lims: &(Limits, Limits), recent: &Recent) -> Option<(i64, usize, usize, Board)> {
 	let lim = if v.special() { &lims.1 } else { &lims.0 };
+	let (pick, repeatw) = if v.normal() { (r.npick, r.repeatw) } else { (r.pick, 0) };
 	let mut rng = Rng(v.seed);
-	let (mut best, mut kept, mut tries): (Option<(i64, Board)>, _, _) = (None, 0, 0);
-	while tries < v.tries && kept < r.pick {
+	let (mut best, mut kept, mut tries): (Option<(i64, i64, Board)>, _, _) = (None, 0, 0);
+	while tries < v.tries && kept < pick {
 		if v.head.is_some() && tries == r.probe && kept == 0 { break; } // this headline and theme won't come good
 		tries += 1;
 		let Some(mut b) = build(v, l, r, lim, &mut rng) else { continue };
-		let Some(s) = rate(&mut b, v, l, r) else { continue };
+		let Some((s, again)) = rate(&mut b, v, l, r, recent) else { continue };
 		kept += 1;
-		if best.as_ref().map_or(true, |x| s > x.0) { best = Some((s, b)); }
+		let val = s - repeatw * again;
+		if best.as_ref().map_or(true, |x| val > x.0) { best = Some((val, s, b)); }
 	}
-	best.map(|(s, b)| (s, tries, kept, b))
+	best.map(|(_, s, b)| (s, tries, kept, b))
 }
 
 fn list(f: &str) -> Vec<Vec<u8>> { if f == "-" { vec![] } else { f.split(',').map(enc).collect() } }
@@ -130,7 +141,7 @@ fn list(f: &str) -> Vec<Vec<u8>> { if f == "-" { vec![] } else { f.split(',').ma
 fn main() {
 	let mut r = Rules::default();
 	let mut l = Lists { targets: Words::new(), others: Words::new(), pool: vec![], avoid: HashSet::new(), pairs: HashSet::new() };
-	let mut days: Vec<(String, Vec<Variant>)> = vec![];
+	let mut days: Vec<(String, Recent, Vec<Variant>)> = vec![];
 	for line in input().lines() {
 		let f: Vec<&str> = line.split(' ').collect();
 		match f[0] {
@@ -138,22 +149,24 @@ fn main() {
 				"maxlines" => r.maxlines = v as u32, "busy" => r.busy = v as u32, "cap" => r.cap = v, "corew" => r.corew = v as i64, "corecap" => r.corecap = v as u32,
 				"pick" => r.pick = v as usize, "probe" => r.probe = v as usize, "fill" => r.fill = v as usize, "threads" => r.threads = v as usize,
 				"smin" => r.smin = v as usize, "smax" => r.smax = v as usize, "sown" => r.sown = v as usize, "slines" => r.slines = v as u32, "sfloor" => r.sfloor = v, "sthemew" => r.sthemew = v as i64,
+				"npick" => r.npick = v as usize, "repeatw" => r.repeatw = v as i64,
 				k => panic!("rule {k}") } }
 			"t" => l.targets.add(enc(f[1]), f[2].parse().unwrap()),
 			"b" => l.others.add(enc(f[1]), 0),
 			"p" => l.pool.push(enc(f[1])),
 			"a" => { l.avoid.insert(enc(f[1])); }
 			"x" => { let (a, b) = (enc(f[1]), enc(f[2])); l.pairs.insert(if a < b { (a, b) } else { (b, a) }); }
-			"d" => days.push((f[1].to_string(), vec![])),
-			"v" => days.last_mut().unwrap().1.push(Variant { seed: f[1].parse().unwrap(), tries: f[2].parse().unwrap(),
+			"d" => days.push((f[1].to_string(), HashSet::new(), vec![])),
+			"r" => days.last_mut().unwrap().1.extend(list(f[1])),
+			"v" => days.last_mut().unwrap().2.push(Variant { seed: f[1].parse().unwrap(), tries: f[2].parse().unwrap(),
 				head: (f[3] != "-").then(|| enc(f[3])), fam: f[4].parse().unwrap(), parts: list(f[5]), theme: list(f[6]), place: list(f[7]), own: list(f[8]) }),
 			k => panic!("record {k}"),
 		}
 	}
 	let lim = (Limits { nb: neighbours(), lines: r.maxlines, busy: r.busy }, Limits { nb: neighbours(), lines: r.slines, busy: r.busy });
 	let (at, out) = (AtomicUsize::new(0), Mutex::new(()));
-	std::thread::scope(|s| for _ in 0..r.threads { s.spawn(|| while let Some((day, vs)) = days.get(at.fetch_add(1, Ordering::Relaxed)) {
-		let hit = vs.iter().enumerate().find_map(|(i, v)| search(v, &l, &r, &lim).map(|x| (i, x)));
+	std::thread::scope(|s| for _ in 0..r.threads { s.spawn(|| while let Some((day, recent, vs)) = days.get(at.fetch_add(1, Ordering::Relaxed)) {
+		let hit = vs.iter().enumerate().find_map(|(i, v)| search(v, &l, &r, &lim, recent).map(|x| (i, x)));
 		let _one = out.lock().unwrap();
 		match hit {
 			Some((i, (score, tries, kept, b))) => println!("b {day} {i} {score} {tries} {kept} {}", b.text()),

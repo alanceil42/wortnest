@@ -7,8 +7,11 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
-- A Kopfnuss no longer has a word to find that its day's puzzle had already: from 2026-12-22,
-  28 Kopfnüsse made anew.
+## 2.7 - 2026-12-20
+
+- A Kopfnuss no longer has a word to find that its day's puzzle had already (from 2026-12-22).
+- The short everyday words come back less often: from 2026-12-22 most days have a new puzzle, with
+  fewer words of the weeks before it.
 
 ## 2.6 - 2026-12-18
 
