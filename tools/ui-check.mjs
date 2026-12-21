@@ -684,7 +684,15 @@ if (part('play')) {
 	check(await shares(page, 'abort') === '' && !(await vis(page, '#toast')), 'end: Teilen: the sheet closed by the player: nothing else');
 	await page.click('#bDetails');
 	const rows = await page.$$eval('#eWords tr', r => r.length - 1);
-	check(rows === words.length && (await txt(page, '#eCmp')).startsWith('erwartet') , `end: Details: expected time, the table of all ${words.length} words`);
+	check(rows === words.length && (await txt(page, '#eCmp')).startsWith('Spielzeit'), `end: Details: expected time, the table of all ${words.length} words`);
+	{
+		// compared by active time: the bonus word's 10 s off the clock is no faster search
+		const s = await page.evaluate(() => Object.values(window.__wortnest.state().solves)[0]);
+		const cmp = await txt(page, '#eCmp'), du = await page.$$eval('#eWords tr td:nth-child(4)', t => t.map(x => x.textContent));
+		const m = ms => { const t = Math.round(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+		check(s.active > s.ms && cmp.startsWith(`Spielzeit ${m(s.active)} · erwartet `) && Object.keys(s.activeAt || {}).length === words.length
+			&& du.at(-1) === m(Math.max(...Object.values(s.activeAt))), 'end: Details: a bonus word found, the comparison by Spielzeit (active time), the words\' times too', `${cmp} | ${du.at(-1)} | ${s.ms} ${s.active}`);
+	}
 	const stats = await page.$$eval('#eStats .v', v => v.map(x => x.textContent));
 	check(JSON.stringify(stats) === '["1","1","1"]', 'end: Details: Gespielt 1, Gelöst 1, Fehlversuche 1', stats.join(','));
 	await page.click('#eView [data-v="time"]');

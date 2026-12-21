@@ -49,13 +49,13 @@ test('the factor is taken by today\'s formula: an older formula\'s ratios are ta
 	assert.equal(st.solves[id(1)].formula, undefined);
 	assert.equal(st.solves[id(2)].formula, FORMULA, 'kept through cleaning');
 	const byId = new Map([[a.id, a], [b.id, b]]);
-	const want = Math.sqrt(ratios(a, 60000, 0).ratio * ratios(b, 90000, 0).ratio);
+	const want = Math.sqrt(ratios(a, 0, 70000).ratioActive * ratios(b, 0, 70000).ratioActive);
 	const f = rec.factorNow(st, k => byId.get(k));
 	assert.equal(f.n, 2);
-	assert.ok(Math.abs(f.f - want) < 1e-12, 'the old ratio 99 is not used: taken anew from its puzzle');
+	assert.ok(Math.abs(f.f - want) < 1e-12, 'by active time; the old ratio 99 is not used: taken anew from its puzzle');
 	assert.equal(rec.factorNow(st).n, 1, 'without the puzzles, only the ratio of today\'s formula');
 	assert.equal(rec.factorNow(st, k => byId.get(k), '2026-11-20T08:00:00.000Z').n, 1, 'before a solve: the solves kept before it');
-	assert.ok(Math.abs(rec.factorNow(st, k => byId.get(k), null, 'ratioActive').f - Math.sqrt(ratios(a, 0, 70000).ratioActive * ratios(b, 0, 70000).ratioActive)) < 1e-12);
+	assert.ok(Math.abs(rec.factorNow(st, k => byId.get(k), null, 'ratio').f - Math.sqrt(ratios(a, 60000, 0).ratio * ratios(b, 90000, 0).ratio)) < 1e-12, 'the clock\'s factor on asking');
 	assert.equal(rec.cleanSolve({ ...old, formula: 2.5 }).formula, undefined, 'a formula is a whole number');
 });
 
@@ -353,22 +353,44 @@ test("stored games' events: a list of objects, whatever storage held (the debug 
 	assert.equal(long.games[0].events.length, rec.EVENTS_MAX);
 });
 
-test('factor0: n solves of ratio f in front of the newest, until FACTOR_N newer ones push it out', () => {
+test('factor0: the clock\'s factor only, n solves of ratio f in front of the newest, until FACTOR_N newer ones push it out', () => {
 	const st = rec.emptyState();
 	st.factor0 = { f: 2, n: 4 };
-	assert.deepEqual(rec.factorNow(st), { f: 2, n: 4 });
-	const r = [];
+	const clock = () => rec.factorNow(st, null, null, 'ratio');
+	assert.deepEqual(clock(), { f: 2, n: 4 });
+	assert.deepEqual(rec.factorNow(st), factorOf([]), 'the factor by active time doesn\'t take it');
+	const r = [], ra = [];
 	for (let k = 0; k < FACTOR_N; k++) {
 		const d = `2026-12-${String(12 + k).padStart(2, '0')}`;
 		const s = solveOf(P(id(k), d), { at: `${d}T08:00:00.000Z`, date: d });
-		rec.addSolve(st, s); r.push(s.ratio);
-		assert.deepEqual(rec.factorNow(st), factorOf([2, 2, 2, 2, ...r]), `${k + 1} solves`);
+		rec.addSolve(st, s); r.push(s.ratio); ra.push(s.ratioActive);
+		assert.deepEqual(clock(), factorOf([2, 2, 2, 2, ...r]), `${k + 1} solves`);
+		assert.deepEqual(rec.factorNow(st), factorOf(ra), `${k + 1} solves, by active time`);
 	}
-	assert.deepEqual(rec.factorNow(st), factorOf(r), 'pushed out');
+	assert.deepEqual(clock(), factorOf(r), 'pushed out');
 	// a Kopfnuss never counts, here either
 	const k = P(id(99), '2026-12-12');
-	rec.addSolve(st, { ...solveOf(k, { at: '2026-12-30T08:00:00.000Z', date: k.date }), kopfnuss: true, ratio: 9 });
-	assert.deepEqual(rec.factorNow(st), factorOf(r));
+	rec.addSolve(st, { ...solveOf(k, { at: '2026-12-30T08:00:00.000Z', date: k.date }), kopfnuss: true, ratio: 9, ratioActive: 9 });
+	assert.deepEqual(clock(), factorOf(r));
+	assert.deepEqual(rec.factorNow(st), factorOf(ra));
+});
+
+test('a solve keeps when each word was found in active time: found words and times only; no field without one', () => {
+	const s = solveOf(DAY, { at: '2026-11-26T07:17:51.505Z', ms: 87147, date: '2026-11-26' });
+	const [w0, w1] = s.found;
+	const c = rec.cleanSolve({ ...s, activeAt: { [w0]: 12000, [w1]: 'x', ZZZ: 5 } });
+	assert.deepEqual({ ...c.activeAt }, { [w0]: 12000 });
+	assert.equal(Object.getPrototypeOf(c.activeAt), null);
+	assert.equal(rec.cleanSolve(s).activeAt, undefined);
+	assert.equal(rec.cleanSolve({ ...s, activeAt: { [w0]: -1 } }).activeAt, undefined, 'nothing kept: no field');
+	assert.equal(rec.cleanSolve({ ...s, activeAt: [1, 2] }).activeAt, undefined);
+});
+
+test('activeAt: each target\'s first find from the event log, in active time', () => {
+	const ev = [{ t: 0, ty: 'start' }, { t: 5000, ty: 'word', w: 'NETZ', res: 'target' }, { t: 7000, ty: 'word', w: 'NETZE', res: 'bonus' },
+		{ t: 9000, ty: 'word', w: 'NETZ', res: 'dup' }, { t: 9500, ty: 'word', w: 'NETZ', res: 'target' }, { t: 12000, ty: 'word', w: 'ZEHN', res: 'target' }, null];
+	assert.deepEqual({ ...g.activeAt(ev) }, { NETZ: 5000, ZEHN: 12000 });
+	assert.deepEqual({ ...g.activeAt(undefined) }, {});
 });
 
 test('factor0 in the backup file: kept, restored; a file without it leaves this one\'s; junk is none', () => {

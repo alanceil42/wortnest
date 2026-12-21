@@ -47,10 +47,11 @@ A formula gives each target a cost: opening a family costs e^(0.75 + 0.68 x the 
 lines at its path's cells) - 1 s (7 s at 2 lines, 31 s at 4: a busy path hides a word, its
 frequency and length told nothing); a word whose family is already found costs 1.5 s + 0.3 s per
 letter, unless it goes more than 3 letters past the found word (a compound: opening a family
-again). The expected time is the sum, times your factor: the geometric mean of time / formula
-over your last ten first solves, taken anew from each solve's time and board, so a new formula
-starts from the same solves (behind them, until ten newer ones push it out, the factor 1.0 brought
-along from the earlier storage). So it learns your pace without a server.
+again). The expected time is the sum, times your factor: the geometric mean of active time /
+formula over your last ten first solves, taken anew from each solve's active time and board, so a
+new formula starts from the same solves. Active time, not the clock: a bonus word takes 10 s off
+the clock but no search, so the end screen compares active times too ("Spielzeit"), each word's
+from the game's event log. So it learns your pace without a server.
 
 ## Days (src/core/days.js)
 
@@ -70,19 +71,19 @@ come back on each new day, and the ones used before still count.
 One object in localStorage, under keys that start with "wortnest.":
 
     solves     the first solve of each puzzle (a replay never replaces it): time, active time,
-               words, hints, the two ratios for the factor; onTime (the streak) when its game was
-               started on its day (Berlin), however late it was solved; a Kopfnuss's has its
-               day's date and "kopfnuss", so it counts for "Gelöst" but never for the streak or
-               the factor
+               words, when each was found (clock and active time), hints, the two ratios; onTime
+               (the streak) when its game was started on its day (Berlin), however late it was
+               solved; a Kopfnuss's has its day's date and "kopfnuss", so it counts for
+               "Gelöst" but never for the streak or the factor
     started    when each puzzle was first started ("Gespielt")
-    factor0    the factor from before 1.0, {f, n}: n solves of ratio f in front of the solves
+    factor0    the clock's factor from before 1.0, {f, n}: kept and backed up, no longer used
     current    a snapshot of each unsolved game, so a reload resumes it (paused); read back,
                it keeps only what fits its board, and one that can't go on is dropped
     games      the last 120 games' event logs, for the debug report
     settings   hide the time, the backup file's name, the end screen's details
 
-factor0 is the factor of the days before 1.0's fresh start (2026-12-12), carried along until
-newer solves push it out.
+factor0 is the factor of the days before 1.0's fresh start (2026-12-12), by the clock; the factor
+by active time (2.8) leaves it out, files still carry it.
 
 "Alle Daten löschen" (Einstellungen) removes every key that starts with "wortnest." and reloads.
 A copy goes to sessionStorage first (this tab only); the toast's Undo writes it back, and it is
