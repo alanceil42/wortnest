@@ -7,6 +7,12 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.8 - 2026-12-21
+
+- The expected time learns from the time you actually played (Spielzeit), not the clock: bonus
+  words take 10 s off the clock but no search, so they no longer make the next days' expected
+  times shorter. Under Details the comparison and each word's time are by Spielzeit too.
+
 ## 2.7 - 2026-12-20
 
 - A Kopfnuss no longer has a word to find that its day's puzzle had already (from 2026-12-22).

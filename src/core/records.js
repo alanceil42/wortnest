@@ -5,16 +5,20 @@
 // A solve is the first solve of a puzzle: a replay ("Wiederholen") never replaces it and
 // counts for neither the stats nor the factor of the expected times. Its two ratios (time / formula, and active
 // time / formula) are kept with it, with the formula they were taken against. The factor is
-// taken anew from each solve's time and puzzle, so a new formula doesn't mix with the ratios of
-// an old one; a backup needs nothing else to bring it back.
+// taken anew from each solve's active time and puzzle, so a new formula doesn't mix with the ratios of
+// an old one; a backup needs nothing else to bring it back. Active time, not the clock: a bonus
+// word takes 10 s off the clock but costs no search, so the clock's ratio swings with the bonus
+// words found (and stops at 0:00), the active one doesn't. activeAt keeps when each word was found
+// in active time, for the end screen's comparison.
 //
 // A Kopfnuss (the day's extra board) is a solve like a day's, with its day's date and
 // "kopfnuss": true: it counts for Gelöst and Gespielt, never for the factor (its ratios are kept all
 // the same) nor the streak.
 //
 // factor0 {f, n}: the factor of the days before 1.0's fresh start (2026-12-12), carried along in
-// storage and backups: n solves of ratio f in front of the newest solves, until FACTOR_N newer ones
-// have pushed it out. Every backup file of version 2 and later reads in full.
+// storage and backups, a factor by the clock: it no longer counts for the factor by active time,
+// and is kept so that files still read and write the same. Every backup file of version 2 and
+// later reads in full.
 
 import { factorOf, ratios, FORMULA, FACTOR_N } from './timing.js';
 
@@ -126,6 +130,12 @@ export function cleanSolve(x) {
 	out.bonus = Array.isArray(x.bonus) ? x.bonus.filter(w => typeof w === 'string' && WORD.test(w)).slice(0, 80) : [];
 	out.foundAt = Object.create(null);	// keyed by found words only, which WORD keeps to capitals
 	if (isObj(x.foundAt)) for (const w of out.found) { const v = num(x.foundAt[w], 0, TIME_MAX); if (v !== undefined) out.foundAt[w] = v; }
+	// when each word was found in active time; solves from before 2.8 have none
+	if (isObj(x.activeAt)) {
+		const a = Object.create(null);
+		for (const w of out.found) { const v = num(x.activeAt[w], 0, TIME_MAX); if (v !== undefined) a[w] = v; }
+		if (Object.keys(a).length) out.activeAt = a;
+	}
 	if (isObj(x.factorBefore)) {
 		const f = num(x.factorBefore.f, 0, 1000), n = num(x.factorBefore.n, 0, 1000);
 		if (f !== undefined && n !== undefined) out.factorBefore = { f, n };
@@ -180,12 +190,12 @@ export function ratiosNow(s, puzzleOf) {
 }
 
 /**
- * The factor of the expected times: from the first solves' ratios, the newest FACTOR_N, behind
- * factor0's n times f (the factor from before 1.0; the time's ratio only, not the active
- * time's); with before (a time), from the solves kept before it only (the factor a stored solve
- * was compared with).
+ * The factor of the expected times: from the first solves' active-time ratios, the newest
+ * FACTOR_N; with before (a time), from the solves kept before it only (the factor a stored solve
+ * is compared with). key 'ratio' gives the clock's factor (the debug report), behind factor0's n
+ * times f.
  */
-export function factorNow(st, puzzleOf, before, key = 'ratio') {
+export function factorNow(st, puzzleOf, before, key = 'ratioActive') {
 	const b = before ? Date.parse(before) : Infinity;
 	const prior = st.factor0 && key === 'ratio' ? Array(st.factor0.n).fill(st.factor0.f) : [];
 	return factorOf([...prior, ...solvesInOrder(st).filter(s => !s.kopfnuss && Date.parse(s.at) < b).map(s => ratiosNow(s, puzzleOf)[key])]);
@@ -194,7 +204,7 @@ export function factorNow(st, puzzleOf, before, key = 'ratio') {
 /**
  * A finished first solve recorded (a replay is not: returns false).
  * @param {object} st
- * @param {object} solve {puzzle, date, at, ms, active, hints, tries, found, foundAt, bonus, ratio, ratioActive, formula, factorBefore, onTime}
+ * @param {object} solve {puzzle, date, at, ms, active, hints, tries, found, foundAt, activeAt, bonus, ratio, ratioActive, formula, factorBefore, onTime}
  */
 export function addSolve(st, solve) {
 	if (st.solves[solve.puzzle]) return false;

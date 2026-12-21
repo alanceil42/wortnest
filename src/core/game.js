@@ -143,6 +143,18 @@ export function tap(vis, path, i) {
 export const word = (G, path) => path.map(i => G.p.letters[i]).join('');
 
 /**
+ * When each target was found, in active time (the clock's foundAt stops at 0:00 and jumps back
+ * 10 s at each bonus word): from a game's event log, the first find of each word.
+ * @param {object[]} events
+ * @returns {Object<string, number>}
+ */
+export function activeAt(events) {
+	const out = Object.create(null);
+	for (const e of events || []) if (e && e.ty === 'word' && e.res === 'target' && typeof e.w === 'string' && Number.isFinite(e.t) && !(e.w in out)) out[e.w] = e.t;
+	return out;
+}
+
+/**
  * A traced word sent: checked and recorded. Solving with it ends the game.
  * @param {number[]} path
  * @param {number} now

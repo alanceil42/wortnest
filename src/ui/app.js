@@ -614,7 +614,7 @@ function solved() {
 		// after midnight, or finished later from the Archiv, still does
 		const kept = rec.addSolve(ST, {
 			puzzle: done.puzzle, date: done.date, at: at.toISOString(), ms: done.final, active: done.active,
-			hints: g.hintsUsed(done), tries: done.tries, found: done.found, foundAt: done.foundAt, bonus: done.bonus,
+			hints: g.hintsUsed(done), tries: done.tries, found: done.found, foundAt: done.foundAt, activeAt: g.activeAt(done.events), bonus: done.bonus,
 			ratio, ratioActive, formula: FORMULA, factorBefore: pre,
 			...(done.kopfnuss ? { kopfnuss: true } : { onTime: done.date === berlinDate(new Date(done.startedAt)) }),
 		});
@@ -627,11 +627,16 @@ function solved() {
 	// the bird flies home into the finished nest; at a Kopfnuss's first solve its egg then hatches
 	setTimeout(() => { if (G === done) showEnd({ ...solveView(done), factorBefore: pre, arrive: true, hatch: first && !!done.kopfnuss }); }, 900);
 }
-const solveView = G => ({ p: G.p, date: G.date, found: G.found, foundAt: G.foundAt, bonus: G.bonus, hints: g.hintsUsed(G), tries: G.tries, final: G.final, replay: G.replay });
+const solveView = G => ({ p: G.p, date: G.date, found: G.found, foundAt: G.foundAt, activeAt: g.activeAt(G.events), bonus: G.bonus, hints: g.hintsUsed(G), tries: G.tries, final: G.final, active: G.active, replay: G.replay });
 function showStored(p, s) {
-	// the factor from the solves before this one, by today's formula (the kept factorBefore may be an older formula's)
-	showEnd({ p, date: p.date, found: s.found, foundAt: s.foundAt, bonus: s.bonus || [], hints: s.hints || 0, tries: s.tries || 0, final: s.ms, stored: true, at: s.at, factorBefore: rec.factorNow(ST, puzzleOf, s.at) });
+	// the factor from the solves before this one, by today's formula (the kept factorBefore may be an older formula's);
+	// a solve from before 2.8 has no activeAt: its game's event log has it while the game is kept
+	const game = ST.games.find(x => x.puzzle === s.puzzle && x.solved && !x.replay);
+	const activeAt = s.activeAt || (game ? g.activeAt(game.events) : null);
+	showEnd({ p, date: p.date, found: s.found, foundAt: s.foundAt, activeAt, bonus: s.bonus || [], hints: s.hints || 0, tries: s.tries || 0, final: s.ms, active: s.active ?? s.ms, stored: true, at: s.at, factorBefore: rec.factorNow(ST, puzzleOf, s.at) });
 }
+/** when a word was found, in active time (the comparison's); the clock's where none is known */
+const activeOf = (e, w) => (e.activeAt && e.activeAt[w] != null ? e.activeAt[w] : e.foundAt[w] ?? 0);
 
 let endView = 'table';
 const endNest = createNest('end');
@@ -706,8 +711,11 @@ function details() {
 	if (!open) return;
 	const fb = e.factorBefore || { f: 1, n: 0 };
 	const ex = expected(e.p, fb.f);
-	const diff = e.final - ex.total;
-	$('eCmp').innerHTML = hide ? '' : `erwartet ${fmt(ex.total)}${fb.n ? ` <small>(Formel × ${fb.f.toFixed(2).replace('.', ',')}, aus ${fb.n} ${fb.n === 1 ? 'Spiel' : 'Spielen'})</small>` : ''} · `
+	// compared by active time: a bonus word's 10 s off the clock is no faster search. Where bonus words
+	// made the clock differ, the time compared stands first
+	const active = e.active ?? e.final;
+	const diff = active - ex.total;
+	$('eCmp').innerHTML = hide ? '' : `${active !== e.final ? `Spielzeit ${fmt(active)} · ` : ''}erwartet ${fmt(ex.total)}${fb.n ? ` <small>(Formel × ${fb.f.toFixed(2).replace('.', ',')}, aus ${fb.n} ${fb.n === 1 ? 'Spiel' : 'Spielen'})</small>` : ''} · `
 		+ (Math.abs(diff) < 1000 ? 'genau im Plan' : diff < 0 ? `<b class="f">${fmt(-diff)} schneller</b>` : `<b class="l">${fmt(diff)} langsamer</b>`);
 	$('eCmp').hidden = hide;
 	$('eWordsH').textContent = hide ? 'Deine Wörter' : 'Deine Wörter und Zeiten';
@@ -728,26 +736,26 @@ function endWords() {
 	const e = endG; if (!e) return;
 	const hide = ST.settings.hideTime;
 	const ex = expected(e.p, (e.factorBefore || { f: 1 }).f);
-	const ws = e.found.slice().sort((a, b) => (e.foundAt[a] ?? 0) - (e.foundAt[b] ?? 0));
+	const ws = e.found.slice().sort((a, b) => activeOf(e, a) - activeOf(e, b));
 	document.querySelectorAll('#eView button').forEach(b => { b.classList.toggle('sel', b.dataset.v === endView); b.setAttribute('aria-pressed', String(b.dataset.v === endView)); });
 	const box = $('eWords');
 	if (hide || endView === 'table') {
 		const head = hide ? '<tr><th>#</th><th>Wort</th></tr>' : '<tr><th>#</th><th>Wort</th><th>erwartet</th><th>du</th><th>±</th></tr>';
 		box.innerHTML = `<table>${head}${ws.map((w, k) => {
-			const d = (e.foundAt[w] ?? 0) - ex.at[w];
-			const times = hide ? '' : `<td>${fmt(ex.at[w])}</td><td>${fmt(e.foundAt[w] ?? 0)}</td><td class="${d <= 0 ? 'fast' : 'slow'}">${d <= 0 ? '−' : '+'}${fmt(Math.abs(d))}</td>`;
+			const d = activeOf(e, w) - ex.at[w];
+			const times = hide ? '' : `<td>${fmt(ex.at[w])}</td><td>${fmt(activeOf(e, w))}</td><td class="${d <= 0 ? 'fast' : 'slow'}">${d <= 0 ? '−' : '+'}${fmt(Math.abs(d))}</td>`;
 			return `<tr><td class="n">${k + 1}</td><td class="w">${esc(w)}</td>${times}</tr>`;
 		}).join('')}</table>`;
 		return;
 	}
 	// the timeline: positions set through the style object (the policy allows no style attributes)
-	const max = Math.max(e.final, ex.total, 1);
+	const max = Math.max(e.active ?? e.final, ex.total, 1);
 	const pc = ms => `${(100 * ms / max).toFixed(1)}%`;
 	const div = (cls, txt) => { const d = document.createElement('div'); if (cls) d.className = cls; if (txt != null) d.textContent = txt; return d; };
 	const legend = div('legend'); legend.innerHTML = '<span><i></i>du</span><span><i class="e"></i>erwartet</span>';
 	const tl = div('tl');
 	for (const w of ws) {
-		const a = e.foundAt[w] ?? 0, b = ex.at[w];
+		const a = activeOf(e, w), b = ex.at[w];
 		const row = div('tlrow');
 		const track = div('track');
 		const bar = div('bar'); bar.style.left = pc(Math.min(a, b)); bar.style.width = pc(Math.abs(a - b));
@@ -1042,7 +1050,7 @@ async function debugReport() {
 			kopfnuss: { days: KNS.size, today: knOffer(TODAY) && knOffer(TODAY).state },
 			batch: { days: DAYS.size, first: [...DAYS.keys()][0] || null, last: [...DAYS.keys()].at(-1) || null, runOut: runOut(DAYS, TODAY).state },
 			stats: { ...rec.stats(ST), onTime: [...rec.stats(ST).onTime] },
-			factor: { formula: FORMULA, now: rec.factorNow(ST, puzzleOf), factor0: ST.factor0, fromActive: rec.factorNow(ST, puzzleOf, null, 'ratioActive'), ratios: solves.map(s => ({ puzzle: s.puzzle, ...(s.kopfnuss ? { kopfnuss: true } : {}), ...rec.ratiosNow(s, puzzleOf), kept: { ratio: s.ratio, ratioActive: s.ratioActive, formula: s.formula ?? 2 } })) },
+			factor: { formula: FORMULA, now: rec.factorNow(ST, puzzleOf), factor0: ST.factor0, byClock: rec.factorNow(ST, puzzleOf, null, 'ratio'), ratios: solves.map(s => ({ puzzle: s.puzzle, ...(s.kopfnuss ? { kopfnuss: true } : {}), ...rec.ratiosNow(s, puzzleOf), kept: { ratio: s.ratio, ratioActive: s.ratioActive, formula: s.formula ?? 2 } })) },
 			solves,
 			// every word the list didn't know
 			rejected: pick('word').filter(e => e.res === 'invalid').map(({ game, puzzle, w, t }) => ({ game, puzzle, w, t })),
