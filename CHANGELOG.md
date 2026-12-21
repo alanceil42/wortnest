@@ -7,6 +7,8 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.8 - 2026-12-21
+
 - The expected time learns from the time you actually played (Spielzeit), not the clock: bonus
   words take 10 s off the clock but no search, so they no longer make the next days' expected
   times shorter. Under Details the comparison and each word's time are by Spielzeit too.
