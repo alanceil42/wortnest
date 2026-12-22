@@ -7,6 +7,10 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+- Kopfnüsse from 2026-12-28 no longer branch so much that trying letters at random beats thinking of
+  words: 25 of them have a new board.
+- SUND, BELT and KROCKET count as bonus words.
+
 ## 2.8 - 2026-12-21
 
 - The expected time learns from the time you actually played (Spielzeit), not the clock: bonus

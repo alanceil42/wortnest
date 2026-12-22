@@ -175,7 +175,7 @@ gen.py reruns it for a new or changed batch, and check.py fails when the two dri
 `gen.py --kopfnuss` gives every day of a batch its Kopfnuss: the rare words (kopfnuss-words.txt,
 picked by hand: worth knowing, with a meaning, no mere specialist terms) go round in an order from the seed, each back after KN_GAP days at the soonest
 (the gap shrinks only when no word is free). A Kopfnuss is hard by its lines (21 or 22, expected
-time over KN_CAP, at most KN_TOP) and by its words: no target inside the rare word, at most one common target, no
+time over KN_CAP, at most KN_TOP, fewer than KN_PATHS 4-letter paths) and by its words: no target inside the rare word, at most one common target, no
 big family, and of 60,000 tries the board whose targets' mean Zipf is nearest to KN_AIM (within
 KN_BAND), so it is hard by known but rarer words, not by many unknown ones. Each target of a
 Kopfnuss of the KN_RECENT days around counts KN_REPEAT off that aim, so their words come back less;

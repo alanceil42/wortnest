@@ -60,6 +60,17 @@ impl Board {
 	fn line(&mut self, a: usize, b: usize) { self.adj[a] |= 1 << b; self.adj[b] |= 1 << a; }
 	pub fn lines(&self) -> u32 { self.adj.iter().map(|m| m.count_ones()).sum::<u32>() / 2 }
 	pub fn busiest(&self) -> u32 { self.adj.iter().map(|m| m.count_ones()).max().unwrap() }
+	/// walks of 4 different cells along the lines, each counted from both ends: the ways to try a short word
+	pub fn paths4(&self) -> u32 {
+		fn go(adj: &[u16; N], at: usize, seen: u16, left: u32) -> u32 {
+			let mut m = adj[at] & !seen;
+			if left == 1 { return m.count_ones(); }
+			let mut n = 0;
+			while m != 0 { let j = m.trailing_zeros() as usize; m &= m - 1; n += go(adj, j, seen | 1 << j, left - 1); }
+			n
+		}
+		(0..N).map(|i| go(&self.adj, i, 1 << i, 3)).sum()
+	}
 	fn empty(&self) -> u32 { self.letters.iter().filter(|&&l| l == EMPTY).count() as u32 }
 	// LETTERS EDGES, as gen.py reads them
 	pub fn text(&self) -> String {
