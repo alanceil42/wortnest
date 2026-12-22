@@ -1206,7 +1206,7 @@ class Check(unittest.TestCase):
 		b['days'] = b['days'][:self.ruled[0] + 1]; idx['batches'][0]['days'] = len(b['days'])
 		code, out = self.run_check(b, idx, g, extra=['--bonus', '--jobs', '1'])
 		self.assertEqual(code, 0, out)
-		self.assertIn(f"{len(b['days']) * 2 - self.ruled[0]} bonus lists checked", out)
+		self.assertIn(f"{(len(b['days']) - self.ruled[0]) * 2} bonus lists checked", out)
 		d = b['days'][self.ruled[0]]
 		gone = d['bonus'].pop(0); d['bonus'].append('QXQXQ')
 		self.broken(rf"{d['date']}: bonus list off: \+\['{gone}'\] -\['QXQXQ'\]", b, idx, g, extra=['--bonus', '--jobs', '1'])

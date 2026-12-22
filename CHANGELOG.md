@@ -7,11 +7,14 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.9 - 2026-12-22
+
 - Kopfnüsse from 2026-12-28 no longer branch so much that trying letters at random beats thinking of
   words: 25 of them have a new board.
 - More bonus words: SUND, BELT, KROCKET, MANA and others of their kind (coasts, winds, games, belief,
-  fabulous beings), and 36 loan words the game had stopped taking
-  with 2.6 (NINJA, SUDOKU, TSUNAMI ...) do again.
+  fabulous beings), and 162 rarer nouns with a dictionary entry, so a word found by chance has an
+  explanation to read. 36 loan words the game had stopped taking with 2.6 (NINJA, SUDOKU, TSUNAMI
+  ...) count again.
 
 ## 2.8 - 2026-12-21
 

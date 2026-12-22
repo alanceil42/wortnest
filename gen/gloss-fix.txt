@@ -16,3 +16,4 @@ BELTEN	Belt	Substantiv	[1] Meerenge zwischen Inseln oder zwischen Insel und Fest
 BELTS	Belt	Substantiv	[1] Meerenge zwischen Inseln oder zwischen Insel und Festland, vor allem in der Ostsee
 JUNGFRAU	Jungfrau	Substantiv	[1] Person, besonders Frau, die noch keinen Geschlechtsverkehr hatte
 JUNGFRAUEN	Jungfrau	Substantiv	[1] Person, besonders Frau, die noch keinen Geschlechtsverkehr hatte
+INDABA	Indaba	Substantiv	[1] Südafrika: Versammlung, Beratung, ursprünglich der Zulu und Xhosa

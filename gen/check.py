@@ -157,9 +157,9 @@ if a.bonus:
 	hunbonus.init(os.path.join(a.data, 'package', 'index'), gen)
 	for fn in files:
 		b = json.load(open(fn, encoding='utf-8'))
-		# a day's board from the rules date on; every Kopfnuss (all made under today's rules)
+		# a day's board and Kopfnuss from the rules date on: gen.py --rebonus leaves the days before as played
 		todo = [(tag, x) for d in b['days'] for x, tag in ((d, d['date']), (d.get('kn'), d['date'] + ' Kopfnuss'))
-			if x and not (x is d and d['date'] < FROM)]
+			if x and d['date'] >= FROM]
 		boards = [x for _, x in todo]
 		if a.jobs <= 1 or len(todo) < 2:
 			res = list(map(bonus_off, boards))
