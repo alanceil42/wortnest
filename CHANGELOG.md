@@ -7,6 +7,15 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.10 - 2026-12-22
+
+- Tap the bird: it hops, says "Piep!" and looks up at the board. In the finished nest every fifth
+  tap is a lap of honour, and left alone it dozes off; a Kopfnuss's chick ducks into its shell.
+- Teilen speaks of the nest: "Nest gebaut in 2:41, ohne Tipp" (a Kopfnuss: "Küken geschlüpft"),
+  behind one to three badges instead of the row of squares: the nest or the chick, sparkles without
+  a Tipp, a flash when you were faster than expected.
+- The link preview in chats speaks of the nest: "Finde die Wörter, und der Vogel baut sein Nest."
+
 ## 2.9 - 2026-12-22
 
 - Kopfnüsse from 2026-12-28 no longer branch so much that trying letters at random beats thinking of

@@ -110,9 +110,9 @@ test('backup: a Kopfnuss solve reads back as one; "kopfnuss" is true with a date
 });
 
 test('Teilen after a Kopfnuss: "Kopfnuss" and its day instead of the weekday', () => {
-	assert.equal(shareText({ date: '2026-12-13', kopfnuss: true, ms: 527_000, hints: 2, words: 15, url: 'https://example.github.io/wortnest/' }),
-		`Wortnest Kopfnuss 13.12.2026: 8:47, 2 Tipps\n${'\u{1F7E9}'.repeat(15)} ${'\u{1F4A1}'.repeat(2)}\nhttps://example.github.io/wortnest/`);
-	assert.equal(shareText({ date: '2027-01-05', kopfnuss: true, ms: 0, hints: 0, words: 1, hideTime: true }), `Wortnest Kopfnuss 05.01.2027: gelöst, ohne Tipp\n${'\u{1F7E9}'}`);
+	assert.equal(shareText({ date: '2026-12-13', kopfnuss: true, ms: 527_000, hints: 2, url: 'https://example.github.io/wortnest/' }),
+		`\u{1F423} Wortnest, Kopfnuss 13.12.2026\nKüken geschlüpft in 8:47, 2 Tipps\nhttps://example.github.io/wortnest/`);
+	assert.equal(shareText({ date: '2027-01-05', kopfnuss: true, ms: 0, hints: 0, hideTime: true }), '\u{1F423}\u2728 Wortnest, Kopfnuss 05.01.2027\nKüken geschlüpft, ohne Tipp');
 });
 
 test('every day of the served batches has its Kopfnuss, in its shape', () => {

@@ -272,11 +272,14 @@ const SIDE = matchMedia('(orientation: landscape) and (max-height: 500px) and (m
 function placeNest() {
 	const host = $('nestBand'), el = playNest.el;
 	if (el.parentNode !== host) host.append(el);
+	el.classList.remove('tiny');
 	if (SIDE.matches) { el.style.width = ''; return; }
 	// the page's own height down to the nest, whatever it is scrolled; under it the gap, the line, 4 px of air
 	const top = host.getBoundingClientRect().top - $('app').getBoundingClientRect().top;
 	const room = $('room').getBoundingClientRect().height - top - $('left').getBoundingClientRect().height - 8;
-	el.style.width = `${Math.round(Math.max(68, Math.min(210, room * 220 / 77)))}px`;
+	const w = Math.round(Math.max(68, Math.min(210, room * 220 / 77)));
+	el.style.width = `${w}px`;
+	el.classList.toggle('tiny', w < 150);	// "Piep!" would be too small to read
 }
 /** a board's nest as kept: a day's from its solve or its unfinished game; its Kopfnuss's on it */
 function keptNest(p, o = {}) {
@@ -701,6 +704,9 @@ function rareCard(w) {
 	c.innerHTML = `<h3>Seltenes Wort</h3><div class="rw">${esc(head)}</div>${glossHtml(w)}`;
 }
 const soonText = ro => `Neue Rätsel kommen bald. Die jetzigen reichen bis zum ${longDate(ro.last)}.`;
+/** ms a solve was faster than expected (below 0: slower), by active time: a bonus word's 10 s off
+ * the clock is no faster search. Under a second either way counts as on time */
+const aheadBy = e => expected(e.p, (e.factorBefore || { f: 1 }).f).total - (e.active ?? e.final);
 /** behind "Details", remembered open or shut: expected times, the table or timeline, Extrawörter, the counts */
 function details() {
 	const e = endG; if (!e) return;
@@ -711,10 +717,9 @@ function details() {
 	if (!open) return;
 	const fb = e.factorBefore || { f: 1, n: 0 };
 	const ex = expected(e.p, fb.f);
-	// compared by active time: a bonus word's 10 s off the clock is no faster search. Where bonus words
-	// made the clock differ, the time compared stands first
+	// where bonus words made the clock differ from the active time, the time compared stands first
 	const active = e.active ?? e.final;
-	const diff = active - ex.total;
+	const diff = -aheadBy(e);
 	$('eCmp').innerHTML = hide ? '' : `${active !== e.final ? `Spielzeit ${fmt(active)} · ` : ''}erwartet ${fmt(ex.total)}${fb.n ? ` <small>(Formel × ${fb.f.toFixed(2).replace('.', ',')}, aus ${fb.n} ${fb.n === 1 ? 'Spiel' : 'Spielen'})</small>` : ''} · `
 		+ (Math.abs(diff) < 1000 ? 'genau im Plan' : diff < 0 ? `<b class="f">${fmt(-diff)} schneller</b>` : `<b class="l">${fmt(diff)} langsamer</b>`);
 	$('eCmp').hidden = hide;
@@ -774,13 +779,13 @@ $('bAgain').addEventListener('click', e => { if (endG) { showsBoard(e); openPuzz
 $('bKn').addEventListener('click', e => { const d = $('bKn').dataset.date; if (d) { showsBoard(e); openKopfnuss(d); } });
 $('bDay').addEventListener('click', e => { const d = $('bDay').dataset.date; if (d) { showsBoard(e); openDay(d); } });
 /**
- * Teilen: the day, the time and the hints, no word. On a phone the share sheet (as Backup's file:
+ * Teilen: badges, the day, the time and the hints, no word. On a phone the share sheet (as Backup's file:
  * the chat apps and Kopieren); elsewhere, or where the sheet fails, onto the clipboard.
  */
 $('bShare').addEventListener('click', () => busy($('bShare'), share));
 async function share() {
 	const e = endG; if (!e || e.replay) return;
-	const text = shareText({ special: e.p.kopfnuss ? '' : SPECIAL(e.date), date: e.date, kopfnuss: !!e.p.kopfnuss, ms: e.final, hints: e.hints, words: e.found.length, hideTime: ST.settings.hideTime, url: shareUrl(document.querySelector('link[rel="canonical"]')?.href, location.href) });
+	const text = shareText({ special: e.p.kopfnuss ? '' : SPECIAL(e.date), date: e.date, kopfnuss: !!e.p.kopfnuss, ms: e.final, hints: e.hints, faster: aheadBy(e) >= 1000, hideTime: ST.settings.hideTime, url: shareUrl(document.querySelector('link[rel="canonical"]')?.href, location.href) });
 	if (matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function') {
 		try { await navigator.share({ text }); return; } catch (err) {
 			if (err && err.name === 'AbortError') return;	// closed by the player

@@ -1,5 +1,5 @@
-// The share line after a solve: the day, the time and the hints, and the page's address, for a
-// group chat. It names no word, so it spoils nothing for someone who hasn't played that day.
+// The share text after a solve: badges for how it went, the day, the time and the hints, and the
+// page's address, for a group chat. It names no word, so it spoils nothing for someone who hasn't played that day.
 
 import { shortDay, longDate } from './days.js';
 import { fmt } from './timing.js';
@@ -28,17 +28,19 @@ export function shareUrl(canonical, href) {
 }
 
 /**
- * @param {{special?: string, date: string, kopfnuss?: boolean, ms: number, hints: number, words: number, hideTime?: boolean, url?: string}} s
- *   a first solve: a special day's name (special, '' on other days and for a Kopfnuss), the board's day (YYYY-MM-DD), whether it is that day's Kopfnuss, its time as the end
- *   screen shows it, the hints used, the words found; hideTime leaves the time out, as the end
- *   screen does
- * @returns {string} "Wortnest Do 03.12.2026: 2:41, 1 Tipp" ("Wortnest Kopfnuss 13.12.2026: 8:47, 2 Tipps",
- *   "Wortnest Heiligabend 24.12.2026: 2:41, ohne Tipp"), a
- *   row of a green square per word and a bulb per hint, the address; each on a line of its own
+ * @param {{special?: string, date: string, kopfnuss?: boolean, ms: number, hints: number, faster?: boolean, hideTime?: boolean, url?: string}} s
+ *   a first solve: a special day's name (special, '' on other days and for a Kopfnuss), the board's
+ *   day (YYYY-MM-DD), whether it is that day's Kopfnuss, its time as the end screen shows it, the
+ *   hints used, whether it beat the expected time (as Details says "schneller"); hideTime leaves
+ *   the time out, as the end screen does, and with it what tells of it
+ * @returns {string} "Wortnest, Do 03.12.2026" ("Wortnest, Kopfnuss 13.12.2026", "Wortnest,
+ *   Heiligabend 24.12.2026") behind one to three badges: the nest, or a Kopfnuss's chick; sparkles
+ *   without a hint; a flash when faster than expected. Then "Nest gebaut in 2:41, 1 Tipp" ("Küken
+ *   geschlüpft in 8:47, ohne Tipp"), and the address; each on a line of its own
  */
-export function shareText({ special = '', date, kopfnuss, ms, hints, words, hideTime = false, url = '' }) {
-	const name = kopfnuss ? `Kopfnuss ${longDate(date)}` : special ? `${special} ${longDate(date)}` : shortDay(date);
-	const line = `Wortnest ${name}: ${hideTime ? 'gelöst' : fmt(ms)}, ${hintsText(hints)}`;
-	const row = '\u{1F7E9}'.repeat(words) + (hints > 0 ? ` ${'\u{1F4A1}'.repeat(hints)}` : '');
-	return [line, row, url].filter(Boolean).join('\n');
+export function shareText({ special = '', date, kopfnuss, ms, hints, faster = false, hideTime = false, url = '' }) {
+	const day = kopfnuss ? `Kopfnuss ${longDate(date)}` : special ? `${special} ${longDate(date)}` : shortDay(date);
+	const badges = (kopfnuss ? '\u{1F423}' : '\u{1FABA}') + (hints > 0 ? '' : '\u2728') + (faster && !hideTime ? '\u26A1' : '');
+	const done = `${kopfnuss ? 'Küken geschlüpft' : 'Nest gebaut'}${hideTime ? '' : ` in ${fmt(ms)}`}, ${hintsText(hints)}`;
+	return [`${badges} Wortnest, ${day}`, done, url].filter(Boolean).join('\n');
 }

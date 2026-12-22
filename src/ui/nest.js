@@ -14,7 +14,9 @@ function el(name, attrs = {}, parent = null) {
 /**
  * The round bird, cream with a brown wing and tail, the stick it carries; poses by class (app.css).
  * Around its body a group for the flight home, which goes sideways there and up and down in the
- * body's own; the two spread wings show only in flight.
+ * body's own; the two spread wings show only in flight. The head is a group of its own (it looks up
+ * at the board), with a closed eye for the doze; the bubble and the z's show only on a tap and
+ * asleep. The hit circle takes the taps, a finger wide at the nest's usual 200 px.
  */
 function bird(parent) {
 	const g = el('g', { class: 'bird none' }, parent);
@@ -25,11 +27,18 @@ function bird(parent) {
 	el('path', { d: 'M 181 85 Q 191 79 199 88', class: 'wing' }, b);
 	el('line', { x1: 185, y1: 96, x2: 184, y2: 100, class: 'leg' }, b);
 	el('line', { x1: 191, y1: 96, x2: 191, y2: 100, class: 'leg' }, b);
-	el('circle', { cx: 177, cy: 72, r: 9.5, class: 'body' }, b);
-	el('polygon', { points: '168,70.5 162.5,72.8 168,75', class: 'beak' }, b);
-	el('circle', { cx: 174, cy: 70.5, r: 1.7, class: 'eye' }, b);
+	const hd = el('g', { class: 'hd' }, b);
+	el('circle', { cx: 177, cy: 72, r: 9.5, class: 'body' }, hd);
+	el('polygon', { points: '168,70.5 162.5,72.8 168,75', class: 'beak' }, hd);
+	el('circle', { cx: 174, cy: 70.5, r: 1.7, class: 'eye' }, hd);
+	el('path', { d: 'M 171.6 70.6 Q 174 73 176.4 70.6', class: 'lid' }, hd);
 	el('path', { d: 'M 181 84 Q 187 62 207 58 Q 209 77 197 88 Q 188 91 181 84 Z', class: 'spread near' }, b);
 	el('line', { x1: 150, y1: 78, x2: 166, y2: 72, class: 'carry' }, b);
+	[[190, 64, 6], [195, 57, 7.5], [201, 49, 9]].forEach(([x, y, size], i) => { el('text', { x, y, 'font-size': size, class: `z z${i}` }, g).textContent = 'z'; });
+	const say = el('g', { class: 'piep', transform: 'translate(3 -4)' }, g);
+	el('path', { d: 'M 191 50 H 217 Q 221 50 221 54 V 59 Q 221 63 217 63 H 196 L 189 67 L 191 61 Q 188 61 188 59 V 54 Q 188 50 191 50 Z' }, say);
+	el('text', { x: 204.5, y: 59.7, 'text-anchor': 'middle' }, say).textContent = 'Piep!';
+	el('circle', { cx: 185, cy: 80, r: 22, class: 'hit' }, g);
 	return g;
 }
 
@@ -50,6 +59,10 @@ function deco(d, parent, fresh) {
 }
 
 const FLIGHT = 1500;	// ms, the flight home (app.css: .air.flying)
+const LEAVE = 800;	// ms, off to the left before a lap of honour's flight home (.air.leaving)
+const HOP = 500, LOOK = 1500, PIEP = 1000, DUCK = 1100;	// ms, what a tap brings
+const DOZE = 10_000;	// ms without a tap until the bird in the end screen's nest falls asleep
+const LAP = 5;	// every fifth tap there is a lap of honour
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
@@ -79,8 +92,10 @@ function eggDraw(g, { cx, cy, rx, ry }) {
 	const cap = el('g', { class: 'cap' }, g);
 	cap.style.transformOrigin = `${X(0)}px ${Y(-14)}px`;
 	el('path', { d: `M ${X(-6)} ${Y(-13)} Q ${X(0)} ${Y(-22)} ${X(6)} ${Y(-13)} L ${X(4)} ${Y(-11.5)} L ${X(2)} ${Y(-13.5)} L ${X(0)} ${Y(-11.5)} L ${X(-2)} ${Y(-13.5)} L ${X(-4)} ${Y(-11.5)} Z`, transform: `rotate(18 ${X(0)} ${Y(-14)})` }, cap);
+	el('circle', { cx: X(0), cy: Y(-4), r: S(15), class: 'hit' }, g);
 	g.style.setProperty('--rise', `${S(7)}px`);
 	g.style.setProperty('--pop', `${S(-12)}px`);
+	g.style.setProperty('--duck', `${S(11)}px`);
 }
 
 /**
@@ -102,6 +117,58 @@ export function createNest(cls) {
 	const front = el('g', {}, svg), decoFront = el('g', {}, svg);
 	const air = b.querySelector('.air');
 	let shown = null, timers = [], pose = 'none', last = '', prev = null;
+
+	// ---------- taps ----------
+	// For fun only: nothing is kept, and the clock and the board don't notice. In play the bird hops,
+	// says "Piep!" and looks up at the board; in the end screen's nest every fifth tap is a lap of
+	// honour, left alone it dozes off, and a hatched chick ducks into its shell. With reduced motion
+	// only the bubble shows, and the bird sleeps without breathing.
+	const piep = b.querySelector('.piep');
+	let taps = 0, tapTimers = [], piepTimer = 0, duckTimer = 0, dozeTimer = 0;
+	const airIs = c => air.setAttribute('class', c ? `air ${c}` : 'air');
+	/** a class that starts an animation, again if it is still on */
+	const restart = (e, c) => { e.setAttribute('class', c.split(' ')[0]); void e.getBoundingClientRect(); e.setAttribute('class', c); };
+	const later = (f, ms) => tapTimers.push(setTimeout(f, ms));
+	function calm() {
+		tapTimers.forEach(clearTimeout); tapTimers = [];
+		clearTimeout(piepTimer); piep.setAttribute('class', 'piep');
+	}
+	function awake() {
+		clearTimeout(dozeTimer);
+		if (cls === 'end') dozeTimer = setTimeout(() => { if (pose === 'home') airIs('doze'); }, DOZE);
+	}
+	function say() {
+		clearTimeout(piepTimer);
+		restart(piep, 'piep on');
+		piepTimer = setTimeout(() => piep.setAttribute('class', 'piep'), PIEP);
+	}
+	function tapBird() {
+		// on the way with a stick or in the air it has no time
+		if (!['sit', 'home'].includes(pose) || /flying|leaving/.test(air.getAttribute('class'))) return;
+		awake(); calm(); taps++;
+		if (reduced()) { airIs(''); say(); return; }
+		if (cls === 'end' && taps % LAP === 0) {
+			airIs('leaving');
+			later(() => airIs('flying'), LEAVE);
+			later(() => airIs(''), LEAVE + FLIGHT);
+			return;
+		}
+		say();
+		restart(air, 'air hop');
+		if (cls === 'play') { later(() => airIs('look'), HOP); later(() => airIs(''), HOP + LOOK); } else later(() => airIs(''), HOP);
+	}
+	function tapChick() {
+		if (!/hatched/.test(egg.getAttribute('class')) || /duck/.test(egg.getAttribute('class'))) return;
+		if (reduced()) { tapBird(); return; }
+		awake();
+		if (/doze/.test(air.getAttribute('class'))) airIs('');
+		egg.setAttribute('class', 'egg hatched duck');
+		duckTimer = setTimeout(() => egg.setAttribute('class', 'egg hatched'), DUCK);
+	}
+	if (cls !== 'day') svg.addEventListener('click', e => {
+		if (!e.target.closest('.hit')) return;
+		if (e.target.closest('.bird')) tapBird(); else if (cls === 'end') tapChick();
+	});
 
 	const setPose = p => { pose = p; b.setAttribute('class', `bird ${p}`); };
 	let eggAt = '';
@@ -145,6 +212,7 @@ export function createNest(cls) {
 			const key = JSON.stringify(state);
 			if (key === last && !hatch && !arrive) return;
 			last = key;
+			calm(); clearTimeout(duckTimer); taps = 0; awake();
 			timers.forEach(clearTimeout); timers = [];
 			air.setAttribute('class', 'air');
 			const m = model(state), before = prev;
