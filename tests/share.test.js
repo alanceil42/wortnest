@@ -1,25 +1,33 @@
-// The share line after a solve (src/core/share.js): the day, the time, the hints, a row of a
-// square per word and a bulb per hint, the address; never a word of the board.
+// The share text after a solve (src/core/share.js): one to three badges, the day, the time, the
+// hints, the address; never a word of the board.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { shareText, hintsText, pageUrl, shareUrl } from '../src/core/share.js';
 
 const URL_ = 'https://example.github.io/wortnest/';
-const sq = n => '\u{1F7E9}'.repeat(n), bulb = n => '\u{1F4A1}'.repeat(n);
+const NEST = '\u{1FABA}', CHICK = '\u{1F423}', CLEAN = '\u2728', FAST = '\u26A1';
 
-test('the line, the row, the address, each on a line of its own', () => {
-	assert.equal(shareText({ date: '2026-12-03', ms: 161_400, hints: 1, words: 12, url: URL_ }), `Wortnest Do 03.12.2026: 2:41, 1 Tipp\n${sq(12)} ${bulb(1)}\n${URL_}`);
-	assert.equal(shareText({ date: '2026-12-24', ms: 59_600, hints: 0, words: 14 }), `Wortnest Do 24.12.2026: 1:00, ohne Tipp\n${sq(14)}`);
-	assert.equal(shareText({ date: '2027-01-01', ms: 754_000, hints: 3, words: 9 }), `Wortnest Fr 01.01.2027: 12:34, 3 Tipps\n${sq(9)} ${bulb(3)}`);
+test('the badges and the day, the time and the hints, the address, each on a line of its own', () => {
+	assert.equal(shareText({ date: '2026-12-03', ms: 161_400, hints: 1, url: URL_ }), `${NEST} Wortnest, Do 03.12.2026\nNest gebaut in 2:41, 1 Tipp\n${URL_}`);
+	assert.equal(shareText({ date: '2027-01-01', ms: 754_000, hints: 3 }), `${NEST} Wortnest, Fr 01.01.2027\nNest gebaut in 12:34, 3 Tipps`);
+});
+
+test('the badges: sparkles without a hint, a flash when faster than expected; never more than three', () => {
+	const badges = o => shareText({ date: '2026-12-03', ms: 161_400, ...o }).split(' ')[0];
+	assert.equal(badges({ hints: 0, faster: true }), NEST + CLEAN + FAST);
+	assert.equal(badges({ hints: 0, faster: false }), NEST + CLEAN);
+	assert.equal(badges({ hints: 2, faster: true }), NEST + FAST);
+	assert.equal(badges({ hints: 2 }), NEST);
+	assert.equal(badges({ hints: 0, faster: true, kopfnuss: true }), CHICK + CLEAN + FAST);
 });
 
 test('a special day names itself; its Kopfnuss stays a Kopfnuss', () => {
-	assert.equal(shareText({ special: 'Heiligabend', date: '2026-12-24', ms: 161_400, hints: 0, words: 14 }), `Wortnest Heiligabend 24.12.2026: 2:41, ohne Tipp\n${sq(14)}`);
-	assert.equal(shareText({ special: '', kopfnuss: true, date: '2026-12-24', ms: 527_000, hints: 2, words: 9 }), `Wortnest Kopfnuss 24.12.2026: 8:47, 2 Tipps\n${sq(9)} ${bulb(2)}`);
+	assert.equal(shareText({ special: 'Heiligabend', date: '2026-12-24', ms: 161_400, hints: 0 }), `${NEST}${CLEAN} Wortnest, Heiligabend 24.12.2026\nNest gebaut in 2:41, ohne Tipp`);
+	assert.equal(shareText({ special: '', kopfnuss: true, date: '2026-12-24', ms: 527_000, hints: 2 }), `${CHICK} Wortnest, Kopfnuss 24.12.2026\nKüken geschlüpft in 8:47, 2 Tipps`);
 });
 
-test('with the time hidden the line says "gelöst" instead', () => {
-	assert.equal(shareText({ date: '2026-12-03', ms: 161_400, hints: 2, words: 3, hideTime: true }), `Wortnest Do 03.12.2026: gelöst, 2 Tipps\n${sq(3)} ${bulb(2)}`);
+test('with the time hidden neither the time nor the flash', () => {
+	assert.equal(shareText({ date: '2026-12-03', ms: 161_400, hints: 2, faster: true, hideTime: true }), `${NEST} Wortnest, Do 03.12.2026\nNest gebaut, 2 Tipps`);
 });
 
 test('hints: none, one, more', () => {
@@ -32,10 +40,10 @@ test('the address drops query, fragment and index.html', () => {
 	assert.equal(pageUrl('http://127.0.0.1:8003/wortnest/'), 'http://127.0.0.1:8003/wortnest/');
 });
 
-test('no word of the board gets in: only the day, digits, fixed words and the row', () => {
-	const [line, row] = shareText({ date: '2026-12-03', ms: 161_400, hints: 1, words: 12 }).split('\n');
-	assert.match(line, /^Wortnest (Mo|Di|Mi|Do|Fr|Sa|So) \d\d\.\d\d\.\d{4}: \d+:\d\d, (ohne Tipp|\d Tipps?)$/u);
-	assert.match(row, /^(\u{1F7E9})+( (\u{1F4A1})+)?$/u);
+test('no word of the board gets in: only the day, digits, fixed words and the badges', () => {
+	const [line, done] = shareText({ date: '2026-12-03', ms: 161_400, hints: 1, faster: true }).split('\n');
+	assert.match(line, /^\u{1FABA}\u2728?\u26A1? Wortnest, (Mo|Di|Mi|Do|Fr|Sa|So) \d\d\.\d\d\.\d{4}$/u);
+	assert.match(done, /^Nest gebaut in \d+:\d\d, (ohne Tipp|\d Tipps?)$/u);
 });
 
 test('the line names the canonical address, not the server the page ran on; without one the page\'s own', () => {
