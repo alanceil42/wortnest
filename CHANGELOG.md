@@ -7,6 +7,8 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.10 - 2026-12-22
+
 - Tap the bird: it hops, says "Piep!" and looks up at the board. In the finished nest every fifth
   tap is a lap of honour, and left alone it dozes off; a Kopfnuss's chick ducks into its shell.
 - Teilen speaks of the nest: "Nest gebaut in 2:41, ohne Tipp" (a Kopfnuss: "Küken geschlüpft"),
