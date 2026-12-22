@@ -217,7 +217,7 @@ def explain(entries, lemmas):
 
 
 def fixes(path):
-	"""gloss-fix.txt: {WORT: text or None}"""
+	"""gloss-fix.txt: {WORT: text, [Grundform, Wortart, text] or None}"""
 	res = {}
 	if not os.path.exists(path): return res
 	with open(path, encoding='utf-8') as f:
@@ -226,7 +226,9 @@ def fixes(path):
 			if not line.strip() or line.startswith('#'): continue
 			if '\t' not in line: sys.exit(f'{path}:{n}: WORT<TAB>text or WORT<TAB>-')
 			w, text = line.split('\t', 1)
-			res[key(w.strip())] = None if text.strip() == '-' else text.strip()
+			f = [x.strip() for x in text.split('\t')]
+			if len(f) not in (1, 3): sys.exit(f'{path}:{n}: WORT<TAB>Grundform<TAB>Wortart<TAB>text')
+			res[key(w.strip())] = f if len(f) == 3 else None if f[0] == '-' else f[0]
 	return res
 
 
@@ -378,6 +380,7 @@ def apply_fixes(res, fx):
 	for w, text in fx.items():
 		if w not in res: continue
 		if text is None: res[w] = None
+		elif isinstance(text, list): res[w] = [[text[0], text[1], [text[2]]]]
 		else:
 			first = res[w][0] if res[w] else [w.capitalize(), '', []]
 			res[w] = [[first[0], first[1], [text]]]

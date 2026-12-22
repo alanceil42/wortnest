@@ -607,6 +607,18 @@ class Gloss(unittest.TestCase):
 		if form: s['tags'].append('form-of'); s['form_of'] = [{'word': form}]
 		return s
 
+	def test_fixes(self):
+		# a text alone goes under the first entry; Grundform, Wortart and text make an entry of their own
+		with tempfile.TemporaryDirectory() as d:
+			fn = os.path.join(d, 'fix.txt')
+			with open(fn, 'w', encoding='utf-8') as f: f.write('# x\nEINS\t[1] neu\nZWEI\t-\nDREI\tDrei\tSubstantiv\t[1] Zahl\n')
+			fx = self.gloss.fixes(fn)
+			res = {w: [['alt', 'Verb', ['[1] alt']], ['zweites', 'Verb', ['[1] x']]] for w in ('EINS', 'ZWEI', 'DREI')}
+			self.gloss.apply_fixes(res, fx)
+			self.assertEqual(res, {'EINS': [['alt', 'Verb', ['[1] neu']]], 'ZWEI': None, 'DREI': [['Drei', 'Substantiv', ['[1] Zahl']]]})
+			with open(fn, 'w', encoding='utf-8') as f: f.write('EINS\tEins\t[1] zwei Felder\n')
+			self.assertRaises(SystemExit, self.gloss.fixes, fn)
+
 	def test_key(self):
 		self.assertEqual(self.gloss.key('Straße'), 'STRASSE')
 		self.assertEqual(self.gloss.key('GRÖẞE'), 'GRÖSSE')
