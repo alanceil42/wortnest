@@ -1071,6 +1071,11 @@ class Check(unittest.TestCase):
 		finally:
 			gen.KN_PATHS = old
 
+	def test_bonusonly_are_words(self):
+		# a word moved from known.txt to bonusonly.txt stays a word only through the lexicon or allow.txt
+		# (36 were lost so, 2.6 to 2.8); two never were one
+		self.assertEqual({w for w in gen.STOP if len(w) >= 4 and w not in gen.LEX and not gen.bad(w)}, {'KIRCH', 'KINDERHOSPIZ'})
+
 	def test_apart(self):
 		# from KN_APART_FROM on no word is a target on both boards of a date (the Kopfnuss's rare word aside);
 		# the days before stay as played (test_ok passes with the copy's days before it)
