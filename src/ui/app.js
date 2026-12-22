@@ -272,11 +272,14 @@ const SIDE = matchMedia('(orientation: landscape) and (max-height: 500px) and (m
 function placeNest() {
 	const host = $('nestBand'), el = playNest.el;
 	if (el.parentNode !== host) host.append(el);
+	el.classList.remove('tiny');
 	if (SIDE.matches) { el.style.width = ''; return; }
 	// the page's own height down to the nest, whatever it is scrolled; under it the gap, the line, 4 px of air
 	const top = host.getBoundingClientRect().top - $('app').getBoundingClientRect().top;
 	const room = $('room').getBoundingClientRect().height - top - $('left').getBoundingClientRect().height - 8;
-	el.style.width = `${Math.round(Math.max(68, Math.min(210, room * 220 / 77)))}px`;
+	const w = Math.round(Math.max(68, Math.min(210, room * 220 / 77)));
+	el.style.width = `${w}px`;
+	el.classList.toggle('tiny', w < 150);	// "Piep!" would be too small to read
 }
 /** a board's nest as kept: a day's from its solve or its unfinished game; its Kopfnuss's on it */
 function keptNest(p, o = {}) {

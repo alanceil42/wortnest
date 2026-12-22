@@ -2391,6 +2391,72 @@ if (part('nest')) {
 		await ctx.close();
 	}
 
+	// taps on the bird and the chick: in play a hop, "Piep!" and a look at the board, the game none
+	// the wiser; in the end screen's nest every fifth tap a lap of honour, a doze when left alone
+	for (const motion of ['no-preference', 'reduce']) {
+		const tag = `nest taps${motion === 'reduce' ? ', reduced motion' : ''}`;
+		if (!slice(motion === 'reduce' ? 'reduce' : 'main')) continue;
+		const { ctx, page, errors } = await open({ ctx: { reducedMotion: motion, isMobile: true, hasTouch: true }, state: stateWith([TODAY]) });
+		const air = sel => page.$eval(`${sel} .air`, a => a.getAttribute('class'));
+		const piep = sel => shown(page, `${sel} .piep`);
+		const tap = async sel => { const b = await box(page, sel); await page.touchscreen.tap((b.x + b.r) / 2, (b.y + b.b) / 2); };
+		const calm = motion === 'reduce', END = '#eNest svg.nest', PLAY = '#play svg.nest';
+		check(!(await piep(END)) && await air(END) === 'air', `${tag}: the end screen's bird at rest`);
+		const hit = await box(page, `${END} .bird .hit`);
+		check(hit.w >= 44 && hit.h >= 44, `${tag}: the bird at least 44 px to tap`, `${hit.w.toFixed(0)}x${hit.h.toFixed(0)}`);
+		await tap(`${END} .bird .hit`);
+		check(await piep(END) && await air(END) === (calm ? 'air' : 'air hop'), `${tag}: a tap: "Piep!"${calm ? ', no hop' : ' and a hop'}`, await air(END));
+		await page.clock.runFor(1100);
+		check(!(await piep(END)) && await air(END) === 'air', `${tag}: … and it rests again`, await air(END));
+		for (let i = 0; i < 4; i++) { await tap(`${END} .bird .hit`); await page.clock.runFor(100); }
+		if (calm) check(await air(END) === 'air' && await piep(END), `${tag}: the fifth tap: "Piep!", no flight`);
+		else {
+			check(await air(END) === 'air leaving' && !(await piep(END)), `${tag}: the fifth tap: off it flies`, await air(END));
+			await page.clock.runFor(900);
+			check(await air(END) === 'air flying', `${tag}: … and home again`, await air(END));
+			await page.clock.runFor(1500);
+			check(await air(END) === 'air', `${tag}: … into the nest`, await air(END));
+		}
+		await page.clock.runFor(10_100);
+		check(await air(END) === 'air doze' && await shown(page, `${END} .lid`) && !(await shown(page, `${END} .eye`)) && await shown(page, `${END} .z0`), `${tag}: left alone it dozes off, the eye shut`, await air(END));
+		await shot(page, { path: `${SHOTS}/nest-doze-${motion}.png` });
+		await tap(`${END} .bird .hit`);
+		check(await piep(END) && !/doze/.test(await air(END)) && await shown(page, `${END} .eye`), `${tag}: a tap wakes it`);
+		// in play: the Kopfnuss
+		await page.click('#bKn');
+		await page.waitForTimeout(300);
+		await page.click('#pausecard');
+		const before = await W(page), dz = await air(PLAY);
+		await tap(`${PLAY} .bird .hit`);
+		check(await piep(PLAY) && dz === 'air' && await air(PLAY) === (calm ? 'air' : 'air hop'), `${tag}: in play: "Piep!"`, await air(PLAY));
+		await shot(page, { path: `${SHOTS}/nest-piep-${motion}.png` });
+		await page.clock.runFor(600);
+		check(await air(PLAY) === (calm ? 'air' : 'air look'), `${tag}: … ${calm ? 'nothing moves' : 'and it looks up at the board'}`, await air(PLAY));
+		await page.clock.runFor(1600);
+		const after = await W(page);
+		check(await air(PLAY) === 'air' && after.found.length === before.found.length && !after.solved, `${tag}: … then waits again; the game goes on as it was`);
+		const w = Object.keys(before.targets)[0];
+		await tap(`${PLAY} .bird .hit`);
+		await drag(page, before.targets[w].paths[0]);
+		await page.clock.runFor(1200);
+		check((await W(page)).found.includes(w) && await pose(page, PLAY) === 'sit' && await air(PLAY) === 'air' && !(await piep(PLAY)), `${tag}: a word found during the hop counts, the bird carries as ever`);
+		const found = (await W(page)).found.slice();
+		await solveRest(page, before, found);
+		await page.clock.runFor(4500);
+		const egg = () => page.$eval(`${END} .egg`, e => e.getAttribute('class'));
+		await tap(`${END} .egg .hit`);
+		if (calm) check(await piep(END) && await egg() === 'egg hatched', `${tag}: the chick tapped: only the bird's "Piep!"`, await egg());
+		else {
+			check(await egg() === 'egg hatched duck', `${tag}: the chick tapped ducks into its shell`, await egg());
+			await page.clock.runFor(1200);
+			check(await egg() === 'egg hatched', `${tag}: … and comes up again`, await egg());
+		}
+		await page.click('#end [data-open="archive"]');
+		check(await page.$$eval('#month .hit', h => h.length > 0 && h.every(x => getComputedStyle(x).pointerEvents === 'none')), `${tag}: the Archiv's birds take no taps: a tap opens the day`);
+		check(!errors.length, `${tag}: no errors in the console`, errors.join(' | '));
+		await ctx.close();
+	}
+
 	// the Kopfnuss: the day's whole nest; its freed lines decorate it; at its solve the egg, which
 	// hatches on the end screen (with reduced motion the chick is just there; that run dark, wide)
 	for (const motion of ['no-preference', 'reduce']) {
@@ -2430,7 +2496,7 @@ if (part('nest')) {
 		}
 		// the chick clear of the bird's beak
 		const clear = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); return Math.min(r('#eNest .bird .beak').left, r('#eNest .bird .body').left) - Math.max(r('#eNest .egg .head').right, r('#eNest .egg .cap').right); });
-		check(clear >= 0, `${tag}: the chick clear of the bird`, `${clear.toFixed(1)} px`);
+		check(clear >= 0, `${tag}: the chick clear of the bird`, `${clear.toFixed(1)} px, ${await page.$eval("#eNest .air", a => a.getAttribute("class"))}`);
 		await shot(page, { path: `${SHOTS}/nest-kopfnuss-end${motion === 'reduce' ? '-dark' : ''}.png`, fullPage: true });
 		// the Archiv: the chick, no hatch
 		await page.click('#end [data-open="archive"]');
