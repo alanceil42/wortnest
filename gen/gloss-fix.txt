@@ -1,6 +1,19 @@
 # gloss-fix.txt: word explanations to replace or remove (gen/gloss.py reads it).
 # WORT<TAB>text  the meanings replaced by the text (under the first entry's Grundform)
 # WORT<TAB>-     no explanation (null)
+# WORT<TAB>Grundform<TAB>Wortart<TAB>text   the same with a first entry of its own: Wiktionary has the word
+#                as a name only, or another word first (SUND: sunden)
 SCHÄCHER	[1] jemand, der einen Raub oder Mord begeht
 STATT	[1] anstelle von, als Ersatz für
 PROMPT	[1] ohne Verzögerung, sofort
+SUND	Sund	Substantiv	[1] Meerenge, meist zwischen dem Festland und einer Insel; wohl verwandt mit schwimmen
+SUNDE	Sund	Substantiv	[1] Meerenge, meist zwischen dem Festland und einer Insel; wohl verwandt mit schwimmen
+SUNDEN	Sund	Substantiv	[1] Meerenge, meist zwischen dem Festland und einer Insel; wohl verwandt mit schwimmen
+SUNDS	Sund	Substantiv	[1] Meerenge, meist zwischen dem Festland und einer Insel; wohl verwandt mit schwimmen
+BELT	Belt	Substantiv	[1] Meerenge zwischen Inseln oder zwischen Insel und Festland, vor allem in der Ostsee
+BELTE	Belt	Substantiv	[1] Meerenge zwischen Inseln oder zwischen Insel und Festland, vor allem in der Ostsee
+BELTEN	Belt	Substantiv	[1] Meerenge zwischen Inseln oder zwischen Insel und Festland, vor allem in der Ostsee
+BELTS	Belt	Substantiv	[1] Meerenge zwischen Inseln oder zwischen Insel und Festland, vor allem in der Ostsee
+JUNGFRAU	Jungfrau	Substantiv	[1] Person, besonders Frau, die noch keinen Geschlechtsverkehr hatte
+JUNGFRAUEN	Jungfrau	Substantiv	[1] Person, besonders Frau, die noch keinen Geschlechtsverkehr hatte
+INDABA	Indaba	Substantiv	[1] Südafrika: Versammlung, Beratung, ursprünglich der Zulu und Xhosa

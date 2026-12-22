@@ -582,7 +582,7 @@ class Kopfnuss(unittest.TestCase):
 		import hunbonus
 		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
 		todo = [(w, 7 + k) for k, w in enumerate([w for w in sorted(gen.LEX) if gen.rare_ok(w) and gen.rare_hidden(w)][:12])]
-		loose = dict(KN_TRIES=6000, KN_LINES=19, KN_MAXLINES=24, KN_CAP=200, KN_TOP=900, KN_MAXCOMMON=3, KN_MAXCORE=9, KN_AIM=3.5, KN_BAND=1.5)
+		loose = dict(KN_TRIES=6000, KN_LINES=19, KN_MAXLINES=24, KN_CAP=200, KN_TOP=900, KN_MAXCOMMON=3, KN_MAXCORE=9, KN_AIM=3.5, KN_BAND=1.5, KN_PATHS=280)
 		was = {k: getattr(gen, k) for k in loose}
 		for k, v in loose.items(): setattr(gen, k, v)
 		try:
@@ -590,6 +590,8 @@ class Kopfnuss(unittest.TestCase):
 		finally:
 			for k, v in was.items(): setattr(gen, k, v)
 		self.assertEqual(one, four)
+		for b in one.values():
+			if b: self.assertLess(gen.paths4({tuple(e) for e in b['edges']}), 280)
 		self.assertGreater(sum(b is not None for b in one.values()), 6)
 		# a board that traces to something else than kn.rs said is refused
 		b = next(b for b in one.values() if b)
@@ -604,6 +606,18 @@ class Gloss(unittest.TestCase):
 		s = {'glosses': g if isinstance(g, list) else [g], 'sense_index': n, 'tags': list(tags), 'raw_tags': list(raw)}
 		if form: s['tags'].append('form-of'); s['form_of'] = [{'word': form}]
 		return s
+
+	def test_fixes(self):
+		# a text alone goes under the first entry; Grundform, Wortart and text make an entry of their own
+		with tempfile.TemporaryDirectory() as d:
+			fn = os.path.join(d, 'fix.txt')
+			with open(fn, 'w', encoding='utf-8') as f: f.write('# x\nEINS\t[1] neu\nZWEI\t-\nDREI\tDrei\tSubstantiv\t[1] Zahl\n')
+			fx = self.gloss.fixes(fn)
+			res = {w: [['alt', 'Verb', ['[1] alt']], ['zweites', 'Verb', ['[1] x']]] for w in ('EINS', 'ZWEI', 'DREI')}
+			self.gloss.apply_fixes(res, fx)
+			self.assertEqual(res, {'EINS': [['alt', 'Verb', ['[1] neu']]], 'ZWEI': None, 'DREI': [['Drei', 'Substantiv', ['[1] Zahl']]]})
+			with open(fn, 'w', encoding='utf-8') as f: f.write('EINS\tEins\t[1] zwei Felder\n')
+			self.assertRaises(SystemExit, self.gloss.fixes, fn)
 
 	def test_key(self):
 		self.assertEqual(self.gloss.key('Straße'), 'STRASSE')
@@ -894,6 +908,12 @@ class Paths(unittest.TestCase):
 			dict(kn('R3', 'SKIP'), date=day(1)), {'date': day(2)}, dict(kn('R4', 'LATE', 'EDGE'), date=day(r)), dict(kn('R5', 'FAR'), date=day(r + 1))]
 		self.assertEqual(gen.kn_recent(days, day(0), {day(1)}), {'EDGE', 'LATE'})
 
+	def test_paths4(self):
+		# a line of four letters: one path, counted from both ends; a square: four; a star has none
+		self.assertEqual(gen.paths4({(0, 1), (1, 2), (2, 3)}), 2)
+		self.assertEqual(gen.paths4({(0, 1), (1, 5), (4, 5), (0, 4)}), 8)
+		self.assertEqual(gen.paths4({(0, 5), (1, 5), (2, 5), (4, 5)}), 0)
+
 	def test_kn_apart(self):
 		# a day's targets, from KN_APART_FROM on; before it nothing (the dates as played)
 		import datetime
@@ -1049,6 +1069,25 @@ class Check(unittest.TestCase):
 			finally:
 				setattr(gen, const, old)
 
+	def test_paths(self):
+		# from KN_PATHS_FROM on a Kopfnuss over the limit fails, a day before it stays as played
+		self.assertTrue(self.batch['days'][0]['date'] < gen.KN_PATHS_FROM <= self.batch['days'][-1]['date'])
+		old = gen.KN_PATHS; gen.KN_PATHS = 1
+		try:
+			b, idx, g = self.copy()
+			day = next(d['date'] for d in b['days'] if d['date'] >= gen.KN_PATHS_FROM)
+			self.broken(rf'{day} Kopfnuss: \d+ 4-letter paths, 1 or more', b, idx, g)
+			gen.KN_PATHS_FROM, was = '9999-12-31', gen.KN_PATHS_FROM
+			try: self.assertRaises(AssertionError, self.broken, r'4-letter paths', *self.copy())
+			finally: gen.KN_PATHS_FROM = was
+		finally:
+			gen.KN_PATHS = old
+
+	def test_bonusonly_are_words(self):
+		# a word moved from known.txt to bonusonly.txt stays a word only through the lexicon or allow.txt
+		# (36 were lost so, 2.6 to 2.8); two never were one
+		self.assertEqual({w for w in gen.STOP if len(w) >= 4 and w not in gen.LEX and not gen.bad(w)}, {'KIRCH', 'KINDERHOSPIZ'})
+
 	def test_apart(self):
 		# from KN_APART_FROM on no word is a target on both boards of a date (the Kopfnuss's rare word aside);
 		# the days before stay as played (test_ok passes with the copy's days before it)
@@ -1167,7 +1206,7 @@ class Check(unittest.TestCase):
 		b['days'] = b['days'][:self.ruled[0] + 1]; idx['batches'][0]['days'] = len(b['days'])
 		code, out = self.run_check(b, idx, g, extra=['--bonus', '--jobs', '1'])
 		self.assertEqual(code, 0, out)
-		self.assertIn(f"{len(b['days']) * 2 - self.ruled[0]} bonus lists checked", out)
+		self.assertIn(f"{(len(b['days']) - self.ruled[0]) * 2} bonus lists checked", out)
 		d = b['days'][self.ruled[0]]
 		gone = d['bonus'].pop(0); d['bonus'].append('QXQXQ')
 		self.broken(rf"{d['date']}: bonus list off: \+\['{gone}'\] -\['QXQXQ'\]", b, idx, g, extra=['--bonus', '--jobs', '1'])
