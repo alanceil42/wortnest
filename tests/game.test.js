@@ -207,6 +207,21 @@ test('hints: the first about one line freed, the next about two (the Kopfnuss of
 	assert.deepEqual(g.hintPool(G), ['FALERNER'], 'the last word open');
 });
 
+test('hints: a Kopfnuss, two lines more (the one of 2026-12-23)', () => {
+	const batch = JSON.parse(readFileSync(new URL('../puzzles/batch-2026-12-12.json', import.meta.url), 'utf8'));
+	const p = { ...batch.days.find(d => d.date === '2026-12-23').kn, kopfnuss: true };
+	const G = g.newGame(p);
+	g.start(G, 0);
+	const find = (...ws) => { for (const w of ws) g.submit(G, p.targets[w].paths[0], 1000); };
+	find('STUR', 'TARNUNG', 'NIET', 'BART', 'FURT');
+	const open = () => Object.keys(p.targets).filter(w => !G.found.includes(w));
+	assert.equal(g.freed(G, 'UNRAT', open()), 1, 'the day rule\'s pick');
+	assert.deepEqual(g.hintPool(G), ['TEIN'], 'three lines');
+	assert.equal(g.hint(G, 2000, () => 0).w, 'TEIN');
+	find('TEIN', 'URAN');
+	assert.deepEqual(g.hintPool(G), ['ANHÖRUNG'], 'the second hint: four lines or near it');
+});
+
 test('hints: no open word frees a line, any of them', () => {
 	const p = { id: 'x', letters: [...'ABCD'], edges: [[0, 1], [1, 2], [2, 3]],
 		targets: { ABCD: { paths: [[0, 1, 2, 3]] }, DCBA: { paths: [[3, 2, 1, 0]] } }, bonus: [] };

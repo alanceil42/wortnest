@@ -68,6 +68,8 @@
 #   --redo takes its normal days one by one in date order, each seeing the ones before
 # 2.9: a Kopfnuss has fewer than KN_PATHS 4-letter paths (paths4, from KN_PATHS_FROM): with more, trying
 #   letters at random took over from thinking of words
+# 2.11: at least KN_OPENERS of a Kopfnuss's targets free a line when found first (openers, from
+#   KN_OPENERS_FROM): on a board with one, seven words in a row freed nothing
 # 0.2.4: --rebonus: a list change that only adds bonus words refreshes every day's bonus list in
 #   place (boards and ids unchanged); --redo alone left them on the days it didn't touch
 #
@@ -1072,6 +1074,9 @@ KN_PATHS = 300       # fewer 4-letter paths than this (paths4): with more, a pla
                      # thinking of words (302 and 306: over ten minutes each, the four before them 214-246: five to
                      # eight), and draft3 doesn't see it
 KN_PATHS_FROM = os.environ.get('KN_PATHS_FROM', '2026-12-23')   # the Kopfnüsse before it stay as played
+KN_OPENERS = 3       # at least so many targets free a line when found first (openers): with fewer the board stays shut
+                     # word after word, then falls apart at the end (one of 16: over 13 minutes)
+KN_OPENERS_FROM = os.environ.get('KN_OPENERS_FROM', '2026-12-24')   # the Kopfnüsse before it stay as played
 # hard by its words, as hard as aimed at: the targets' mean Zipf (the rare word not counted) within
 # KN_BAND of KN_AIM, the board nearest to it of KN_TRIES; the rarest board (2.2's rule, mean Zipf
 # about 3.0) took one player over twelve minutes, 3.6-4.3 two to four; aimed at five to seven
@@ -1149,6 +1154,13 @@ def paths4(edges):
 	return sum(1 for a in adj for b in adj[a] for c in adj[b] - {a} for _ in adj[c] - {a, b})
 
 
+def openers(paths):
+	"""how many targets free a line when found first: a line of their first path no other target's first path
+	needs; paths: {target: its paths} (kn.rs counts on the path it traced first, so kn_check asks again)"""
+	lines = [{(min(e), max(e)) for e in zip(p[0], p[0][1:])} for p in paths.values()]
+	return sum(1 for k, a in enumerate(lines) if a - set().union(*lines[:k], *lines[k + 1:]))
+
+
 def kn_mean(targets, rare):
 	"""the mean Zipf of a Kopfnuss's targets beside its rare word"""
 	zs = [LEX[w][0] for w in targets if w != rare]
@@ -1175,7 +1187,7 @@ def kn_check(rare, seed, letters, edges, theme=(), apart=()):
 		sys.exit(f'gen.py: kn.rs and evaluate() disagree on a board (seed {seed})')
 	if max(len(w) for w in targets) < 7 or not KN_LINES <= len(edges) <= KN_MAXLINES: return None
 	# a target with several paths: draft3 takes the first, which may be another one than in kn.rs
-	if not KN_CAP < draft3(edges, targets) <= KN_TOP or kn_words_off(targets, rare): return None
+	if not KN_CAP < draft3(edges, targets) <= KN_TOP or kn_words_off(targets, rare) or openers(targets) < KN_OPENERS: return None
 	bonus = bonus_words(letters, edges, targets, bonus)
 	return {
 		'id': board_id(letters, edges), 'seed': seed, 'rare': rare,
@@ -1189,7 +1201,7 @@ def kn_check(rare, seed, letters, edges, theme=(), apart=()):
 def kn_search(todo, jobs=1, recent=None, theme=(), apart=None):
 	"""{(rare, seed): board or None}: of KN_TRIES tries per (rare word, seed) the board with its mean
 	Zipf nearest to KN_AIM, KN_REPEAT further for each of recent[(rare, seed)] on it, that keeps the rules: 12-16 targets (every target word of the lexicon on it, and rare), all
-	16 letters, one target of 7+, KN_LINES to KN_MAXLINES lines, fewer than KN_PATHS 4-letter paths, the page's expected time over KN_CAP and at most KN_TOP,
+	16 letters, one target of 7+, KN_LINES to KN_MAXLINES lines, fewer than KN_PATHS 4-letter paths, at least KN_OPENERS openers, the page's expected time over KN_CAP and at most KN_TOP,
 	and kn_words_off's; theme: a special day's words, KN_SPECIAL of them placed first and targets (its
 	words targets by day_words); apart[(rare, seed)]: words that may not be targets on it (kn_apart). The search
 	is kn.rs's, in jobs threads; each board is checked here."""
@@ -1197,7 +1209,7 @@ def kn_search(todo, jobs=1, recent=None, theme=(), apart=None):
 	z = lambda w: round(100 * LEX[w][0])
 	pool = sorted(w for w in TARGET if 4 <= len(w) <= 9 and KN_FILL_LO <= LEX[w][0] < KN_FILL)
 	rules = {'minlines': KN_LINES, 'maxlines': KN_MAXLINES, 'cap': KN_CAP, 'top': KN_TOP, 'common': round(100 * KN_COMMON), 'aim': round(100 * KN_AIM),
-		'maxcommon': KN_MAXCOMMON, 'maxcore': KN_MAXCORE, 'keep': KN_KEEP, 'threads': jobs, 'band': round(100 * KN_BAND), 'repeat': round(100 * KN_REPEAT), 'paths': KN_PATHS}
+		'maxcommon': KN_MAXCOMMON, 'maxcore': KN_MAXCORE, 'keep': KN_KEEP, 'threads': jobs, 'band': round(100 * KN_BAND), 'repeat': round(100 * KN_REPEAT), 'paths': KN_PATHS, 'openers': KN_OPENERS}
 	text = [f'o {k} {v}' for k, v in rules.items()] + [f't {w} {z(w)}' for w in sorted(TARGET)]
 	th = ','.join(w for w in theme if w in TARGET) or '-'
 	text += [f'p {w}' for w in pool] + [f's {w}' for w in pool if len(w) >= 7]

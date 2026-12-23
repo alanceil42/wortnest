@@ -7,6 +7,13 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.11 - 2026-12-23
+
+- A Kopfnuss's Tipp helps more: it goes for a word that frees about three lines or more, from the first
+  Tipp on. The day's puzzle keeps its gentler ones.
+- Kopfnüsse from 2026-12-30 open up sooner: at least three words of each free a line even when found
+  first. 69 of them have a new board.
+
 ## 2.10 - 2026-12-22
 
 - Tap the bird: it hops, says "Piep!" and looks up at the board. In the finished nest every fifth

@@ -33,8 +33,8 @@ game replays exactly (tests/game.test.js replays one).
   path uses is not there. When a target is found, its letters and lines go unless an open
   target still needs them.
 - **Hints**: three per puzzle. A hint picks an open target whose find frees about as many lines
-  as the hint's number (the first about one, the second about two: some of the board, never its
-  biggest part), from a family nobody has started where it can (none frees a line: any open
+  as the hint's number (the first about one, the second about two: some of the board, rarely its
+  biggest part; on a Kopfnuss two more, the first about three), from a family nobody has started where it can (none frees a line: any open
   target), and shows its next letter; the next hint goes on with the same word. A word spelt out
   to its end and still open is picked again only when no other target is open.
 - **Time**: a new board stays covered until tapped; the tap starts the clock, so there is no
@@ -175,7 +175,7 @@ gen.py reruns it for a new or changed batch, and check.py fails when the two dri
 `gen.py --kopfnuss` gives every day of a batch its Kopfnuss: the rare words (kopfnuss-words.txt,
 picked by hand: worth knowing, with a meaning, no mere specialist terms) go round in an order from the seed, each back after KN_GAP days at the soonest
 (the gap shrinks only when no word is free). A Kopfnuss is hard by its lines (21 or 22, expected
-time over KN_CAP, at most KN_TOP, fewer than KN_PATHS 4-letter paths) and by its words: no target inside the rare word, at most one common target, no
+time over KN_CAP, at most KN_TOP, fewer than KN_PATHS 4-letter paths, at least KN_OPENERS targets that free a line when found first) and by its words: no target inside the rare word, at most one common target, no
 big family, and of 60,000 tries the board whose targets' mean Zipf is nearest to KN_AIM (within
 KN_BAND), so it is hard by known but rarer words, not by many unknown ones. Each target of a
 Kopfnuss of the KN_RECENT days around counts KN_REPEAT off that aim, so their words come back less;

@@ -252,6 +252,14 @@ pub fn count(b: &Board, ws: &Words, max: usize) -> usize {
 
 fn fam(w: &[u8]) -> &[u8] { &w[..5.min(w.len() - 1)] }
 
+/// how many targets free a line when found first: one no other target's path needs
+pub fn openers(found: &Found) -> usize {
+	let mut n = [[0u8; N]; N];
+	let line = |s: &[usize]| (s[0].min(s[1]), s[0].max(s[1]));
+	for (_, p) in found { for s in p.windows(2) { let (i, j) = line(s); n[i][j] += 1; } }
+	found.iter().filter(|(_, p)| p.windows(2).any(|s| { let (i, j) = line(s); n[i][j] == 1 })).count()
+}
+
 // gen.py's draft3: the expected time in s; words: found's, in its order
 pub fn draft3(b: &Board, found: &Found, words: &[&[u8]]) -> f64 {
 	let mut c: Vec<(f64, &[u8])> = found.iter().zip(words).map(|((_, p), w)| {

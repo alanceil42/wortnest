@@ -208,7 +208,8 @@ export function freed(G, w, open) {
 /**
  * The targets a hint may start on: the open ones whose find frees a number of lines closest to
  * the hint's own number (the first hint of a game about one line, the second about two ...), so a
- * hint clears some of the board without handing over its biggest part; among those, one from a
+ * hint clears some of the board without handing over its biggest part; on a Kopfnuss two lines
+ * more (the first about three): on a board nothing has opened yet, one line is no help. Among those, one from a
  * word family not started yet. No open target frees a line: any of them. A target spelt out and
  * still open only when no other is open: its letters were all shown once (a Kopfnuss's hints come
  * back each day, so one word can be spelt out and the hints go on).
@@ -218,7 +219,7 @@ export function hintPool(G) {
 	const open = Object.keys(G.p.targets).filter(w => !G.found.includes(w));
 	const unspelt = open.filter(w => !G.spelt.includes(w));
 	const left = unspelt.length ? unspelt : open;
-	const aim = hintsUsed(G) + 1;
+	const aim = hintsUsed(G) + (G.kopfnuss ? 3 : 1);
 	const frees = left.map(w => [w, freed(G, w, open)]).filter(([, n]) => n > 0);
 	let near = left;
 	if (frees.length) {
