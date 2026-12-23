@@ -13,6 +13,7 @@
 #   notondays.txt word as a day's target, every Kopfnuss hard by its words (gen.kn_words_off), every
 #   board's paths in gen.order_paths()'s order (the page shows a target's first path only)
 # - from gen.KN_PATHS_FROM on, a Kopfnuss has fewer than gen.KN_PATHS 4-letter paths (gen.paths4)
+# - from gen.KN_OPENERS_FROM on, at least gen.KN_OPENERS of a Kopfnuss's targets free a line when found first (gen.openers)
 # - from gen.KN_APART_FROM on, no Kopfnuss target (its rare word aside) is a target of its day's board
 # - days before gen/rules-from.txt's date were made under older rules and stay as played: their
 #   dates, headlines and theme pairs are checked, their words only reported (their Kopfnüsse's
@@ -249,6 +250,7 @@ for i in sorted(idx, key=lambda i: i['start']):
 				fail(f'{tag}: not hard ({len(edges)} lines, expected {gen.draft3(edges, paths):.0f} s)')
 			if d['date'] >= FROM and gen.draft3(edges, paths) > gen.KN_TOP: fail(f'{tag}: too hard (expected {gen.draft3(edges, paths):.0f} s, over {gen.KN_TOP})')
 			if d['date'] >= max(FROM, gen.KN_PATHS_FROM) and gen.paths4(edges) >= gen.KN_PATHS: fail(f'{tag}: {gen.paths4(edges)} 4-letter paths, {gen.KN_PATHS} or more (gen.py --kopfnuss-redo)')
+			if d['date'] >= max(FROM, gen.KN_OPENERS_FROM) and gen.openers(paths) < gen.KN_OPENERS: fail(f'{tag}: {gen.openers(paths)} targets free a line when found first, under {gen.KN_OPENERS} (gen.py --kopfnuss-redo)')
 			odd = [w for w in k['targets'] if w != r and w not in gen.TARGET] if ruled else []
 			if odd: fail(f'{tag}: {len(odd)} targets beside the rare word are no targets now')
 			for w in list(k['targets']) + list(k['bonus']):

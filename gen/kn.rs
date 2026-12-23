@@ -4,7 +4,7 @@
 // stdin, one record a line:
 //	o KEY NUMBER        a rule, every one is needed: minlines maxlines cap (s) top (s) common (Zipf x 100)
 //	                    maxcommon maxcore keep threads aim band (mean Zipf x 100) repeat (Zipf x 100 a recent word)
-//	                    paths (4-letter paths, fewer than this)
+//	                    paths (4-letter paths, fewer than this) openers (targets that free a line when found first, at least)
 //	t WORD ZIPF100      a target word, in gen.py's sort order
 //	p WORD | s WORD     a word to fill the board with | to start it with
 //	r WORD SEED TRIES RECENT THEME NEED APART   a rare word to search boards for; RECENT: targets of recent
@@ -20,7 +20,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 #[derive(Default)]
-struct Rules { minlines: u32, maxlines: u32, cap: f64, top: f64, common: i64, maxcommon: usize, maxcore: u32, keep: usize, threads: usize, aim: i64, band: i64, repeat: i64, paths: u32 }
+struct Rules { minlines: u32, maxlines: u32, cap: f64, top: f64, common: i64, maxcommon: usize, maxcore: u32, keep: usize, threads: usize, aim: i64, band: i64, repeat: i64, paths: u32, openers: usize }
 
 fn search(rare: &[u8], seed: u64, tries: usize, recent: &[Vec<u8>], theme: &[Vec<u8>], need: usize, apart: &[Vec<u8>], r: &Rules, ws: &Words, pool: &[Vec<u8>], trie: &Words, seeds: &[Vec<u8>], lim: &Limits) -> (Vec<(i64, i64, i64, Board)>, [usize; 3]) {
 	let mut rng = Rng(seed);
@@ -51,6 +51,7 @@ fn search(rare: &[u8], seed: u64, tries: usize, recent: &[Vec<u8>], theme: &[Vec
 		if b.adj.contains(&0) || !found.iter().any(|f| f.0 == EXTRA) { continue; }
 		let w: Vec<&[u8]> = found.iter().map(|f| if f.0 == EXTRA { rare } else { &ws.letters[f.0][..] }).collect();
 		if !w.iter().any(|x| x.len() >= 7) { continue; }
+		if openers(&found) < r.openers { continue; }
 		let t = draft3(&b, &found, &w);
 		if t <= r.cap || t > r.top { continue; }
 		count[1] += 1;
@@ -78,7 +79,7 @@ fn main() {
 		match f[0] {
 			"o" => { let v: f64 = f[2].parse().unwrap(); match f[1] {
 				"minlines" => r.minlines = v as u32, "maxlines" => r.maxlines = v as u32, "cap" => r.cap = v, "top" => r.top = v, "common" => r.common = v as i64,
-				"maxcommon" => r.maxcommon = v as usize, "maxcore" => r.maxcore = v as u32, "keep" => r.keep = v as usize, "threads" => r.threads = v as usize, "aim" => r.aim = v as i64, "band" => r.band = v as i64, "repeat" => r.repeat = v as i64, "paths" => r.paths = v as u32,
+				"maxcommon" => r.maxcommon = v as usize, "maxcore" => r.maxcore = v as u32, "keep" => r.keep = v as usize, "threads" => r.threads = v as usize, "aim" => r.aim = v as i64, "band" => r.band = v as i64, "repeat" => r.repeat = v as i64, "paths" => r.paths = v as u32, "openers" => r.openers = v as usize,
 				k => panic!("rule {k}") } }
 			"t" => ws.add(enc(f[1]), f[2].parse().unwrap()),
 			"p" => pool.push(enc(f[1])),

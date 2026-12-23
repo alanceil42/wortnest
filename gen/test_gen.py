@@ -582,7 +582,7 @@ class Kopfnuss(unittest.TestCase):
 		import hunbonus
 		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
 		todo = [(w, 7 + k) for k, w in enumerate([w for w in sorted(gen.LEX) if gen.rare_ok(w) and gen.rare_hidden(w)][:12])]
-		loose = dict(KN_TRIES=6000, KN_LINES=19, KN_MAXLINES=24, KN_CAP=200, KN_TOP=900, KN_MAXCOMMON=3, KN_MAXCORE=9, KN_AIM=3.5, KN_BAND=1.5, KN_PATHS=280)
+		loose = dict(KN_TRIES=6000, KN_LINES=19, KN_MAXLINES=24, KN_CAP=200, KN_TOP=900, KN_MAXCOMMON=3, KN_MAXCORE=9, KN_AIM=3.5, KN_BAND=1.5, KN_PATHS=280, KN_OPENERS=4)
 		was = {k: getattr(gen, k) for k in loose}
 		for k, v in loose.items(): setattr(gen, k, v)
 		try:
@@ -591,7 +591,7 @@ class Kopfnuss(unittest.TestCase):
 			for k, v in was.items(): setattr(gen, k, v)
 		self.assertEqual(one, four)
 		for b in one.values():
-			if b: self.assertLess(gen.paths4({tuple(e) for e in b['edges']}), 280)
+			if b: self.assertLess(gen.paths4({tuple(e) for e in b['edges']}), 280); self.assertGreaterEqual(gen.openers({w: t['paths'] for w, t in b['targets'].items()}), 4)
 		self.assertGreater(sum(b is not None for b in one.values()), 6)
 		# a board that traces to something else than kn.rs said is refused
 		b = next(b for b in one.values() if b)
@@ -914,6 +914,11 @@ class Paths(unittest.TestCase):
 		self.assertEqual(gen.paths4({(0, 1), (1, 5), (4, 5), (0, 4)}), 8)
 		self.assertEqual(gen.paths4({(0, 5), (1, 5), (2, 5), (4, 5)}), 0)
 
+	def test_openers(self):
+		# AB frees its own line; BC and CB (read both ways) share theirs; a second path doesn't count
+		self.assertEqual(gen.openers({'AB': [[0, 1]], 'BC': [[1, 2]], 'CB': [[2, 1], [2, 3]]}), 1)
+		self.assertEqual(gen.openers({'ABC': [[0, 1, 2]], 'BC': [[1, 2]], 'CD': [[2, 3]]}), 2)
+
 	def test_kn_apart(self):
 		# a day's targets, from KN_APART_FROM on; before it nothing (the dates as played)
 		import datetime
@@ -1087,6 +1092,20 @@ class Check(unittest.TestCase):
 		# a word moved from known.txt to bonusonly.txt stays a word only through the lexicon or allow.txt
 		# (36 were lost so, 2.6 to 2.8); two never were one
 		self.assertEqual({w for w in gen.STOP if len(w) >= 4 and w not in gen.LEX and not gen.bad(w)}, {'KIRCH', 'KINDERHOSPIZ'})
+
+	def test_openers(self):
+		# from KN_OPENERS_FROM on a Kopfnuss with too few openers fails, a day before it stays as played
+		self.assertTrue(self.batch['days'][0]['date'] < gen.KN_OPENERS_FROM <= self.batch['days'][-1]['date'])
+		old = gen.KN_OPENERS; gen.KN_OPENERS = 17
+		try:
+			b, idx, g = self.copy()
+			day = next(d['date'] for d in b['days'] if d['date'] >= gen.KN_OPENERS_FROM)
+			self.broken(rf'{day} Kopfnuss: \d+ targets free a line when found first, under 17', b, idx, g)
+			gen.KN_OPENERS_FROM, was = '9999-12-31', gen.KN_OPENERS_FROM
+			try: self.assertRaises(AssertionError, self.broken, r'free a line', *self.copy())
+			finally: gen.KN_OPENERS_FROM = was
+		finally:
+			gen.KN_OPENERS = old
 
 	def test_apart(self):
 		# from KN_APART_FROM on no word is a target on both boards of a date (the Kopfnuss's rare word aside);
@@ -1343,7 +1362,9 @@ class Modes(unittest.TestCase):
 		after = read_json(out, fn)['days']
 		self.assertEqual(after[0], days[0])
 		for d, was in zip(after[1:], days[1:]):
-			self.assertEqual((d['kn']['rare'], d['kn']['redo']), (was['kn']['rare'], was['kn'].get('redo', 0) + 1))
+			self.assertEqual(d['kn']['rare'], was['kn']['rare'])
+			# the next redo count, or up to KN_RESEED later where a seed finds no board under the rules
+			self.assertIn(d['kn']['redo'] - was['kn'].get('redo', 0), range(1, gen.KN_RESEED + 2))
 			self.assertIn(f"{'special' if d.get('special') else 'redo'} {d['kn']['redo']}: {was['kn']['id']} -> {d['date']} {d['kn']['id']}", said)
 
 	def test_kopfnuss_redo_new_word(self):
