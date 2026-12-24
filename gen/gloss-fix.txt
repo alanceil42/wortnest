@@ -17,3 +17,5 @@ BELTS	Belt	Substantiv	[1] Meerenge zwischen Inseln oder zwischen Insel und Festl
 JUNGFRAU	Jungfrau	Substantiv	[1] Person, besonders Frau, die noch keinen Geschlechtsverkehr hatte
 JUNGFRAUEN	Jungfrau	Substantiv	[1] Person, besonders Frau, die noch keinen Geschlechtsverkehr hatte
 INDABA	Indaba	Substantiv	[1] Südafrika: Versammlung, Beratung, ursprünglich der Zulu und Xhosa
+TILL	tillen	Verb	[1] seine Haltung verlieren und ausrasten
+TILLEN	tillen	Verb	[1] seine Haltung verlieren und ausrasten
