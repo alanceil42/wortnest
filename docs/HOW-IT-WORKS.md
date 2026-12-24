@@ -25,7 +25,7 @@ game replays exactly (tests/game.test.js replays one).
 
 - **Tracing**: a path grows along visible lines; back onto the letter before takes the last one
   back. Tapping works the same, and tapping the last letter again sends the word.
-- **A lifted finger**: a drag from the last letter of the one before, or from a letter joined to it,
+- **A lifted finger**: a drag or taps from the last letter of the drag before, or from a letter joined to it,
   goes on with it until it reaches a letter that one has (src/core/touch.js). Whichever of the two is
   a word is sent (choose); a failed try gone on with doesn't count.
 - **Sending**: shorter than four letters, a repeat, a target, a bonus word, or nothing. A bonus

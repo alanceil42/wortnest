@@ -153,10 +153,10 @@ export function startIntro(o) {
 		const { send, tap, act } = tc.up(T);
 		const p = send && all ? g.choose(G, all, send, bad) : send;
 		if (!p) { if (act) paint(); return; }
-		const r = g.submit(G, p, performance.now(), { on: p === all });
+		const r = g.submit(G, p, performance.now(), { on: !!all && p.length === all.length });
 		if (!tap) tc.hold(T, p, r.res === 'invalid' || r.res === 'short');
 		line = feedback(r.res, r.w);
-		last = { w: r.w, cls: r.res === 'target' ? 'good' : r.res === 'bonus' ? 'bonus' : 'bad' };
+		last = { w: r.w, cls: r.res === 'target' ? 'good' : r.res === 'bonus' ? 'bonus' : T.heldBad && !tap ? 'held' : 'bad' };
 		if (r.res === 'target') vis = g.visible(G);
 		paint();
 		if (r.solved) setTimeout(() => { if (root.contains(svg)) doneScreen(); }, 1200);

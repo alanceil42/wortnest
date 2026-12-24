@@ -228,7 +228,7 @@ test('a word goes on too, pale only from the second letter on', () => {
 	assert.deepEqual(goingOn(T), [0, 1]);
 });
 
-test('a touch on the last letter and off again, then the drag: it still goes on; a cancel keeps it; taps drop it', () => {
+test('a touch on the last letter and off again, then the drag: it still goes on; a cancel keeps it', () => {
 	const T = lifted([0, 1, 2]);
 	tapOn(T, 2);
 	down(T, [2, 3]);
@@ -236,8 +236,52 @@ test('a touch on the last letter and off again, then the drag: it still goes on;
 	const U = lifted([0, 1, 2]);
 	down(U, [2, 3]); tc.cancel(U);
 	assert.deepEqual(U.held, [0, 1, 2]);
+});
+
+test('a lifted drag goes on by taps, from its last letter or the next; the last letter again sends the whole', () => {
+	for (const bad of [true, false]) for (const taps of [[2, 3, 4], [3, 4]]) {
+		const T = lifted([0, 1, 2], bad);
+		for (const i of taps) tapOn(T, i);
+		assert.deepEqual([...goingOn(T), ...T.path], [0, 1, 2, 3, 4]);
+		assert.deepEqual(paleTrace(T), taps[0] === 2 ? [0, 1, 2] : [0, 1, 2, 3]);
+		tc.down(T, vis, 4);
+		assert.deepEqual(tc.whole(T), [0, 1, 2, 3, 4]);
+		assert.deepEqual(tc.up(T), { send: taps, tap: true, act: 'send' });
+		assert.equal(T.pre, null);
+	}
+});
+
+test('one letter missing: tapped twice it sends the whole; the drag\'s last letter takes it back', () => {
+	const T = lifted([0, 1, 2], false);
+	tapOn(T, 3);
+	assert.deepEqual(goingOn(T), [0, 1, 2]);
+	assert.deepEqual(tapOn(T, 3), { send: [0, 1, 2, 3], tap: true, act: 'send' });
+	const U = lifted([0, 1, 2]);
+	tapOn(U, 3);
+	assert.equal(tapOn(U, 2).act, 'back');
+	assert.deepEqual(tc.whole(U), [0, 1, 2]);
+	assert.equal(tapOn(U, 2).send, null, 'nothing new: not sent again');
+	assert.deepEqual([U.path, U.pre, U.tapping], [[], null, false]);
+});
+
+test('taps and drags mixed after a lift; taps back into the old letters or elsewhere are a new word', () => {
+	const T = lifted([0, 1]);
+	tapOn(T, 2);
+	down(T, [2, 3, 4]);
+	assert.deepEqual(tc.whole(T), [0, 1, 2, 3, 4]);
+	const S = lifted([0, 1]);
+	tapOn(S, 1);
+	down(S, [2, 3]);	// tapped on the last letter, then drawn from the next
+	assert.deepEqual(tc.whole(S), [0, 1, 2, 3]);
+	const U = lifted([0, 1, 2]);
+	tapOn(U, 2); tapOn(U, 1);
+	assert.equal(tc.whole(U), null);
+	assert.deepEqual(U.path, [2, 1]);
+	assert.deepEqual(paleTrace(U), []);
 	const V = lifted([0, 1, 2]);
-	tapOn(V, 3); tapOn(V, 4);
-	assert.equal(V.held, null);
-	assert.deepEqual(V.path, [3, 4]);
+	tapOn(V, 3); tapOn(V, 5);
+	assert.deepEqual([V.path, V.pre], [[5], null]);
+	const X = lifted([0, 1, 2]);
+	tapOn(X, 3); tc.down(X, vis, 4); tc.cancel(X);
+	assert.deepEqual(tc.whole(X), [0, 1, 2, 3]);
 });

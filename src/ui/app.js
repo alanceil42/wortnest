@@ -357,7 +357,8 @@ function hintBar() {
 	if (G.hintW && !G.found.includes(G.hintW) && !G.solved) {
 		const w = G.hintW;
 		say(w.slice(0, G.hintK) + '·'.repeat(w.length - G.hintK), `Tipp: ${w.length} Buchstaben`, 'hint', true);
-	} else if (!G.events.some(e => e.ty === 'word')) say('', 'Zieh den Finger über die Buchstaben', '', true);
+	} else if (T.held && T.heldBad && !T.path.length) say(g.word(G, T.held), '', 'held', true);	// it can go on: it stays in the bar
+	else if (!G.events.some(e => e.ty === 'word')) say('', 'Zieh den Finger über die Buchstaben', '', true);
 	else say('', '', '', true);
 }
 
@@ -596,9 +597,11 @@ function finish() {
 		else if (act) { traced(); render(); }
 		return;
 	}
-	const r = g.submit(G, p, now(), { down, backs, tap, on: p === all });
+	const r = g.submit(G, p, now(), { down, backs, tap, on: !!all && p.length === all.length });
 	if (!tap) tc.hold(T, p, r.res === 'invalid' || r.res === 'short');	// a lifted finger can go on with it
-	if (r.res === 'short') { say(r.w, 'Mindestens 4 Buchstaben', 'bad'); flash(p, 'no'); }
+	// a lifted finger may be in the middle of a word: no red then, the trace turns pale (render)
+	if (T.held && T.heldBad) say(r.w, r.res === 'short' ? 'Mindestens 4 Buchstaben' : 'Nicht in der Wortliste', 'held');
+	else if (r.res === 'short') { say(r.w, 'Mindestens 4 Buchstaben', 'bad'); flash(p, 'no'); }
 	else if (r.res === 'dup') say(r.w, 'Schon gefunden', 'dup');
 	else if (r.res === 'target') {
 		say(r.w, G.found.length === 1 ? 'Guter Anfang!' : r.left === 0 ? 'Gelöst!' : r.w.length >= 8 ? 'Großartig!' : PRAISE[Math.floor(Math.random() * PRAISE.length)], 'good');

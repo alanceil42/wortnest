@@ -150,6 +150,7 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 .word { font-size: calc(26 * var(--t)); font-weight: 800; letter-spacing: .08em; padding: 2px 14px; border-radius: 12px; min-height: 1.45em; line-height: 1.4; color: var(--on-game); transition: background .15s; max-width: 100%; overflow: hidden; text-overflow: clip; white-space: nowrap; }
 .word:empty { padding: 0; min-height: 0; flex: 0 1 1.45em; }	/* gives way to a message of two lines (large text) */
 .word.trace { background: var(--trace); }
+.word.held { background: color-mix(in srgb, var(--trace) 22%, var(--tile)); color: var(--ink); }
 .word .pale { opacity: .65; }
 .word.good { background: var(--good); }
 .word.bonus { background: var(--bonus); }

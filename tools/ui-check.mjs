@@ -2041,7 +2041,8 @@ if (part('a11y')) {
 		const col = Math.floor((ax - bd.x) / (100 * unit));
 		await page.mouse.click(ax + (col < 2 ? 45 : -45) * unit, ay);
 		await page.waitForTimeout(30);
-		check((await txt(page, '#word')) === st2.letters[q[0]], 'a11y: a tap beside a letter, in its cell, takes it', `"${await txt(page, '#word')}"`);
+		// the word drawn before may stand in front of it, pale: a tap can go on with it
+		check((await txt(page, '#word')).endsWith(st2.letters[q[0]]) && await page.evaluate(() => document.querySelectorAll('#board .tile.on').length) === 1, 'a11y: a tap beside a letter, in its cell, takes it', `"${await txt(page, '#word')}"`);
 		await page.mouse.click(ax + (col < 2 ? 45 : -45) * unit, ay);	// the same letter again: off
 		await page.clock.runFor(520);
 		const len = Math.hypot(bx - ax, by - ay), px = -(by - ay) / len * 45 * unit, py = (bx - ax) / len * 45 * unit;
@@ -2405,6 +2406,7 @@ if (part('input')) {
 			if (!cand) break;
 			const [wl, tl] = cand, pl = tl.paths[0], tries = st.tries;
 			await drag(page, pl.slice(0, 3));
+			check(await page.evaluate(() => document.querySelector('#word').classList.contains('held') && !document.querySelector('#board .no')), 'input: a finger lifted in a word: nothing red');
 			await page.clock.runFor(520);
 			const pale = await page.evaluate(() => document.querySelectorAll('#board .tile.pale').length);
 			check(pale === 3, 'input: a lifted finger leaves its letters pale', `${pale}`);
@@ -2419,6 +2421,19 @@ if (part('input')) {
 			await page.clock.runFor(520);
 			const s = await W(page);
 			check(s.found.includes(wl) && s.tries === tries && await page.evaluate(() => !document.querySelector('#board .tile.pale')), `input: … drawn on from ${from ? 'the next' : 'the last'} letter, the word is found and nothing stays pale`, `found ${s.found.includes(wl)}, tries ${tries} -> ${s.tries}`);
+		}
+		// lifted, then tapped on: the last letter twice sends the whole word
+		{
+			st = await W(page);
+			const c = Object.entries(st.targets).filter(([w]) => !st.found.includes(w) && w.length >= 5).sort((a, b) => a[0].length - b[0].length)[0];
+			check(!!c, 'input: the board has a word to draw and tap');
+			if (c) {
+				const pt = c[1].paths[0];
+				await drag(page, pt.slice(0, 2));
+				await page.clock.runFor(520);
+				for (const i of [...pt.slice(2), pt.at(-1)]) { const [x, y] = await xy(page, i); await page.mouse.click(x, y); await page.clock.runFor(300); }
+				check((await W(page)).found.includes(c[0]), 'input: a finger lifted, the rest tapped: the word is found', await txt(page, '#word'));
+			}
 		}
 		// a right click on a letter picks nothing
 		st = await W(page);
