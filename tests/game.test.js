@@ -222,6 +222,24 @@ test('hints: a Kopfnuss, two lines more (the one of 2026-12-23)', () => {
 	assert.deepEqual(g.hintPool(G), ['ANHÖRUNG'], 'the second hint: four lines or near it');
 });
 
+test('hints: a Kopfnuss, the word whose first letter leaves the fewest ways to go (the one of 2026-12-24)', () => {
+	const batch = JSON.parse(readFileSync(new URL('../puzzles/batch-2026-12-12.json', import.meta.url), 'utf8'));
+	const kn = batch.days.find(d => d.date === '2026-12-24').kn;
+	const play = kopfnuss => {
+		const G = g.newGame({ ...kn, kopfnuss });
+		g.start(G, 0);
+		for (const w of ['PAPPE', 'MYRRHE', 'BREI', 'KAPPE', 'PAKET', 'HERB', 'PAPI']) g.submit(G, kn.targets[w].paths[0], 1000);
+		return G;
+	};
+	const G = play(true), open = Object.keys(kn.targets).filter(w => !G.found.includes(w));
+	const ways = w => g.waysOn(g.visible(G), kn.targets[w].paths[0][0]);
+	assert.deepEqual([g.freed(G, 'KAPER', open), ways('KAPER')], [2, 20], 'played: a K with 20 ways on, three minutes');
+	const pool = g.hintPool(G);
+	assert.ok(pool.length && pool.every(w => ways(w) === Math.min(...open.filter(v => g.freed(G, v, open) > 0).map(ways))), String(pool));
+	assert.ok(!pool.includes('KAPER'));
+	assert.ok(g.hintPool(play(false)).every(w => g.freed(G, w, open) === 1), 'a day: one line, whatever its first letter');
+});
+
 test('hints: no open word frees a line, any of them', () => {
 	const p = { id: 'x', letters: [...'ABCD'], edges: [[0, 1], [1, 2], [2, 3]],
 		targets: { ABCD: { paths: [[0, 1, 2, 3]] }, DCBA: { paths: [[3, 2, 1, 0]] } }, bonus: [] };

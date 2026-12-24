@@ -34,8 +34,9 @@ game replays exactly (tests/game.test.js replays one).
   target still needs them.
 - **Hints**: three per puzzle. A hint picks an open target whose find frees about as many lines
   as the hint's number (the first about one, the second about two: some of the board, rarely its
-  biggest part; on a Kopfnuss two more, the first about three), from a family nobody has started where it can (none frees a line: any open
-  target), and shows its next letter; the next hint goes on with the same word. A word spelt out
+  biggest part; on a Kopfnuss two more, the first about three, give or take one, and of those the
+  word whose first letter leaves the fewest ways to go), from a family nobody has started where it
+  can (none frees a line: any open target), and shows its next letter; the next hint goes on with the same word. A word spelt out
   to its end and still open is picked again only when no other target is open.
 - **Time**: a new board stays covered until tapped; the tap starts the clock, so there is no
   looking before it runs. Active time runs while the page is in front and not paused. The clock

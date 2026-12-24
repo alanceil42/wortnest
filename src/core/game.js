@@ -205,12 +205,25 @@ export function freed(G, w, open) {
 	return n;
 }
 
+/** how many paths of MIN_LEN letters start at letter i along the visible lines: what a hint's first letter leaves to try */
+export function waysOn(vis, i) {
+	const go = path => {
+		if (path.length === MIN_LEN) return 1;
+		let n = 0;
+		for (const j of vis.nodes) if (extend(vis, path, j).path.length > path.length) n += go([...path, j]);
+		return n;
+	};
+	return go([i]);
+}
+
 /**
  * The targets a hint may start on: the open ones whose find frees a number of lines closest to
  * the hint's own number (the first hint of a game about one line, the second about two ...), so a
  * hint clears some of the board without handing over its biggest part; on a Kopfnuss two lines
- * more (the first about three): on a board nothing has opened yet, one line is no help. Among those, one from a
- * word family not started yet. No open target frees a line: any of them. A target spelt out and
+ * more (the first about three): on a board nothing has opened yet, one line is no help. A
+ * Kopfnuss may also miss that number by one line more than the closest word, and takes the word
+ * whose first letter leaves the fewest ways to go: a letter with 20 ways on starts a search
+ * instead of helping. Among those, one from a word family not started yet. No open target frees a line: any of them. A target spelt out and
  * still open only when no other is open: its letters were all shown once (a Kopfnuss's hints come
  * back each day, so one word can be spelt out and the hints go on).
  * @returns {string[]}
@@ -224,7 +237,13 @@ export function hintPool(G) {
 	let near = left;
 	if (frees.length) {
 		const d = Math.min(...frees.map(([, n]) => Math.abs(n - aim)));
-		near = frees.filter(([, n]) => Math.abs(n - aim) === d).map(([w]) => w);
+		near = frees.filter(([, n]) => Math.abs(n - aim) <= d + (G.kopfnuss ? 1 : 0)).map(([w]) => w);
+	}
+	if (G.kopfnuss) {
+		const vis = visible(G);
+		const ways = near.map(w => waysOn(vis, G.p.targets[w].paths[0][0]));
+		const least = Math.min(...ways);
+		near = near.filter((w, i) => ways[i] === least);
 	}
 	const untouched = near.filter(w => !G.found.some(u => sameFamily(w, u)));
 	return untouched.length ? untouched : near;

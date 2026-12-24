@@ -7,6 +7,12 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.12 - 2026-12-24
+
+- A Kopfnuss's Tipp picks a word whose first letter leaves few ways to go, so it no longer starts a
+  long search of its own.
+- More bonus words: SKIPPEN and other verbs of its kind, those with an entry in Wiktionary.
+
 ## 2.11 - 2026-12-23
 
 - A Kopfnuss's Tipp helps more: it goes for a word that frees about three lines or more, from the first
