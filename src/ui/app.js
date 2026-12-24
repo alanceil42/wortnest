@@ -7,6 +7,7 @@
 
 import * as g from '../core/game.js';
 import * as tc from '../core/touch.js';
+import { paleTrace, goingOn } from '../core/pale.js';
 import { expected, ratios, fmt, fmtClock, FORMULA } from '../core/timing.js';
 import { berlinDate, toMidnight, dayMap, reached, streak, shortDay, dayMonth, runOut, longDate, localDate, monthGrid, monthsOf, spokenDay } from '../core/days.js';
 import * as nest from '../core/nest.js';
@@ -242,13 +243,19 @@ function render() {
 	for (const [k, l] of Object.entries(lineEls)) l.classList.toggle('gone', !vis.edges.has(k));
 	tileEls.forEach((t, i) => { t.classList.toggle('gone', !vis.nodes.has(i)); t.classList.toggle('on', T.path.includes(i)); });
 	traceG.replaceChildren();
+	const pale = flashP && !T.active ? [] : paleTrace(T);
+	tileEls.forEach((t, i) => t.classList.toggle('pale', pale.includes(i) && !T.path.includes(i)));
+	const line = (p, cls) => {
+		for (let k = 1; k < p.length; k++) {
+			const [x1, y1] = XY(p[k - 1]), [x2, y2] = XY(p[k]);
+			traceG.append(setAttrs(document.createElementNS(NS, 'line'), { x1, y1, x2, y2, class: cls }));
+		}
+	};
+	line(pale, 'tr pale');
 	// while a word flashes, its line stays, in the flash colour
 	const tp = T.path.length ? T.path : flashP ? flashP.p : [];
 	const cls = T.path.length || !flashP ? 'tr' : `tr ${flashP.cls}`;
-	for (let k = 1; k < tp.length; k++) {
-		const [x1, y1] = XY(tp[k - 1]), [x2, y2] = XY(tp[k]);
-		traceG.append(setAttrs(document.createElementNS(NS, 'line'), { x1, y1, x2, y2, class: cls }));
-	}
+	line(tp, cls);
 	const ht = g.hintTiles(G);	// the ring only (a number looked out of place); the word bar shows the order
 	tileEls.forEach((t, i) => t.classList.toggle('h', ht.includes(i)));
 	const left = Object.keys(G.p.targets).length - G.found.length;
@@ -350,7 +357,8 @@ function hintBar() {
 	if (G.hintW && !G.found.includes(G.hintW) && !G.solved) {
 		const w = G.hintW;
 		say(w.slice(0, G.hintK) + '·'.repeat(w.length - G.hintK), `Tipp: ${w.length} Buchstaben`, 'hint', true);
-	} else if (!G.events.some(e => e.ty === 'word')) say('', 'Zieh den Finger über die Buchstaben', '', true);
+	} else if (T.held && T.held.show && !T.path.length) say(g.word(G, T.held.path), '', 'held', true);	// it can go on: it stays in the bar
+	else if (!G.events.some(e => e.ty === 'word')) say('', 'Zieh den Finger über die Buchstaben', '', true);
 	else say('', '', '', true);
 }
 
@@ -537,7 +545,11 @@ function tileAt(x, y, cell = false) {
 	const [cx, cy] = XY0(r * 4 + c);
 	return cell || Math.hypot(x - cx, y - cy) <= 40 ? CELL[r * 4 + c] : -1;
 }
-const traced = () => say(g.word(G, T.path), '', 'trace', true);
+function traced() {
+	say(g.word(G, T.path), '', 'trace', true);
+	const n = goingOn(T);	// the letters before that this touch goes on with, pale
+	if (n.length) { const b = document.createElement('span'); b.className = 'pale'; b.textContent = g.word(G, n); $('word').prepend(b); }
+}
 svg.addEventListener('pointerdown', e => {
 	// one finger traces: a thumb resting elsewhere doesn't stop it (core/touch.js other); a right click is ignored
 	if (!G || G.solved || G.pausedBy || e.button !== 0 || secondTap(e)) return;
@@ -576,15 +588,20 @@ svg.addEventListener('pointercancel', e => {
 
 const PRAISE = ['Schönes Wort!', 'Prima!', 'Stark!', 'Weiter so!', 'Sehr gut!'];
 function finish() {
-	const { send: p, tap, act } = tc.up(T);
+	const ways = tc.ways(T);
+	const { send, tap, act } = tc.up(T);
 	if (act === 'back') backs++;
-	if (!p) {
+	if (!send) {
 		if (act === 'send') { render(); hintBar(); }	// one letter tapped twice: nothing to check
 		else if (act) { traced(); render(); }
 		return;
 	}
-	const r = g.submit(G, p, now(), { down, backs, tap });
-	if (r.res === 'short') { say(r.w, 'Mindestens 4 Buchstaben', 'bad'); flash(p, 'no'); }
+	const way = g.choose(G, ways), p = way.path;
+	const r = g.submit(G, p, now(), { down, backs, tap, on: way.on });
+	if (!tap) tc.hold(T, way, r.res === 'invalid' || r.res === 'short');	// a lifted finger can go on with it
+	// a lifted finger may be in the middle of a word: no red then, the trace turns pale (render)
+	if (T.held && T.held.show) say(r.w, r.res === 'short' ? 'Mindestens 4 Buchstaben' : 'Nicht in der Wortliste', 'held');
+	else if (r.res === 'short') { say(r.w, 'Mindestens 4 Buchstaben', 'bad'); flash(p, 'no'); }
 	else if (r.res === 'dup') say(r.w, 'Schon gefunden', 'dup');
 	else if (r.res === 'target') {
 		say(r.w, G.found.length === 1 ? 'Guter Anfang!' : r.left === 0 ? 'Gelöst!' : r.w.length >= 8 ? 'Großartig!' : PRAISE[Math.floor(Math.random() * PRAISE.length)], 'good');
@@ -675,13 +692,15 @@ function solved() {
 	setTimeout(() => { if (G === done) showEnd({ ...solveView(done), factorBefore: pre, arrive: true, hatch: first && !!done.kopfnuss }); }, 900);
 }
 const solveView = G => ({ p: G.p, date: G.date, found: G.found, foundAt: G.foundAt, activeAt: g.activeAt(G.events), bonus: G.bonus, hints: g.hintsUsed(G), tries: G.tries, final: G.final, active: G.active, replay: G.replay });
-function showStored(p, s) {
+/** a kept first solve as the end screen shows it */
+function storedView(p, s) {
 	// the factor from the solves before this one, by today's formula (the kept factorBefore may be an older formula's);
 	// a solve from before 2.8 has no activeAt: its game's event log has it while the game is kept
 	const game = ST.games.find(x => x.puzzle === s.puzzle && x.solved && !x.replay);
 	const activeAt = s.activeAt || (game ? g.activeAt(game.events) : null);
-	showEnd({ p, date: p.date, found: s.found, foundAt: s.foundAt, activeAt, bonus: s.bonus || [], hints: s.hints || 0, tries: s.tries || 0, final: s.ms, active: s.active ?? s.ms, stored: true, at: s.at, factorBefore: rec.factorNow(ST, puzzleOf, s.at) });
+	return { p, date: p.date, found: s.found, foundAt: s.foundAt, activeAt, bonus: s.bonus || [], hints: s.hints || 0, tries: s.tries || 0, final: s.ms, active: s.active ?? s.ms, stored: true, at: s.at, factorBefore: rec.factorNow(ST, puzzleOf, s.at) };
 }
+const showStored = (p, s) => showEnd(storedView(p, s));
 /** when a word was found, in active time (the comparison's); the clock's where none is known */
 const activeOf = (e, w) => (e.activeAt && e.activeAt[w] != null ? e.activeAt[w] : e.foundAt[w] ?? 0);
 
@@ -824,13 +843,20 @@ $('bAgain').addEventListener('click', e => { if (endG) { showsBoard(e); openPuzz
 $('bKn').addEventListener('click', e => { const d = $('bKn').dataset.date; if (d) { showsBoard(e); openKopfnuss(d); } });
 $('bDay').addEventListener('click', e => { const d = $('bDay').dataset.date; if (d) { showsBoard(e); openDay(d); } });
 /**
- * Teilen: badges, the day, the time and the hints, no word. On a phone the share sheet (as Backup's file:
- * the chat apps and Kopieren); elsewhere, or where the sheet fails, onto the clipboard.
+ * Teilen: the day, for its puzzle and (once solved) its Kopfnuss the badges, the time and the hints, no
+ * word; the same text from either end screen. On a phone the share sheet (as Backup's file: the chat
+ * apps and Kopieren); elsewhere, or where the sheet fails, onto the clipboard.
  */
 $('bShare').addEventListener('click', () => busy($('bShare'), share));
 async function share() {
 	const e = endG; if (!e || e.replay) return;
-	const text = shareText({ special: e.p.kopfnuss ? '' : SPECIAL(e.date), date: e.date, kopfnuss: !!e.p.kopfnuss, ms: e.final, hints: e.hints, faster: aheadBy(e) >= 1000, hideTime: ST.settings.hideTime, url: shareUrl(document.querySelector('link[rel="canonical"]')?.href, location.href) });
+	// the solve on the screen as it stands there, the day's other one as kept
+	const result = p => {
+		const s = p && ST.solves[p.id];
+		const v = p && p.id === e.p.id ? e : s ? storedView(p, s) : null;
+		return v && { ms: v.final, hints: v.hints, faster: aheadBy(v) >= 1000 };
+	};
+	const text = shareText({ special: SPECIAL(e.date), date: e.date, day: result(DAYS.get(e.date)), kopfnuss: result(KNS.get(e.date)), hideTime: ST.settings.hideTime, url: shareUrl(document.querySelector('link[rel="canonical"]')?.href, location.href) });
 	if (matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function') {
 		try { await navigator.share({ text }); return; } catch (err) {
 			if (err && err.name === 'AbortError') return;	// closed by the player
@@ -1106,7 +1132,7 @@ async function debugReport() {
 			factor: { formula: FORMULA, now: rec.factorNow(ST, puzzleOf), factor0: ST.factor0, byClock: rec.factorNow(ST, puzzleOf, null, 'ratio'), ratios: solves.map(s => ({ puzzle: s.puzzle, ...(s.kopfnuss ? { kopfnuss: true } : {}), ...rec.ratiosNow(s, puzzleOf), kept: { ratio: s.ratio, ratioActive: s.ratioActive, formula: s.formula ?? 2 } })) },
 			solves,
 			// every word the list didn't know
-			rejected: pick('word').filter(e => e.res === 'invalid').map(({ game, puzzle, w, t }) => ({ game, puzzle, w, t })),
+			rejected: pick('word').filter(e => e.res === 'invalid' && !e.begun).map(({ game, puzzle, w, t }) => ({ game, puzzle, w, t })),
 			backup: { lastExport: ST.lastExport, unsaved: rec.unsaved(ST) },
 			update: await upd.swReport(),
 			games,

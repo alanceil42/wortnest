@@ -5,6 +5,7 @@
 
 import * as g from '../core/game.js';
 import * as tc from '../core/touch.js';
+import { paleTrace, goingOn } from '../core/pale.js';
 import { EXAMPLE, feedback, nextStep } from '../core/example.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -90,9 +91,11 @@ export function startIntro(o) {
 		for (const [k, l] of Object.entries(lines)) l.classList.toggle('gone', !vis.edges.has(k));
 		tiles.forEach((t, i) => { t.classList.toggle('gone', !vis.nodes.has(i)); t.classList.toggle('on', T.path.includes(i)); });
 		traceG.replaceChildren();
-		for (let k = 1; k < T.path.length; k++) {
-			const [x1, y1] = XY(T.path[k - 1]), [x2, y2] = XY(T.path[k]);
-			traceG.append(setAttrs(document.createElementNS(NS, 'line'), { x1, y1, x2, y2, class: 'tr' }));
+		const pale = paleTrace(T);
+		tiles.forEach((t, i) => t.classList.toggle('pale', pale.includes(i) && !T.path.includes(i)));
+		for (const [p, cls] of [[pale, 'tr pale'], [T.path, 'tr']]) for (let k = 1; k < p.length; k++) {
+			const [x1, y1] = XY(p[k - 1]), [x2, y2] = XY(p[k]);
+			traceG.append(setAttrs(document.createElementNS(NS, 'line'), { x1, y1, x2, y2, class: cls }));
 		}
 		const step = nextStep(G.found);
 		const guide = root.querySelector('#tGuide');
@@ -102,7 +105,7 @@ export function startIntro(o) {
 		b.textContent = line || (step ? step.more : '');
 		a.append(b); guide.append(a);
 		const w = root.querySelector('#tWord');
-		if (T.path.length) { w.className = 'word trace'; w.textContent = g.word(G, T.path); } else { w.className = `word ${last.cls}`; w.textContent = last.w; }
+		if (T.path.length) { w.className = 'word trace'; w.textContent = g.word(G, T.path); const n = goingOn(T); if (n.length) { const b = document.createElement('span'); b.className = 'pale'; b.textContent = g.word(G, n); w.prepend(b); } } else { w.className = `word ${last.cls}`; w.textContent = last.w; }
 		const left = Object.keys(EXAMPLE.targets).length - G.found.length;
 		root.querySelector('#tLeft').textContent = left ? `Noch ${left} ${left === 1 ? 'Wort' : 'Wörter'}` : 'Gelöst!';
 		const chip = (x, cls) => { const s = document.createElement('span'); s.className = `chip${cls}`; s.textContent = x; return s; };
@@ -118,7 +121,7 @@ export function startIntro(o) {
 			const i = r * EXAMPLE.cols + c, [cx, cy] = XY(i);
 			return cell || Math.hypot(x - cx, y - cy) <= 40 ? i : -1;
 		};
-		// as on the board (core/touch.js): one finger traces, a drag is a word, taps build one, a cancel sends nothing
+		// as on the board (core/touch.js): one finger traces, drags and taps make a word, a cancel sends nothing
 		svg.addEventListener('pointerdown', e => {
 			if (G.solved || e.button !== 0) return;
 			const [x, y] = pt(e), i = tileAt(x, y, true);
@@ -146,11 +149,14 @@ export function startIntro(o) {
 		svg.addEventListener('pointercancel', e => { if (e.pointerId === pid && tc.cancel(T)) paint(); });
 	}
 	function finish() {
-		const { send: p, act } = tc.up(T);
-		if (!p) { if (act) paint(); return; }
-		const r = g.submit(G, p, performance.now());
+		const ways = tc.ways(T);
+		const { send, tap, act } = tc.up(T);
+		if (!send) { if (act) paint(); return; }
+		const way = g.choose(G, ways);
+		const r = g.submit(G, way.path, performance.now(), { on: way.on });
+		if (!tap) tc.hold(T, way, r.res === 'invalid' || r.res === 'short');
 		line = feedback(r.res, r.w);
-		last = { w: r.w, cls: r.res === 'target' ? 'good' : r.res === 'bonus' ? 'bonus' : 'bad' };
+		last = { w: r.w, cls: r.res === 'target' ? 'good' : r.res === 'bonus' ? 'bonus' : T.held && T.held.show ? 'held' : 'bad' };
 		if (r.res === 'target') vis = g.visible(G);
 		paint();
 		if (r.solved) setTimeout(() => { if (root.contains(svg)) doneScreen(); }, 1200);

@@ -158,14 +158,37 @@ export function activeAt(events) {
 }
 
 /**
+ * Which way to read a word that came in pieces (touch.js ways): the first that is a target or a
+ * bonus word not found yet, else one already found, else everything as one word.
+ * @template {{path: number[]}} W
+ * @param {W[]} ways the one to check first in front
+ * @returns {W}
+ */
+export function choose(G, ways) {
+	const long = ways.filter(x => x.path.length >= MIN_LEN);
+	const got = w => G.found.includes(w) || G.bonus.includes(w);
+	return long.find(x => { const w = word(G, x.path); return !got(w) && !!(G.p.targets[w] || G.bonusSet.has(w)); })
+		|| long.find(x => got(word(G, x.path)))
+		|| ways.reduce((a, b) => (b.path.length > a.path.length ? b : a));
+}
+
+/**
  * A traced word sent: checked and recorded. Solving with it ends the game.
  * @param {number[]} path
  * @param {number} now
- * @param {{down?: number, backs?: number, tap?: boolean}} [how] when the finger went down, take-backs, tapped
+ * @param {{down?: number, backs?: number, tap?: boolean, on?: boolean}} [how] when the finger went down, take-backs,
+ *   tapped, on: it goes on with the word sent before it, which then was no failed try
  * @returns {{res: 'short'|'dup'|'target'|'bonus'|'invalid', w: string, solved: boolean, left: number}}
  */
 export function submit(G, path, now, how = {}) {
 	const w = word(G, path);
+	if (how.on) {
+		const e = G.events.findLast(x => x.ty === 'word');
+		if (e && (e.res === 'invalid' || e.res === 'short')) {
+			if (e.res === 'invalid') G.tries = Math.max(0, G.tries - 1);
+			e.begun = true;
+		}
+	}
 	let res;
 	if (path.length < MIN_LEN) res = 'short';
 	else if (G.found.includes(w) || G.bonus.includes(w)) res = 'dup';
@@ -174,7 +197,7 @@ export function submit(G, path, now, how = {}) {
 	} else if (G.bonusSet.has(w)) {
 		res = 'bonus'; G.bonus.push(w); G.bonusMs += BONUS_MS;
 	} else { res = 'invalid'; G.tries++; }
-	log(G, now, { ty: 'word', w, res, path: path.slice(), down: Math.round(how.down ?? activeMs(G, now)), backs: how.backs || 0, tap: !!how.tap });
+	log(G, now, { ty: 'word', w, res, path: path.slice(), down: Math.round(how.down ?? activeMs(G, now)), backs: how.backs || 0, tap: !!how.tap, ...(how.on ? { on: true } : {}) });
 	const left = Object.keys(G.p.targets).length - G.found.length;
 	if (res === 'target' && left === 0) solve(G, now);
 	return { res, w, solved: G.solved, left };

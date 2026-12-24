@@ -1,5 +1,6 @@
-// The share text after a solve: badges for how it went, the day, the time and the hints, and the
-// page's address, for a group chat. It names no word, so it spoils nothing for someone who hasn't played that day.
+// The share text after a solve, for a group chat: the day, a line for its puzzle and one for its
+// Kopfnuss (badges for how it went, the time, the hints), and the page's address. It names no word,
+// so it spoils nothing for someone who hasn't played that day.
 
 import { shortDay, longDate } from './days.js';
 import { fmt } from './timing.js';
@@ -28,19 +29,24 @@ export function shareUrl(canonical, href) {
 }
 
 /**
- * @param {{special?: string, date: string, kopfnuss?: boolean, ms: number, hints: number, faster?: boolean, hideTime?: boolean, url?: string}} s
- *   a first solve: a special day's name (special, '' on other days and for a Kopfnuss), the board's
- *   day (YYYY-MM-DD), whether it is that day's Kopfnuss, its time as the end screen shows it, the
- *   hints used, whether it beat the expected time (as Details says "schneller"); hideTime leaves
- *   the time out, as the end screen does, and with it what tells of it
- * @returns {string} "Wortnest, Do 03.12.2026" ("Wortnest, Kopfnuss 13.12.2026", "Wortnest,
- *   Heiligabend 24.12.2026") behind one to three badges: the nest, or a Kopfnuss's chick; sparkles
- *   without a hint; a flash when faster than expected. Then "Nest gebaut in 2:41, 1 Tipp" ("Küken
- *   geschlüpft in 8:47, ohne Tipp"), and the address; each on a line of its own
+ * One text for a day, whichever of its two end screens it is shared from: a line for the day's
+ * puzzle and, once that is solved, one for its Kopfnuss, named so that nobody takes it for another
+ * day's puzzle.
+ * @typedef {{ms: number, hints: number, faster?: boolean}} Solve a first solve: its time as the
+ *   end screen shows it, the hints used, whether it beat the expected time (as Details says "schneller")
+ * @param {{special?: string, date: string, day?: Solve|null, kopfnuss?: Solve|null, hideTime?: boolean, url?: string}} s
+ *   a special day's name ('' on other days), the day (YYYY-MM-DD), its solves; hideTime leaves the
+ *   times out, as the end screens do, and with them what tells of them
+ * @returns {string} "Wortnest, Do 03.12.2026" ("Wortnest, Heiligabend 24.12.2026"), then "Nest gebaut
+ *   in 2:41, 1 Tipp" and "Kopfnuss geknackt in 8:47, ohne Tipp", each behind its badges: the nest or
+ *   the chick; sparkles without a hint; a flash when faster than expected. Then the address
  */
-export function shareText({ special = '', date, kopfnuss, ms, hints, faster = false, hideTime = false, url = '' }) {
-	const day = kopfnuss ? `Kopfnuss ${longDate(date)}` : special ? `${special} ${longDate(date)}` : shortDay(date);
-	const badges = (kopfnuss ? '\u{1F423}' : '\u{1FABA}') + (hints > 0 ? '' : '\u2728') + (faster && !hideTime ? '\u26A1' : '');
-	const done = `${kopfnuss ? 'Küken geschlüpft' : 'Nest gebaut'}${hideTime ? '' : ` in ${fmt(ms)}`}, ${hintsText(hints)}`;
-	return [`${badges} Wortnest, ${day}`, done, url].filter(Boolean).join('\n');
+export function shareText({ special = '', date, day = null, kopfnuss = null, hideTime = false, url = '' }) {
+	const line = (s, icon, done) => s && `${icon}${s.hints > 0 ? '' : '\u2728'}${s.faster && !hideTime ? '\u26A1' : ''} ${done}${hideTime ? '' : ` in ${fmt(s.ms)}`}, ${hintsText(s.hints)}`;
+	return [
+		`Wortnest, ${special ? `${special} ${longDate(date)}` : shortDay(date)}`,
+		line(day, '\u{1FABA}', 'Nest gebaut'),
+		line(kopfnuss, '\u{1F423}', 'Kopfnuss geknackt'),
+		url,
+	].filter(Boolean).join('\n');
 }

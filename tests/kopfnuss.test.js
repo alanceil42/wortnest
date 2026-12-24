@@ -9,7 +9,6 @@ import * as g from '../src/core/game.js';
 import * as rec from '../src/core/records.js';
 import { ratios, FORMULA } from '../src/core/timing.js';
 import { streak } from '../src/core/days.js';
-import { shareText } from '../src/core/share.js';
 
 const DAY = JSON.parse(readFileSync(new URL('./fixtures/day-2026-11-26.json', import.meta.url), 'utf8'));
 const RARE = Object.keys(DAY.targets)[0];
@@ -124,12 +123,6 @@ test('backup: a Kopfnuss solve reads back as one; "kopfnuss" is true with a date
 	assert.equal(rec.stats(fresh).kopfnuss, 1);
 	for (const v of [5, 1, 'true', null]) assert.equal(rec.cleanSolve({ ...solve(k, '2026-12-13T20:00:00.000Z'), kopfnuss: v }).kopfnuss, undefined, String(v));
 	assert.equal(rec.cleanSolve({ ...solve(k, '2026-12-13T20:00:00.000Z'), date: undefined, kopfnuss: true }).kopfnuss, undefined, 'no date: no Kopfnuss');
-});
-
-test('Teilen after a Kopfnuss: "Kopfnuss" and its day instead of the weekday', () => {
-	assert.equal(shareText({ date: '2026-12-13', kopfnuss: true, ms: 527_000, hints: 2, url: 'https://example.github.io/wortnest/' }),
-		`\u{1F423} Wortnest, Kopfnuss 13.12.2026\nKüken geschlüpft in 8:47, 2 Tipps\nhttps://example.github.io/wortnest/`);
-	assert.equal(shareText({ date: '2027-01-05', kopfnuss: true, ms: 0, hints: 0, hideTime: true }), '\u{1F423}\u2728 Wortnest, Kopfnuss 05.01.2027\nKüken geschlüpft, ohne Tipp');
 });
 
 test('every day of the served batches has its Kopfnuss, in its shape', () => {

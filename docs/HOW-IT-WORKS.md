@@ -25,6 +25,11 @@ game replays exactly (tests/game.test.js replays one).
 
 - **Tracing**: a path grows along visible lines; back onto the letter before takes the last one
   back. Tapping works the same, and tapping the last letter again sends the word.
+- **A word in pieces**: a drag or a tap from the last letter so far, or from a letter joined to it,
+  goes on with what came before, drawn or tapped, until it reaches a letter of it
+  (src/core/touch.js). Whichever way to read the pieces is a word is sent (choose): the whole
+  first, but after a found word, or one tapped letter (a stray tap), what follows it first. A
+  failed try gone on with doesn't count.
 - **Sending**: shorter than four letters, a repeat, a target, a bonus word, or nothing. A bonus
   word takes 10 s off the clock. The clock shown may go under 0; found times and the solve's
   time stop at 0.

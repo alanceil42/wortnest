@@ -288,7 +288,7 @@ const hide = (page, hidden) => page.evaluate(h => {
 }, hidden);
 const W = page => page.evaluate(() => {
 	const G = window.__wortnest.game();
-	return G && { puzzle: G.puzzle, date: G.date, found: G.found.slice(), bonus: G.bonus.slice(), targets: G.p.targets, bonusList: G.p.bonus, letters: G.p.letters, edges: G.p.edges, hints: G.hints, hintW: G.hintW, hintK: G.hintK, pausedBy: G.pausedBy, solved: G.solved, replay: G.replay, startedAt: G.startedAt, events: G.events };
+	return G && { puzzle: G.puzzle, date: G.date, found: G.found.slice(), bonus: G.bonus.slice(), targets: G.p.targets, bonusList: G.p.bonus, letters: G.p.letters, edges: G.p.edges, hints: G.hints, hintW: G.hintW, hintK: G.hintK, pausedBy: G.pausedBy, solved: G.solved, replay: G.replay, startedAt: G.startedAt, tries: G.tries, events: G.events };
 });
 const xy = (page, i, intro) => page.evaluate(([i, intro]) => (intro ? window.__wortnest.intro() : window.__wortnest).tileXY(i), [i, intro]);
 async function drag(page, path, intro = false) {
@@ -692,8 +692,8 @@ if (part('play')) {
 	check(await page.evaluate(() => document.getElementById('eDet').hidden) && await vis(page, '#end [data-open="archive"]') && await vis(page, '#bShare') && await vis(page, '#bAgain') && (await txt(page, '#bAgain')) === 'Wiederholen' && (await page.getAttribute('#bShare', 'aria-label')) === 'Teilen' && !(await page.$('#bNext, #bKnSkip')), 'end: Details shut; Archiv, Wiederholen, Teilen (its icon), no Nächstes');
 	check(await page.evaluate(() => { const r = [...document.querySelectorAll('#end .btns.acts .btn')].map(b => b.getBoundingClientRect()); return r.length === 3 && r.every(x => Math.abs(x.top - r[0].top) < 1) && r[0].left < r[1].left && r[1].left < r[2].left; }), 'end: Archiv, Wiederholen and Teilen side by side on one line');
 	check(await vis(page, '#eKn') && (await txt(page, '#eKnDay')) === `vom ${longDate(TODAY)}` && (await txt(page, '#bKn')) === 'Kopfnuss spielen', 'end: the day\'s Kopfnuss card under them', await txt(page, '#eKn'));
-	check(await shares(page, 'ok') === `\u{1FABA}\u26A1 Wortnest, ${shareDay(TODAY)}\nNest gebaut in ${await txt(page, '#eTime')}, 1 Tipp\n${CANON}`, 'end: Teilen: the share sheet gets the badges (a hint, faster than expected), the day, the time, the hints and the public address (not the server it ran on)');
-	check(await shares(page, 'fail') === `\u{1FABA}\u26A1 Wortnest, ${shareDay(TODAY)}\nNest gebaut in ${await txt(page, '#eTime')}, 1 Tipp\n${CANON}` && (await txt(page, '#toast')) === 'Kopiert.', 'end: Teilen: the sheet fails, the text goes onto the clipboard, "Kopiert."');
+	check(await shares(page, 'ok') === `Wortnest, ${shareDay(TODAY)}\n\u{1FABA}\u26A1 Nest gebaut in ${await txt(page, '#eTime')}, 1 Tipp\n${CANON}`, 'end: Teilen: the share sheet gets the badges (a hint, faster than expected), the day, the time, the hints and the public address (not the server it ran on)');
+	check(await shares(page, 'fail') === `Wortnest, ${shareDay(TODAY)}\n\u{1FABA}\u26A1 Nest gebaut in ${await txt(page, '#eTime')}, 1 Tipp\n${CANON}` && (await txt(page, '#toast')) === 'Kopiert.', 'end: Teilen: the sheet fails, the text goes onto the clipboard, "Kopiert."');
 	check(await shares(page, 'abort') === '' && !(await vis(page, '#toast')), 'end: Teilen: the sheet closed by the player: nothing else');
 	await page.click('#bDetails');
 	check(/schneller$/.test(await txt(page, '#eCmp')), 'end: the flash in Teilen agrees with Details: "schneller"', await txt(page, '#eCmp'));
@@ -762,7 +762,7 @@ if (part('play')) {
 	await page.clock.runFor(1100);	// the end screen comes 900 ms after the solve, on the page's clock
 	check(await vis(page, '#end') && (await txt(page, '#eTime')) === 'Gelöst!' && (await txt(page, '#eTitle')) === '', 'settings: hidden time: "Gelöst!" instead of the time');
 	check((await page.$$eval('#eWords th', t => t.length)) === 2 && !(await vis(page, '#eCmp')), 'settings: hidden time: Details without times');
-	check(await shares(page, 'ok') === `\u{1FABA}\u2728 Wortnest, ${shortDay('2026-12-19')}\nNest gebaut, ohne Tipp\n${CANON}`, 'settings: hidden time: Teilen without the time and the flash');
+	check(await shares(page, 'ok') === `Wortnest, ${shortDay('2026-12-19')}\n\u{1FABA}\u2728 Nest gebaut, ohne Tipp\n${CANON}`, 'settings: hidden time: Teilen without the time and the flash');
 	await shot(page, { path: `${SHOTS}/end-hidden-390.png`, fullPage: true });
 	await page.click('.hdr [data-open="settings"]');
 	const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.sheet [data-act="export"]')]);
@@ -1862,7 +1862,7 @@ if (part('end')) {
 		await page.click('#bShare');
 		await page.waitForTimeout(50);
 		const out = await page.evaluate(() => window.__out);
-		check(out.includes(` Wortnest, ${shareDay(TODAY)}\n`) && out.endsWith(CANON) && (await txt(page, '#toast')) === 'Kopiert.' && !(await page.$('textarea')), 'end: Teilen without clipboard API: the whole text copied by the old way, "Kopiert.", the textarea gone', out.split('\n')[0]);
+		check(out.startsWith(`Wortnest, ${shareDay(TODAY)}\n`) && out.endsWith(CANON) && (await txt(page, '#toast')) === 'Kopiert.' && !(await page.$('textarea')), 'end: Teilen without clipboard API: the whole text copied by the old way, "Kopiert.", the textarea gone', out.split('\n')[0]);
 		await copy(false);
 		await page.click('#bShare');
 		await page.waitForTimeout(50);
@@ -2041,7 +2041,8 @@ if (part('a11y')) {
 		const col = Math.floor((ax - bd.x) / (100 * unit));
 		await page.mouse.click(ax + (col < 2 ? 45 : -45) * unit, ay);
 		await page.waitForTimeout(30);
-		check((await txt(page, '#word')) === st2.letters[q[0]], 'a11y: a tap beside a letter, in its cell, takes it', `"${await txt(page, '#word')}"`);
+		// the word drawn before may stand in front of it, pale: a tap can go on with it
+		check((await txt(page, '#word')).endsWith(st2.letters[q[0]]) && await page.evaluate(() => document.querySelectorAll('#board .tile.on').length) === 1, 'a11y: a tap beside a letter, in its cell, takes it', `"${await txt(page, '#word')}"`);
 		await page.mouse.click(ax + (col < 2 ? 45 : -45) * unit, ay);	// the same letter again: off
 		await page.clock.runFor(520);
 		const len = Math.hypot(bx - ax, by - ay), px = -(by - ay) / len * 45 * unit, py = (bx - ax) / len * 45 * unit;
@@ -2240,6 +2241,7 @@ if (part('kopfnuss')) {
 		check(btns && card && card.y >= btns.b - 0.5, `kopfnuss ${tag}: the card under Archiv and Teilen`);
 		check(!(await page.$('#bNext, #bKnSkip')), `kopfnuss ${tag}: no Nächstes, no Überspringen`);
 		const streakTile = await txt(page, '#eTiles .st:nth-child(3)');
+		const dayShare = await shares(page, 'ok');
 		await shot(page, { path: `${SHOTS}/kopfnuss-card-${tag}.png`, fullPage: true });
 		await page.click('#bKn');
 		check(await knOpen(page, TODAY) && isHead(await txt(page, '#day'), TODAY, true), `kopfnuss ${tag}: the card opens it`, await txt(page, '#day'));
@@ -2255,9 +2257,10 @@ if (part('kopfnuss')) {
 		check(isHead(await txt(page, '#day'), TODAY, true) && (await txt(page, '#eTiles .st:nth-child(3) .k')) === 'Kopfnuss' && (await txt(page, '#eTiles .st:nth-child(3) .v')) === '1', `kopfnuss ${tag}: its end screen's header and the tile "Kopfnuss" 1`, await txt(page, '#eTiles'));
 		check(await vis(page, '#eFound .chip.rare') && await vis(page, '#eRare') && (await txt(page, '#eRare')).startsWith('Seltenes Wort') && /Aus (Wiktionary|Wikipedia)/.test(await txt(page, '#eRare')), `kopfnuss ${tag}: the rare word outlined, its meaning open under the chips`, (await txt(page, '#eRare')).slice(0, 80));
 		check(!(await vis(page, '#eKn')) && await vis(page, '#bDay') && (await txt(page, '#bDay')) === 'Zurück zum Tag', `kopfnuss ${tag}: no card, "Zurück zum Tag"`);
-		const line = `\u{1F423}${s.hints ? '' : '\u2728'}\u26A1 Wortnest, Kopfnuss ${dm(TODAY)}\nKüken geschlüpft in ${await txt(page, '#eTime')}, ${hintsText(s.hints)}`;
+		const line = `\u{1F423}${s.hints ? '' : '\u2728'}\u26A1 Kopfnuss geknackt in ${await txt(page, '#eTime')}, ${hintsText(s.hints)}`;
 		const sent = await shares(page, 'ok');
-		check(sent.startsWith(`${line}\n`), `kopfnuss ${tag}: Teilen: the chick, "Küken geschlüpft"`, sent);
+		check(dayShare.endsWith(`\n${CANON}`) && dayShare.split('\n').length === 3 && !dayShare.includes('Kopfnuss'), `kopfnuss ${tag}: Teilen before the Kopfnuss is solved: the day alone`, dayShare);
+		check(sent === dayShare.replace(`\n${CANON}`, `\n${line}\n${CANON}`), `kopfnuss ${tag}: Teilen: the day's line and under it "Kopfnuss geknackt"`, sent);
 		await shot(page, { path: `${SHOTS}/kopfnuss-end-${tag}.png`, fullPage: true });
 		// one explanation at a time: the rare word's is the selection to begin with; another chip takes it over
 		const shown = () => page.evaluate(() => ({ rare: !document.getElementById('eRare').hidden, cards: [...document.querySelectorAll('.gcard')].map(c => c.dataset.word).join(), sel: [...document.querySelectorAll('#eFound .sel')].map(c => c.dataset.gloss).join() }));
@@ -2276,6 +2279,8 @@ if (part('kopfnuss')) {
 		await page.waitForTimeout(300);
 		check(await view(page) === 'end' && isHead(await txt(page, '#day'), TODAY, false) && (await txt(page, '#eTiles .st:nth-child(3)')) === streakTile, `kopfnuss ${tag}: back on the day's end, the streak as before`, `${streakTile} / ${await txt(page, '#eTiles .st:nth-child(3)')}`);
 		check((await txt(page, '#eKnText')) === `Gelöst in ${fmt(s.ms)}.` && (await txt(page, '#bKn')) === 'Ansehen', `kopfnuss ${tag}: the card says solved, "Ansehen"`, await txt(page, '#eKn'));
+		const again = await shares(page, 'ok');
+		check(again === sent, `kopfnuss ${tag}: Teilen from the day's end screen: the same text`, again);
 		await page.click('#bKn');
 		await page.waitForTimeout(300);
 		check(await view(page) === 'end' && isHead(await txt(page, '#day'), TODAY, true), `kopfnuss ${tag}: "Ansehen" opens its end screen`);
@@ -2396,6 +2401,64 @@ if (part('input')) {
 		check(!cancelled.found && cancelled.words === words && cancelled.on === 0 && cancelled.bar === '' && (await W(page)).events.filter(e => e.ty === 'word').length === words, 'input: a cancelled drag sends nothing, counts nothing and clears the word', JSON.stringify(cancelled));
 		await drag(page, p3);
 		check((await W(page)).found.includes(w3), 'input: … the same drag again finds it');
+		// a finger lifted in the middle of a word: pale, then on from the last letter, and from the next one
+		for (const from of [0, 1]) {
+			st = await W(page);
+			const words = new Set([...Object.keys(st.targets), ...st.found]);
+			const cand = Object.entries(st.targets).filter(([w]) => !st.found.includes(w) && w.length >= 5 && !words.has(w.slice(0, 3))).sort((a, b) => a[0].length - b[0].length)[0];
+			check(!!cand, 'input: the board has a word to lift the finger in');
+			if (!cand) break;
+			const [wl, tl] = cand, pl = tl.paths[0], tries = st.tries;
+			await drag(page, pl.slice(0, 3));
+			check(await page.evaluate(() => document.querySelector('#word').classList.contains('held') && !document.querySelector('#board .no')), 'input: a finger lifted in a word: nothing red');
+			await page.clock.runFor(520);
+			const pale = await page.evaluate(() => document.querySelectorAll('#board .tile.pale').length);
+			check(pale === 3, 'input: a lifted finger leaves its letters pale', `${pale}`);
+			if (process.env.SHOT_LIFT) await page.screenshot({ path: `${process.env.SHOT_LIFT}-${from}.png` });
+			const [lx, ly] = await xy(page, pl[2 + from]);
+			await page.mouse.move(lx, ly); await page.mouse.down();
+			for (const i of pl.slice(3 + from, -1)) { const [x, y] = await xy(page, i); await page.mouse.move(x, y, { steps: 6 }); }
+			check(await txt(page, '#word') === wl.slice(0, -1), 'input: … going on, the word bar shows the whole word', await txt(page, '#word'));
+			if (process.env.SHOT_LIFT) await page.screenshot({ path: `${process.env.SHOT_LIFT}-${from}b.png` });
+			{ const [x, y] = await xy(page, pl.at(-1)); await page.mouse.move(x, y, { steps: 6 }); }
+			await page.mouse.up();
+			await page.clock.runFor(520);
+			const s = await W(page);
+			check(s.found.includes(wl) && s.tries === tries && await page.evaluate(() => !document.querySelector('#board .tile.pale')), `input: … drawn on from ${from ? 'the next' : 'the last'} letter, the word is found and nothing stays pale`, `found ${s.found.includes(wl)}, tries ${tries} -> ${s.tries}`);
+		}
+		// lifted, then tapped on: the last letter twice sends the whole word
+		{
+			st = await W(page);
+			const c = Object.entries(st.targets).filter(([w]) => !st.found.includes(w) && w.length >= 5).sort((a, b) => a[0].length - b[0].length)[0];
+			check(!!c, 'input: the board has a word to draw and tap');
+			if (c) {
+				const pt = c[1].paths[0];
+				await drag(page, pt.slice(0, 2));
+				await page.clock.runFor(520);
+				for (const i of [...pt.slice(2), pt.at(-1)]) { const [x, y] = await xy(page, i); await page.mouse.click(x, y); await page.clock.runFor(300); }
+				check((await W(page)).found.includes(c[0]), 'input: a finger lifted, the rest tapped: the word is found', await txt(page, '#word'));
+			}
+		}
+		// drawn, two letters tapped, drawn on from the next one or the last: one word
+		for (const from of [0, 1]) {
+			st = await W(page);
+			const c = Object.entries(st.targets).filter(([w]) => !st.found.includes(w) && w.length >= 6).sort((a, b) => a[0].length - b[0].length)[0];
+			check(!!c, 'input: the board has a word to draw, tap and draw');
+			if (!c) break;
+			const pm = c[1].paths[0], tries = st.tries;
+			await drag(page, pm.slice(0, 2));
+			await page.clock.runFor(520);
+			for (const i of pm.slice(2, 4)) { const [x, y] = await xy(page, i); await page.mouse.click(x, y); await page.clock.runFor(300); }
+			const [mx, my] = await xy(page, pm[4 - from]);
+			await page.mouse.move(mx, my); await page.mouse.down();
+			for (const i of pm.slice(5 - from)) { const [x, y] = await xy(page, i); await page.mouse.move(x, y, { steps: 6 }); }
+			check(await txt(page, '#word') === c[0], 'input: drawn, tapped, drawn on: the word bar shows the whole word', await txt(page, '#word'));
+			if (process.env.SHOT_LIFT) await page.screenshot({ path: `${process.env.SHOT_LIFT}-mix${from}.png` });
+			await page.mouse.up();
+			await page.clock.runFor(520);
+			const s = await W(page);
+			check(s.found.includes(c[0]) && s.tries === tries && await page.evaluate(() => !document.querySelector('#board .tile.pale')), `input: … from ${from ? 'the last tapped letter' : 'the next letter'}: the word is found`, `found ${s.found.includes(c[0])}, tries ${tries} -> ${s.tries}`);
+		}
 		// a right click on a letter picks nothing
 		st = await W(page);
 		const [w4, t4] = Object.entries(st.targets).filter(([w]) => !st.found.includes(w)).sort((a, b) => a[0].length - b[0].length)[0];
@@ -2598,7 +2661,7 @@ if (part('nest')) {
 			for (const s of Object.values(slow.solves)) { s.ms = 3_600_000; s.active = 3_600_000; }
 			const o = await open({ state: JSON.stringify(slow) });
 			const sent = await shares(o.page, 'ok');
-			check(sent.startsWith('\u{1FABA}') && !sent.includes('\u26A1'), `${tag}: Teilen after a slow solve: no flash`, sent);
+			check(sent.includes('\n\u{1FABA}') && !sent.includes('\u26A1'), `${tag}: Teilen after a slow solve: no flash`, sent);
 			await o.ctx.close();
 		}
 		// in play: the Kopfnuss

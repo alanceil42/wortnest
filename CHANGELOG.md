@@ -7,6 +7,15 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.14 - 2026-12-24
+
+- A word can come in pieces, drawn and tapped in any mix: lift the finger in the middle and the
+  letters stay pale on the board; going on from the last one, or from a letter joined to it, goes on
+  with the word. Touching elsewhere, or a letter the word already has, starts a new one. A drawn try
+  that is no word no longer flashes red; a tapped one still does.
+- Teilen has one text for the day: the puzzle and, once it is solved, the Kopfnuss, a line each. It
+  is the same from both end screens.
+
 ## 2.13 - 2026-12-24
 
 - Wortnest open in two tabs: a puzzle solved in one is no longer lost when the other, older one is
