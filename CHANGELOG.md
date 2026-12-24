@@ -7,6 +7,9 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+- A finger lifted in the middle of a word: the letters stay pale on the board, and drawing on from the
+  last one, or from a letter joined to it, goes on with the word. Touching elsewhere starts a new one.
+
 ## 2.13 - 2026-12-24
 
 - Wortnest open in two tabs: a puzzle solved in one is no longer lost when the other, older one is

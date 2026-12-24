@@ -43,6 +43,7 @@ const FILES = [
 	'src/core/share.js',
 	'src/core/timing.js',
 	'src/core/touch.js',
+	'src/core/pale.js',
 	'src/ui/app.js',
 	'src/ui/debug.js',
 	'src/ui/intro.js',

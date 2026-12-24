@@ -15,17 +15,44 @@
 // is still on its first letter takes over (that one was a resting thumb); once the first has
 // reached another letter, a second finger is ignored.
 
-import { tap, extend } from './game.js';
+//
+// A lifted finger: a drag sent is remembered (hold) until a touch elsewhere. A drag that starts on
+// its last letter, or on a letter joined to it, may go on with it (whole): until the finger reaches
+// a letter the old one has, since a word uses a letter once. The page sends whichever is a word
+// (game.js choose).
+
+import { tap, extend, ek } from './game.js';
 
 /** no finger down, no word under way */
-export const touch = () => ({ path: [], tapping: false, active: false, from: -1, pend: null, before: null, moved: false });
+export const touch = () => ({ path: [], tapping: false, active: false, from: -1, pend: null, before: null, moved: false, held: null, heldBad: false, pre: null });
+
+/**
+ * A drag was sent: remembered, so the next one can go on with it.
+ * @param {boolean} bad it was no word: shown pale until a touch elsewhere
+ */
+export function hold(T, path, bad) { T.held = path; T.heldBad = bad; }
+
+/** a remembered drag a touch on letter i can go on with: all of it still on the board, i its last letter or joined to it */
+function goesOn(vis, held, i) {
+	if (!held || !held.every((n, k) => vis.nodes.has(n) && (!k || vis.edges.has(ek(held[k - 1], n))))) return null;
+	const last = held[held.length - 1];
+	return i === last || (!held.includes(i) && vis.edges.has(ek(last, i))) ? held : null;
+}
+
+/** the remembered drag and the one under way as one word; null: this one is a word of its own */
+export function whole(T) {
+	if (!T.active || T.pend || !T.pre) return null;
+	const rest = T.path[0] === T.pre[T.pre.length - 1] ? T.path.slice(1) : T.path;
+	return rest.some(i => T.pre.includes(i)) ? null : [...T.pre, ...rest];
+}
 
 /**
  * The finger down on letter i (a letter on the board).
  * @returns {boolean} whether a new word starts with it (its time and take-backs start anew)
  */
 export function down(T, vis, i) {
-	T.before = { path: T.path, tapping: T.tapping };
+	T.before = { path: T.path, tapping: T.tapping, held: T.held };
+	T.pre = goesOn(vis, T.held, i); T.held = null;
 	T.active = true; T.from = i; T.pend = null; T.moved = false;
 	if (T.tapping) {
 		const t = tap(vis, T.path, i);
@@ -71,7 +98,8 @@ export function up(T) {
 	if (!T.active) return { send: null, tap: false, act: null };
 	T.active = false;
 	const pend = T.pend;
-	T.pend = null;
+	const pre = T.pre;
+	T.pend = null; T.pre = null;
 	if (pend && pend.act !== 'send') return { send: null, tap: true, act: pend.act };
 	if (pend || T.path.length > 1) {
 		const p = T.path;
@@ -79,13 +107,14 @@ export function up(T) {
 		return { send: p.length > 1 ? p : null, tap: !!pend, act: pend ? 'send' : null };
 	}
 	T.tapping = true;	// a tap: the word goes on with taps
+	T.held = pre;	// touched, lifted, touched again: a drag from here still goes on with it
 	return { send: null, tap: true, act: 'first' };
 }
 
 /** the touch cancelled: nothing sent, the word as before it. @returns {boolean} whether one was under way */
 export function cancel(T) {
 	if (!T.active) return false;
-	T.active = false; T.pend = null;
+	T.active = false; T.pend = null; T.pre = null; T.held = T.before.held;
 	T.path = T.before.path; T.tapping = T.before.tapping;
 	return true;
 }

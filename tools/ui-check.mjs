@@ -2396,6 +2396,30 @@ if (part('input')) {
 		check(!cancelled.found && cancelled.words === words && cancelled.on === 0 && cancelled.bar === '' && (await W(page)).events.filter(e => e.ty === 'word').length === words, 'input: a cancelled drag sends nothing, counts nothing and clears the word', JSON.stringify(cancelled));
 		await drag(page, p3);
 		check((await W(page)).found.includes(w3), 'input: … the same drag again finds it');
+		// a finger lifted in the middle of a word: pale, then on from the last letter, and from the next one
+		for (const from of [0, 1]) {
+			st = await W(page);
+			const words = new Set([...Object.keys(st.targets), ...st.found]);
+			const cand = Object.entries(st.targets).filter(([w]) => !st.found.includes(w) && w.length >= 5 && !words.has(w.slice(0, 3))).sort((a, b) => a[0].length - b[0].length)[0];
+			check(!!cand, 'input: the board has a word to lift the finger in');
+			if (!cand) break;
+			const [wl, tl] = cand, pl = tl.paths[0], tries = st.tries;
+			await drag(page, pl.slice(0, 3));
+			await page.clock.runFor(520);
+			const pale = await page.evaluate(() => document.querySelectorAll('#board .tile.pale').length);
+			check(pale === 3, 'input: a lifted finger leaves its letters pale', `${pale}`);
+			if (process.env.SHOT_LIFT) await page.screenshot({ path: `${process.env.SHOT_LIFT}-${from}.png` });
+			const [lx, ly] = await xy(page, pl[2 + from]);
+			await page.mouse.move(lx, ly); await page.mouse.down();
+			for (const i of pl.slice(3 + from, -1)) { const [x, y] = await xy(page, i); await page.mouse.move(x, y, { steps: 6 }); }
+			check(await txt(page, '#word') === wl.slice(0, -1), 'input: … going on, the word bar shows the whole word', await txt(page, '#word'));
+			if (process.env.SHOT_LIFT) await page.screenshot({ path: `${process.env.SHOT_LIFT}-${from}b.png` });
+			{ const [x, y] = await xy(page, pl.at(-1)); await page.mouse.move(x, y, { steps: 6 }); }
+			await page.mouse.up();
+			await page.clock.runFor(520);
+			const s = await W(page);
+			check(s.found.includes(wl) && s.tries === tries && await page.evaluate(() => !document.querySelector('#board .tile.pale')), `input: … drawn on from ${from ? 'the next' : 'the last'} letter, the word is found and nothing stays pale`, `found ${s.found.includes(wl)}, tries ${tries} -> ${s.tries}`);
+		}
 		// a right click on a letter picks nothing
 		st = await W(page);
 		const [w4, t4] = Object.entries(st.targets).filter(([w]) => !st.found.includes(w)).sort((a, b) => a[0].length - b[0].length)[0];

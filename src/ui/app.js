@@ -7,6 +7,7 @@
 
 import * as g from '../core/game.js';
 import * as tc from '../core/touch.js';
+import { paleTrace, goingOn } from '../core/pale.js';
 import { expected, ratios, fmt, fmtClock, FORMULA } from '../core/timing.js';
 import { berlinDate, toMidnight, dayMap, reached, streak, shortDay, dayMonth, runOut, longDate, localDate, monthGrid, monthsOf, spokenDay } from '../core/days.js';
 import * as nest from '../core/nest.js';
@@ -242,13 +243,19 @@ function render() {
 	for (const [k, l] of Object.entries(lineEls)) l.classList.toggle('gone', !vis.edges.has(k));
 	tileEls.forEach((t, i) => { t.classList.toggle('gone', !vis.nodes.has(i)); t.classList.toggle('on', T.path.includes(i)); });
 	traceG.replaceChildren();
+	const pale = flashP && !T.active ? [] : paleTrace(T);
+	tileEls.forEach((t, i) => t.classList.toggle('pale', pale.includes(i) && !T.path.includes(i)));
+	const line = (p, cls) => {
+		for (let k = 1; k < p.length; k++) {
+			const [x1, y1] = XY(p[k - 1]), [x2, y2] = XY(p[k]);
+			traceG.append(setAttrs(document.createElementNS(NS, 'line'), { x1, y1, x2, y2, class: cls }));
+		}
+	};
+	line(pale, 'tr pale');
 	// while a word flashes, its line stays, in the flash colour
 	const tp = T.path.length ? T.path : flashP ? flashP.p : [];
 	const cls = T.path.length || !flashP ? 'tr' : `tr ${flashP.cls}`;
-	for (let k = 1; k < tp.length; k++) {
-		const [x1, y1] = XY(tp[k - 1]), [x2, y2] = XY(tp[k]);
-		traceG.append(setAttrs(document.createElementNS(NS, 'line'), { x1, y1, x2, y2, class: cls }));
-	}
+	line(tp, cls);
 	const ht = g.hintTiles(G);	// the ring only (a number looked out of place); the word bar shows the order
 	tileEls.forEach((t, i) => t.classList.toggle('h', ht.includes(i)));
 	const left = Object.keys(G.p.targets).length - G.found.length;
@@ -537,7 +544,11 @@ function tileAt(x, y, cell = false) {
 	const [cx, cy] = XY0(r * 4 + c);
 	return cell || Math.hypot(x - cx, y - cy) <= 40 ? CELL[r * 4 + c] : -1;
 }
-const traced = () => say(g.word(G, T.path), '', 'trace', true);
+function traced() {
+	say(g.word(G, T.path), '', 'trace', true);
+	const n = goingOn(T);	// the letters of the drag before that this one goes on with, pale
+	if (n.length) { const b = document.createElement('span'); b.className = 'pale'; b.textContent = g.word(G, n); $('word').prepend(b); }
+}
 svg.addEventListener('pointerdown', e => {
 	// one finger traces: a thumb resting elsewhere doesn't stop it (core/touch.js other); a right click is ignored
 	if (!G || G.solved || G.pausedBy || e.button !== 0 || secondTap(e)) return;
@@ -576,14 +587,17 @@ svg.addEventListener('pointercancel', e => {
 
 const PRAISE = ['Schönes Wort!', 'Prima!', 'Stark!', 'Weiter so!', 'Sehr gut!'];
 function finish() {
-	const { send: p, tap, act } = tc.up(T);
+	const all = tc.whole(T), bad = T.heldBad;
+	const { send, tap, act } = tc.up(T);
+	const p = send && all ? g.choose(G, all, send, bad) : send;
 	if (act === 'back') backs++;
 	if (!p) {
 		if (act === 'send') { render(); hintBar(); }	// one letter tapped twice: nothing to check
 		else if (act) { traced(); render(); }
 		return;
 	}
-	const r = g.submit(G, p, now(), { down, backs, tap });
+	const r = g.submit(G, p, now(), { down, backs, tap, on: p === all });
+	if (!tap) tc.hold(T, p, r.res === 'invalid' || r.res === 'short');	// a lifted finger can go on with it
 	if (r.res === 'short') { say(r.w, 'Mindestens 4 Buchstaben', 'bad'); flash(p, 'no'); }
 	else if (r.res === 'dup') say(r.w, 'Schon gefunden', 'dup');
 	else if (r.res === 'target') {
@@ -1106,7 +1120,7 @@ async function debugReport() {
 			factor: { formula: FORMULA, now: rec.factorNow(ST, puzzleOf), factor0: ST.factor0, byClock: rec.factorNow(ST, puzzleOf, null, 'ratio'), ratios: solves.map(s => ({ puzzle: s.puzzle, ...(s.kopfnuss ? { kopfnuss: true } : {}), ...rec.ratiosNow(s, puzzleOf), kept: { ratio: s.ratio, ratioActive: s.ratioActive, formula: s.formula ?? 2 } })) },
 			solves,
 			// every word the list didn't know
-			rejected: pick('word').filter(e => e.res === 'invalid').map(({ game, puzzle, w, t }) => ({ game, puzzle, w, t })),
+			rejected: pick('word').filter(e => e.res === 'invalid' && !e.begun).map(({ game, puzzle, w, t }) => ({ game, puzzle, w, t })),
 			backup: { lastExport: ST.lastExport, unsaved: rec.unsaved(ST) },
 			update: await upd.swReport(),
 			games,

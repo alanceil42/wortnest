@@ -345,3 +345,19 @@ test("restore: whatever storage holds, the game is sound or there is none (never
 	const K = r({ startedAt: at, hints: 2, hintW: t[1], hintK: 1 });
 	assert.deepEqual([K.hints, K.hintW, K.hintK], [2, t[1], 1]);
 });
+
+test('a lifted finger: which of the two is sent, and the failed try taken back', () => {
+	const p = { id: 'x', letters: [...'ENGELDAS'], edges: [], targets: { ENGE: { paths: [[0, 1, 2, 3]] }, ENGEL: { paths: [[0, 1, 2, 3, 4]] } }, bonus: ['GELD'] };
+	const G = g.newGame(p);
+	const all = [0, 1, 2, 3, 4], alone = [2, 3, 4, 5];
+	assert.equal(g.choose(G, all, alone, true), all);
+	assert.equal(g.choose(G, all, alone, false), alone, 'after a word the new drag comes first');
+	assert.equal(g.choose(G, [0, 1, 2, 3, 4, 5], alone, true), alone);
+	assert.equal(g.choose(G, [0, 1, 6], [6, 7], true).length, 3, 'neither: the whole');
+	g.submit(G, [0, 1, 2, 4], 0);
+	assert.equal(G.tries, 1);
+	assert.equal(g.submit(G, all, 0, { on: true }).res, 'target');
+	assert.equal(G.tries, 0);
+	assert.deepEqual(G.events.map(e => [e.res, !!e.begun, !!e.on]), [['invalid', true, false], ['target', false, true]]);
+	assert.equal(g.choose(G, all, alone, true), alone, 'already found: the other');
+});
