@@ -121,7 +121,7 @@ export function startIntro(o) {
 			const i = r * EXAMPLE.cols + c, [cx, cy] = XY(i);
 			return cell || Math.hypot(x - cx, y - cy) <= 40 ? i : -1;
 		};
-		// as on the board (core/touch.js): one finger traces, a drag is a word, taps build one, a cancel sends nothing
+		// as on the board (core/touch.js): one finger traces, drags and taps make a word, a cancel sends nothing
 		svg.addEventListener('pointerdown', e => {
 			if (G.solved || e.button !== 0) return;
 			const [x, y] = pt(e), i = tileAt(x, y, true);
@@ -149,14 +149,14 @@ export function startIntro(o) {
 		svg.addEventListener('pointercancel', e => { if (e.pointerId === pid && tc.cancel(T)) paint(); });
 	}
 	function finish() {
-		const all = tc.whole(T), bad = T.heldBad;
+		const ways = tc.ways(T);
 		const { send, tap, act } = tc.up(T);
-		const p = send && all ? g.choose(G, all, send, bad) : send;
-		if (!p) { if (act) paint(); return; }
-		const r = g.submit(G, p, performance.now(), { on: !!all && p.length === all.length });
-		if (!tap) tc.hold(T, p, r.res === 'invalid' || r.res === 'short');
+		if (!send) { if (act) paint(); return; }
+		const way = g.choose(G, ways);
+		const r = g.submit(G, way.path, performance.now(), { on: way.on });
+		if (!tap) tc.hold(T, way, r.res === 'invalid' || r.res === 'short');
 		line = feedback(r.res, r.w);
-		last = { w: r.w, cls: r.res === 'target' ? 'good' : r.res === 'bonus' ? 'bonus' : T.heldBad && !tap ? 'held' : 'bad' };
+		last = { w: r.w, cls: r.res === 'target' ? 'good' : r.res === 'bonus' ? 'bonus' : T.held && T.held.show ? 'held' : 'bad' };
 		if (r.res === 'target') vis = g.visible(G);
 		paint();
 		if (r.solved) setTimeout(() => { if (root.contains(svg)) doneScreen(); }, 1200);

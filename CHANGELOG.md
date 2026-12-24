@@ -7,9 +7,10 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
-- A finger lifted in the middle of a word: the letters stay pale on the board, and drawing or
-  tapping on from the last one, or from a letter joined to it, goes on with the word. Touching elsewhere starts a new one. A drawn try that is no word no longer
-  flashes red; a tapped one still does.
+- A word can come in pieces, drawn and tapped in any mix: lift the finger in the middle and the
+  letters stay pale on the board; going on from the last one, or from a letter joined to it, goes on
+  with the word. Touching elsewhere, or a letter the word already has, starts a new one. A drawn try
+  that is no word no longer flashes red; a tapped one still does.
 
 ## 2.13 - 2026-12-24
 

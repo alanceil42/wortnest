@@ -288,7 +288,7 @@ const hide = (page, hidden) => page.evaluate(h => {
 }, hidden);
 const W = page => page.evaluate(() => {
 	const G = window.__wortnest.game();
-	return G && { puzzle: G.puzzle, date: G.date, found: G.found.slice(), bonus: G.bonus.slice(), targets: G.p.targets, bonusList: G.p.bonus, letters: G.p.letters, edges: G.p.edges, hints: G.hints, hintW: G.hintW, hintK: G.hintK, pausedBy: G.pausedBy, solved: G.solved, replay: G.replay, startedAt: G.startedAt, events: G.events };
+	return G && { puzzle: G.puzzle, date: G.date, found: G.found.slice(), bonus: G.bonus.slice(), targets: G.p.targets, bonusList: G.p.bonus, letters: G.p.letters, edges: G.p.edges, hints: G.hints, hintW: G.hintW, hintK: G.hintK, pausedBy: G.pausedBy, solved: G.solved, replay: G.replay, startedAt: G.startedAt, tries: G.tries, events: G.events };
 });
 const xy = (page, i, intro) => page.evaluate(([i, intro]) => (intro ? window.__wortnest.intro() : window.__wortnest).tileXY(i), [i, intro]);
 async function drag(page, path, intro = false) {
@@ -2434,6 +2434,26 @@ if (part('input')) {
 				for (const i of [...pt.slice(2), pt.at(-1)]) { const [x, y] = await xy(page, i); await page.mouse.click(x, y); await page.clock.runFor(300); }
 				check((await W(page)).found.includes(c[0]), 'input: a finger lifted, the rest tapped: the word is found', await txt(page, '#word'));
 			}
+		}
+		// drawn, two letters tapped, drawn on from the next one or the last: one word
+		for (const from of [0, 1]) {
+			st = await W(page);
+			const c = Object.entries(st.targets).filter(([w]) => !st.found.includes(w) && w.length >= 6).sort((a, b) => a[0].length - b[0].length)[0];
+			check(!!c, 'input: the board has a word to draw, tap and draw');
+			if (!c) break;
+			const pm = c[1].paths[0], tries = st.tries;
+			await drag(page, pm.slice(0, 2));
+			await page.clock.runFor(520);
+			for (const i of pm.slice(2, 4)) { const [x, y] = await xy(page, i); await page.mouse.click(x, y); await page.clock.runFor(300); }
+			const [mx, my] = await xy(page, pm[4 - from]);
+			await page.mouse.move(mx, my); await page.mouse.down();
+			for (const i of pm.slice(5 - from)) { const [x, y] = await xy(page, i); await page.mouse.move(x, y, { steps: 6 }); }
+			check(await txt(page, '#word') === c[0], 'input: drawn, tapped, drawn on: the word bar shows the whole word', await txt(page, '#word'));
+			if (process.env.SHOT_LIFT) await page.screenshot({ path: `${process.env.SHOT_LIFT}-mix${from}.png` });
+			await page.mouse.up();
+			await page.clock.runFor(520);
+			const s = await W(page);
+			check(s.found.includes(c[0]) && s.tries === tries && await page.evaluate(() => !document.querySelector('#board .tile.pale')), `input: … from ${from ? 'the last tapped letter' : 'the next letter'}: the word is found`, `found ${s.found.includes(c[0])}, tries ${tries} -> ${s.tries}`);
 		}
 		// a right click on a letter picks nothing
 		st = await W(page);

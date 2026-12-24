@@ -357,7 +357,7 @@ function hintBar() {
 	if (G.hintW && !G.found.includes(G.hintW) && !G.solved) {
 		const w = G.hintW;
 		say(w.slice(0, G.hintK) + '·'.repeat(w.length - G.hintK), `Tipp: ${w.length} Buchstaben`, 'hint', true);
-	} else if (T.held && T.heldBad && !T.path.length) say(g.word(G, T.held), '', 'held', true);	// it can go on: it stays in the bar
+	} else if (T.held && T.held.show && !T.path.length) say(g.word(G, T.held.path), '', 'held', true);	// it can go on: it stays in the bar
 	else if (!G.events.some(e => e.ty === 'word')) say('', 'Zieh den Finger über die Buchstaben', '', true);
 	else say('', '', '', true);
 }
@@ -547,7 +547,7 @@ function tileAt(x, y, cell = false) {
 }
 function traced() {
 	say(g.word(G, T.path), '', 'trace', true);
-	const n = goingOn(T);	// the letters of the drag before that this one goes on with, pale
+	const n = goingOn(T);	// the letters before that this touch goes on with, pale
 	if (n.length) { const b = document.createElement('span'); b.className = 'pale'; b.textContent = g.word(G, n); $('word').prepend(b); }
 }
 svg.addEventListener('pointerdown', e => {
@@ -588,19 +588,19 @@ svg.addEventListener('pointercancel', e => {
 
 const PRAISE = ['Schönes Wort!', 'Prima!', 'Stark!', 'Weiter so!', 'Sehr gut!'];
 function finish() {
-	const all = tc.whole(T), bad = T.heldBad;
+	const ways = tc.ways(T);
 	const { send, tap, act } = tc.up(T);
-	const p = send && all ? g.choose(G, all, send, bad) : send;
 	if (act === 'back') backs++;
-	if (!p) {
+	if (!send) {
 		if (act === 'send') { render(); hintBar(); }	// one letter tapped twice: nothing to check
 		else if (act) { traced(); render(); }
 		return;
 	}
-	const r = g.submit(G, p, now(), { down, backs, tap, on: !!all && p.length === all.length });
-	if (!tap) tc.hold(T, p, r.res === 'invalid' || r.res === 'short');	// a lifted finger can go on with it
+	const way = g.choose(G, ways), p = way.path;
+	const r = g.submit(G, p, now(), { down, backs, tap, on: way.on });
+	if (!tap) tc.hold(T, way, r.res === 'invalid' || r.res === 'short');	// a lifted finger can go on with it
 	// a lifted finger may be in the middle of a word: no red then, the trace turns pale (render)
-	if (T.held && T.heldBad) say(r.w, r.res === 'short' ? 'Mindestens 4 Buchstaben' : 'Nicht in der Wortliste', 'held');
+	if (T.held && T.held.show) say(r.w, r.res === 'short' ? 'Mindestens 4 Buchstaben' : 'Nicht in der Wortliste', 'held');
 	else if (r.res === 'short') { say(r.w, 'Mindestens 4 Buchstaben', 'bad'); flash(p, 'no'); }
 	else if (r.res === 'dup') say(r.w, 'Schon gefunden', 'dup');
 	else if (r.res === 'target') {

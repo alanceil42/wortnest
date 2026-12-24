@@ -157,19 +157,19 @@ export function activeAt(events) {
 	return out;
 }
 
-/** whether a path spells a word not found yet, a target or a bonus word */
-const isNew = (G, path) => { const w = word(G, path); return path.length >= MIN_LEN && !G.found.includes(w) && !G.bonus.includes(w) && !!(G.p.targets[w] || G.bonusSet.has(w)); };
-
 /**
- * A drag that may go on with the one before (touch.js whole): which of the two to send. After a try
- * that was no word the whole comes first, after a word the new drag (two words in a row are two
- * words); the other where the first is nothing new; neither: the whole.
- * @param {number[]} whole
- * @param {number[]} alone
- * @param {boolean} bad the drag before was no word
+ * Which way to read a word that came in pieces (touch.js ways): the first that is a target or a
+ * bonus word not found yet, else one already found, else everything as one word.
+ * @template {{path: number[]}} W
+ * @param {W[]} ways the one to check first in front
+ * @returns {W}
  */
-export function choose(G, whole, alone, bad) {
-	return (bad ? [whole, alone] : [alone, whole]).find(p => isNew(G, p)) || whole;
+export function choose(G, ways) {
+	const long = ways.filter(x => x.path.length >= MIN_LEN);
+	const got = w => G.found.includes(w) || G.bonus.includes(w);
+	return long.find(x => { const w = word(G, x.path); return !got(w) && !!(G.p.targets[w] || G.bonusSet.has(w)); })
+		|| long.find(x => got(word(G, x.path)))
+		|| ways.reduce((a, b) => (b.path.length > a.path.length ? b : a));
 }
 
 /**
