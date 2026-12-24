@@ -692,8 +692,8 @@ if (part('play')) {
 	check(await page.evaluate(() => document.getElementById('eDet').hidden) && await vis(page, '#end [data-open="archive"]') && await vis(page, '#bShare') && await vis(page, '#bAgain') && (await txt(page, '#bAgain')) === 'Wiederholen' && (await page.getAttribute('#bShare', 'aria-label')) === 'Teilen' && !(await page.$('#bNext, #bKnSkip')), 'end: Details shut; Archiv, Wiederholen, Teilen (its icon), no Nächstes');
 	check(await page.evaluate(() => { const r = [...document.querySelectorAll('#end .btns.acts .btn')].map(b => b.getBoundingClientRect()); return r.length === 3 && r.every(x => Math.abs(x.top - r[0].top) < 1) && r[0].left < r[1].left && r[1].left < r[2].left; }), 'end: Archiv, Wiederholen and Teilen side by side on one line');
 	check(await vis(page, '#eKn') && (await txt(page, '#eKnDay')) === `vom ${longDate(TODAY)}` && (await txt(page, '#bKn')) === 'Kopfnuss spielen', 'end: the day\'s Kopfnuss card under them', await txt(page, '#eKn'));
-	check(await shares(page, 'ok') === `\u{1FABA}\u26A1 Wortnest, ${shareDay(TODAY)}\nNest gebaut in ${await txt(page, '#eTime')}, 1 Tipp\n${CANON}`, 'end: Teilen: the share sheet gets the badges (a hint, faster than expected), the day, the time, the hints and the public address (not the server it ran on)');
-	check(await shares(page, 'fail') === `\u{1FABA}\u26A1 Wortnest, ${shareDay(TODAY)}\nNest gebaut in ${await txt(page, '#eTime')}, 1 Tipp\n${CANON}` && (await txt(page, '#toast')) === 'Kopiert.', 'end: Teilen: the sheet fails, the text goes onto the clipboard, "Kopiert."');
+	check(await shares(page, 'ok') === `Wortnest, ${shareDay(TODAY)}\n\u{1FABA}\u26A1 Nest gebaut in ${await txt(page, '#eTime')}, 1 Tipp\n${CANON}`, 'end: Teilen: the share sheet gets the badges (a hint, faster than expected), the day, the time, the hints and the public address (not the server it ran on)');
+	check(await shares(page, 'fail') === `Wortnest, ${shareDay(TODAY)}\n\u{1FABA}\u26A1 Nest gebaut in ${await txt(page, '#eTime')}, 1 Tipp\n${CANON}` && (await txt(page, '#toast')) === 'Kopiert.', 'end: Teilen: the sheet fails, the text goes onto the clipboard, "Kopiert."');
 	check(await shares(page, 'abort') === '' && !(await vis(page, '#toast')), 'end: Teilen: the sheet closed by the player: nothing else');
 	await page.click('#bDetails');
 	check(/schneller$/.test(await txt(page, '#eCmp')), 'end: the flash in Teilen agrees with Details: "schneller"', await txt(page, '#eCmp'));
@@ -762,7 +762,7 @@ if (part('play')) {
 	await page.clock.runFor(1100);	// the end screen comes 900 ms after the solve, on the page's clock
 	check(await vis(page, '#end') && (await txt(page, '#eTime')) === 'Gelöst!' && (await txt(page, '#eTitle')) === '', 'settings: hidden time: "Gelöst!" instead of the time');
 	check((await page.$$eval('#eWords th', t => t.length)) === 2 && !(await vis(page, '#eCmp')), 'settings: hidden time: Details without times');
-	check(await shares(page, 'ok') === `\u{1FABA}\u2728 Wortnest, ${shortDay('2026-12-19')}\nNest gebaut, ohne Tipp\n${CANON}`, 'settings: hidden time: Teilen without the time and the flash');
+	check(await shares(page, 'ok') === `Wortnest, ${shortDay('2026-12-19')}\n\u{1FABA}\u2728 Nest gebaut, ohne Tipp\n${CANON}`, 'settings: hidden time: Teilen without the time and the flash');
 	await shot(page, { path: `${SHOTS}/end-hidden-390.png`, fullPage: true });
 	await page.click('.hdr [data-open="settings"]');
 	const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.sheet [data-act="export"]')]);
@@ -1862,7 +1862,7 @@ if (part('end')) {
 		await page.click('#bShare');
 		await page.waitForTimeout(50);
 		const out = await page.evaluate(() => window.__out);
-		check(out.includes(` Wortnest, ${shareDay(TODAY)}\n`) && out.endsWith(CANON) && (await txt(page, '#toast')) === 'Kopiert.' && !(await page.$('textarea')), 'end: Teilen without clipboard API: the whole text copied by the old way, "Kopiert.", the textarea gone', out.split('\n')[0]);
+		check(out.startsWith(`Wortnest, ${shareDay(TODAY)}\n`) && out.endsWith(CANON) && (await txt(page, '#toast')) === 'Kopiert.' && !(await page.$('textarea')), 'end: Teilen without clipboard API: the whole text copied by the old way, "Kopiert.", the textarea gone', out.split('\n')[0]);
 		await copy(false);
 		await page.click('#bShare');
 		await page.waitForTimeout(50);
@@ -2241,6 +2241,7 @@ if (part('kopfnuss')) {
 		check(btns && card && card.y >= btns.b - 0.5, `kopfnuss ${tag}: the card under Archiv and Teilen`);
 		check(!(await page.$('#bNext, #bKnSkip')), `kopfnuss ${tag}: no Nächstes, no Überspringen`);
 		const streakTile = await txt(page, '#eTiles .st:nth-child(3)');
+		const dayShare = await shares(page, 'ok');
 		await shot(page, { path: `${SHOTS}/kopfnuss-card-${tag}.png`, fullPage: true });
 		await page.click('#bKn');
 		check(await knOpen(page, TODAY) && isHead(await txt(page, '#day'), TODAY, true), `kopfnuss ${tag}: the card opens it`, await txt(page, '#day'));
@@ -2256,9 +2257,10 @@ if (part('kopfnuss')) {
 		check(isHead(await txt(page, '#day'), TODAY, true) && (await txt(page, '#eTiles .st:nth-child(3) .k')) === 'Kopfnuss' && (await txt(page, '#eTiles .st:nth-child(3) .v')) === '1', `kopfnuss ${tag}: its end screen's header and the tile "Kopfnuss" 1`, await txt(page, '#eTiles'));
 		check(await vis(page, '#eFound .chip.rare') && await vis(page, '#eRare') && (await txt(page, '#eRare')).startsWith('Seltenes Wort') && /Aus (Wiktionary|Wikipedia)/.test(await txt(page, '#eRare')), `kopfnuss ${tag}: the rare word outlined, its meaning open under the chips`, (await txt(page, '#eRare')).slice(0, 80));
 		check(!(await vis(page, '#eKn')) && await vis(page, '#bDay') && (await txt(page, '#bDay')) === 'Zurück zum Tag', `kopfnuss ${tag}: no card, "Zurück zum Tag"`);
-		const line = `\u{1F423}${s.hints ? '' : '\u2728'}\u26A1 Wortnest, Kopfnuss ${dm(TODAY)}\nKüken geschlüpft in ${await txt(page, '#eTime')}, ${hintsText(s.hints)}`;
+		const line = `\u{1F423}${s.hints ? '' : '\u2728'}\u26A1 Kopfnuss geknackt in ${await txt(page, '#eTime')}, ${hintsText(s.hints)}`;
 		const sent = await shares(page, 'ok');
-		check(sent.startsWith(`${line}\n`), `kopfnuss ${tag}: Teilen: the chick, "Küken geschlüpft"`, sent);
+		check(dayShare.endsWith(`\n${CANON}`) && dayShare.split('\n').length === 3 && !dayShare.includes('Kopfnuss'), `kopfnuss ${tag}: Teilen before the Kopfnuss is solved: the day alone`, dayShare);
+		check(sent === dayShare.replace(`\n${CANON}`, `\n${line}\n${CANON}`), `kopfnuss ${tag}: Teilen: the day's line and under it "Kopfnuss geknackt"`, sent);
 		await shot(page, { path: `${SHOTS}/kopfnuss-end-${tag}.png`, fullPage: true });
 		// one explanation at a time: the rare word's is the selection to begin with; another chip takes it over
 		const shown = () => page.evaluate(() => ({ rare: !document.getElementById('eRare').hidden, cards: [...document.querySelectorAll('.gcard')].map(c => c.dataset.word).join(), sel: [...document.querySelectorAll('#eFound .sel')].map(c => c.dataset.gloss).join() }));
@@ -2277,6 +2279,8 @@ if (part('kopfnuss')) {
 		await page.waitForTimeout(300);
 		check(await view(page) === 'end' && isHead(await txt(page, '#day'), TODAY, false) && (await txt(page, '#eTiles .st:nth-child(3)')) === streakTile, `kopfnuss ${tag}: back on the day's end, the streak as before`, `${streakTile} / ${await txt(page, '#eTiles .st:nth-child(3)')}`);
 		check((await txt(page, '#eKnText')) === `Gelöst in ${fmt(s.ms)}.` && (await txt(page, '#bKn')) === 'Ansehen', `kopfnuss ${tag}: the card says solved, "Ansehen"`, await txt(page, '#eKn'));
+		const again = await shares(page, 'ok');
+		check(again === sent, `kopfnuss ${tag}: Teilen from the day's end screen: the same text`, again);
 		await page.click('#bKn');
 		await page.waitForTimeout(300);
 		check(await view(page) === 'end' && isHead(await txt(page, '#day'), TODAY, true), `kopfnuss ${tag}: "Ansehen" opens its end screen`);
@@ -2657,7 +2661,7 @@ if (part('nest')) {
 			for (const s of Object.values(slow.solves)) { s.ms = 3_600_000; s.active = 3_600_000; }
 			const o = await open({ state: JSON.stringify(slow) });
 			const sent = await shares(o.page, 'ok');
-			check(sent.startsWith('\u{1FABA}') && !sent.includes('\u26A1'), `${tag}: Teilen after a slow solve: no flash`, sent);
+			check(sent.includes('\n\u{1FABA}') && !sent.includes('\u26A1'), `${tag}: Teilen after a slow solve: no flash`, sent);
 			await o.ctx.close();
 		}
 		// in play: the Kopfnuss

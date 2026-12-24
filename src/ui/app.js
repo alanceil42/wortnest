@@ -692,13 +692,15 @@ function solved() {
 	setTimeout(() => { if (G === done) showEnd({ ...solveView(done), factorBefore: pre, arrive: true, hatch: first && !!done.kopfnuss }); }, 900);
 }
 const solveView = G => ({ p: G.p, date: G.date, found: G.found, foundAt: G.foundAt, activeAt: g.activeAt(G.events), bonus: G.bonus, hints: g.hintsUsed(G), tries: G.tries, final: G.final, active: G.active, replay: G.replay });
-function showStored(p, s) {
+/** a kept first solve as the end screen shows it */
+function storedView(p, s) {
 	// the factor from the solves before this one, by today's formula (the kept factorBefore may be an older formula's);
 	// a solve from before 2.8 has no activeAt: its game's event log has it while the game is kept
 	const game = ST.games.find(x => x.puzzle === s.puzzle && x.solved && !x.replay);
 	const activeAt = s.activeAt || (game ? g.activeAt(game.events) : null);
-	showEnd({ p, date: p.date, found: s.found, foundAt: s.foundAt, activeAt, bonus: s.bonus || [], hints: s.hints || 0, tries: s.tries || 0, final: s.ms, active: s.active ?? s.ms, stored: true, at: s.at, factorBefore: rec.factorNow(ST, puzzleOf, s.at) });
+	return { p, date: p.date, found: s.found, foundAt: s.foundAt, activeAt, bonus: s.bonus || [], hints: s.hints || 0, tries: s.tries || 0, final: s.ms, active: s.active ?? s.ms, stored: true, at: s.at, factorBefore: rec.factorNow(ST, puzzleOf, s.at) };
 }
+const showStored = (p, s) => showEnd(storedView(p, s));
 /** when a word was found, in active time (the comparison's); the clock's where none is known */
 const activeOf = (e, w) => (e.activeAt && e.activeAt[w] != null ? e.activeAt[w] : e.foundAt[w] ?? 0);
 
@@ -841,13 +843,20 @@ $('bAgain').addEventListener('click', e => { if (endG) { showsBoard(e); openPuzz
 $('bKn').addEventListener('click', e => { const d = $('bKn').dataset.date; if (d) { showsBoard(e); openKopfnuss(d); } });
 $('bDay').addEventListener('click', e => { const d = $('bDay').dataset.date; if (d) { showsBoard(e); openDay(d); } });
 /**
- * Teilen: badges, the day, the time and the hints, no word. On a phone the share sheet (as Backup's file:
- * the chat apps and Kopieren); elsewhere, or where the sheet fails, onto the clipboard.
+ * Teilen: the day, for its puzzle and (once solved) its Kopfnuss the badges, the time and the hints, no
+ * word; the same text from either end screen. On a phone the share sheet (as Backup's file: the chat
+ * apps and Kopieren); elsewhere, or where the sheet fails, onto the clipboard.
  */
 $('bShare').addEventListener('click', () => busy($('bShare'), share));
 async function share() {
 	const e = endG; if (!e || e.replay) return;
-	const text = shareText({ special: e.p.kopfnuss ? '' : SPECIAL(e.date), date: e.date, kopfnuss: !!e.p.kopfnuss, ms: e.final, hints: e.hints, faster: aheadBy(e) >= 1000, hideTime: ST.settings.hideTime, url: shareUrl(document.querySelector('link[rel="canonical"]')?.href, location.href) });
+	// the solve on the screen as it stands there, the day's other one as kept
+	const result = p => {
+		const s = p && ST.solves[p.id];
+		const v = p && p.id === e.p.id ? e : s ? storedView(p, s) : null;
+		return v && { ms: v.final, hints: v.hints, faster: aheadBy(v) >= 1000 };
+	};
+	const text = shareText({ special: SPECIAL(e.date), date: e.date, day: result(DAYS.get(e.date)), kopfnuss: result(KNS.get(e.date)), hideTime: ST.settings.hideTime, url: shareUrl(document.querySelector('link[rel="canonical"]')?.href, location.href) });
 	if (matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function') {
 		try { await navigator.share({ text }); return; } catch (err) {
 			if (err && err.name === 'AbortError') return;	// closed by the player
