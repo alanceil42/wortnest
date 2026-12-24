@@ -1,6 +1,6 @@
 {
 	"name": "wortnest",
-	"version": "2.12",
+	"version": "2.13",
 	"description": "A German word puzzle for every day, after Zanagrams. Runs in the browser.",
 	"license": "GPL-3.0-only",
 	"private": true,

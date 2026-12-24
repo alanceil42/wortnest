@@ -42,6 +42,23 @@ test('the card: play, resume once started, solved once solved', () => {
 	assert.equal(kn.state(k, { b0000000001: {} }, {}), 'play', 'its day\'s solve is not its own');
 });
 
+test('hints: a day\'s game has 3 again on the next day too; one stored without its hint day goes by its start', () => {
+	const G = g.newGame(DAY, { id: 'd1' });
+	assert.equal(g.newHintDay(G, '2026-12-10'), false);
+	g.start(G, 0, '2026-12-10T20:00:00.000Z');
+	for (const t of [1, 2, 3]) g.hint(G, t, () => 0);
+	assert.equal(g.newHintDay(G, '2026-12-10'), false, 'the same day: none come back');
+	assert.equal(g.newHintDay(G, '2026-12-11', 50), true, 'the day turns with the game on the board');
+	assert.deepEqual([G.hints, G.used, g.hintsUsed(G)], [3, 3, 3]);
+	const old = { ...JSON.parse(JSON.stringify(g.snapshot(G, 60))), hints: 0, used: 0, hintDay: null };
+	assert.equal(g.newHintDay(g.restore(old, DAY), '2026-12-10'), false, 'started that day (Berlin)');
+	const back = g.restore(old, DAY);
+	assert.equal(g.newHintDay(back, '2026-12-11'), true);
+	assert.deepEqual([back.hints, back.used], [3, 3]);
+	const late = g.restore({ ...old, startedAt: '2026-12-10T23:30:00.000Z' }, DAY);
+	assert.equal(g.newHintDay(late, '2026-12-11'), false, '00:30 in Berlin is the 11th');
+});
+
 test('hints: a Kopfnuss started with 2 used, reopened the next day, has 3 again; the end counts 2 + the new day\'s', () => {
 	const p = kn.ofDay(day('2026-12-10'));
 	const G = g.newGame(p, { id: 'k1' });
@@ -69,7 +86,7 @@ test('hints: a Kopfnuss started with 2 used, reopened the next day, has 3 again;
 	assert.equal(g.restore({ ...snap, used: -1, hintDay: '11.12.2026' }, p).used, 0, 'junk in storage: none');
 	const d = g.newGame(DAY);
 	assert.equal(d.kopfnuss, false);
-	assert.equal(g.newHintDay(d, '2026-12-11'), false, 'a day\'s board never');
+	assert.equal(g.newHintDay(d, '2026-12-11'), false, 'a day\'s new board: nothing to reset');
 });
 
 /** a solve as the page records it */

@@ -8,9 +8,17 @@ const ERRORS = 'wortnest.errors';
 
 let writable = true;
 
+/**
+ * The state's text as this page last read or wrote it. Every tab holds the whole state and writes
+ * all of it: when storage holds another text, another tab wrote since, and writing over it would
+ * lose what was played there.
+ */
+let seen = null;
+
 export function loadState() {
 	try {
 		const t = localStorage.getItem(KEY);
+		seen = t;
 		return cleanState(t ? JSON.parse(t) : null);
 	} catch {
 		return cleanState(null);
@@ -21,7 +29,9 @@ export function loadState() {
 export function saveState(st) {
 	if (held) return true;
 	try {
-		localStorage.setItem(KEY, JSON.stringify(st));
+		const t = JSON.stringify(st);
+		localStorage.setItem(KEY, t);
+		seen = t;
 		writable = true;
 	} catch {
 		writable = false;
@@ -30,6 +40,27 @@ export function saveState(st) {
 }
 
 export const storageOk = () => writable;
+
+/**
+ * What another tab did to the stored state since this page last read or wrote it.
+ * @returns {null|'changed'|'deleted'} deleted: "Alle Daten löschen" there (its fresh start leaves
+ *   other keys of the page); a storage the browser wiped has none, and this page's state may go back
+ */
+export function foreign() {
+	if (held) return null;
+	try {
+		const t = localStorage.getItem(KEY);
+		if (t === seen) return null;
+		if (t !== null) return 'changed';
+		return keysOf(localStorage, PREFIX).length ? 'deleted' : null;
+	} catch {
+		return null;
+	}
+}
+/** a storage event that says another tab took the state away, or cleared everything */
+export const deletedBy = e => e.newValue === null && (e.key === KEY || e.key === null) && seen !== null && !held;
+/** nothing is written any more: the reload comes next */
+export function holdSaves() { held = true; }
 
 /** for startErrorLog (debug.js): the log kept across reloads */
 export const errorStore = {

@@ -17,7 +17,7 @@ import { shareText, shareUrl } from '../core/share.js';
 import * as gl from '../core/gloss.js';
 import * as kn from '../core/kopfnuss.js';
 import { homeScreenStep, isIPad, holdPageMove } from '../core/platform.js';
-import { loadState, saveState, storageOk, errorStore, deleteAll, undoDelete, afterDelete, forgetDelete } from './store.js';
+import { loadState, saveState, storageOk, errorStore, foreign, deletedBy, holdSaves, deleteAll, undoDelete, afterDelete, forgetDelete } from './store.js';
 import { startIntro } from './intro.js';
 import * as upd from './update.js';
 import { startErrorLog, environment, jsFeatures, layoutFacts, saveFile } from './debug.js';
@@ -69,6 +69,13 @@ let glossFiles = [];
 /** a refused save is told once, and again only after a save worked in between */
 let refusalTold = false;
 function save() {
+	const f = foreign();
+	if (f) {
+		// behind another tab that played on, this page writes nothing: it reads anew when it comes back (sync)
+		if (document.hidden) return;
+		if (f === 'deleted') { startAnew(); return; }
+		ST = rec.joinState(loadState(), ST, G && G.puzzle);
+	}
 	if (saveState(ST)) { refusalTold = false; return; }
 	errorLog.add('storage', 'localStorage refused the save');
 	if (refusalTold) return;
@@ -81,6 +88,35 @@ function persist() {
 	if (G.solved) delete ST.current[G.puzzle];
 	else ST.current[G.puzzle] = g.snapshot(G, now());
 	save();
+}
+/** the data was deleted in another tab: this one starts as on a first visit too, and writes nothing */
+function startAnew() { holdSaves(); location.reload(); }
+/**
+ * This tab comes to the front, or another one saved while both show: what was played there is read
+ * before anything here writes. An open game goes on unless it was solved or played further there.
+ */
+function sync() {
+	const f = foreign();
+	if (f === 'deleted') { startAnew(); return; }
+	if (!f) return;
+	const hid = ST.settings.hideTime;
+	ST = loadState();
+	// an Undo offered here would put back the state from before the other tab's play
+	if (actionFn) { $('toast').hidden = true; endAction(); }
+	showClock();
+	const sw = $('sHide');
+	if (sw) sw.checked = ST.settings.hideTime;
+	if ($('month') && !$('scrim').hidden) drawMonth();
+	if (view === 'end' && endG) {
+		const s = ST.solves[endG.p.id];
+		if (!s) openPuzzle(day);
+		else if (hid !== ST.settings.hideTime) showEnd(endG);
+		else knCard();
+		return;
+	}
+	const c = G && G.startedAt && !G.solved && ST.current[G.puzzle];
+	if (view === 'play' && c && (c.id !== G.id || (Array.isArray(c.events) && c.events.length > G.events.length))) { T = tc.touch(); openPuzzle(day); return; }
+	if (view === 'play') reopen();
 }
 const gameRecord = G => ({ id: G.id, puzzle: G.puzzle, date: G.date, ...(G.kopfnuss ? { kopfnuss: true } : {}), startedAt: G.startedAt, replay: G.replay, solved: G.solved, final: G.final, active: G.active, found: G.found.length, of: Object.keys(G.p.targets).length, bonus: G.bonus, hints: g.hintsUsed(G), events: G.events });
 
@@ -351,7 +387,7 @@ function fitDay() {
 	const put = text => {
 		// a break allowed before the year: under 300 px with large text even "14.12.2026" may be wider
 		// than the header's room, and "Mi 14.12." over "2026" reads better than a cut
-		const parts = text.split(/(?<=\d\d\.\d\d\.)(?=\d{4})/);
+		const m = /^(.*\d\d\.\d\d\.)(\d{4}.*)$/.exec(text), parts = m ? m.slice(1) : [text];
 		el.replaceChildren(...parts.flatMap((t, i) => (i ? [document.createElement('wbr'), t] : [t])));
 	};
 	const texts = dayText.filter((t, i) => t !== dayText[i - 1]);
@@ -382,6 +418,7 @@ function openKopfnuss(date, o) {
 /** a board, a day's or a Kopfnuss: its unfinished game, its first solve's end, or a new game */
 function openPuzzle(p, { fresh = false } = {}) {
 	if (G && G.puzzle !== p.id) leaveGame();
+	if (p.date === TODAY) turned = false;
 	day = p;
 	setDay(boardLabel(p));
 	// a special day's name in the empty word slot ("★ Heiligabend ★", app.css), until a word is traced
@@ -393,7 +430,7 @@ function openPuzzle(p, { fresh = false } = {}) {
 		let back = null;
 		try {
 			back = g.restore(snap, p);
-			// a Kopfnuss on a new day: its hints are back
+			// on a new day its hints are back
 			if (back && g.newHintDay(back, TODAY, now())) ST.current[p.id] = g.snapshot(back, now());
 			if (back) showGame(back);
 		} catch (err) { back = null; errorLog.add('restore', err && err.message); }
@@ -418,6 +455,7 @@ const gameId = () => `${new Date().toISOString().replace(/[:.]/g, '-')}-${Math.r
 
 /** today's puzzle; after the last day of the boards a message instead, the archive still open */
 function openToday() {
+	turned = waits = false;
 	if (DAYS.has(TODAY)) { openDay(TODAY); return; }
 	if (runOut(DAYS, TODAY).state === 'over') {
 		if (G) leaveGame();
@@ -468,8 +506,13 @@ function resume() {
 	if (!G || !G.pausedBy || G.pausedBy === 'solved') return;
 	if (g.resume(G, now())) { persist(); render(); hintBar(); }
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { pause('hidden'); persist(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause('hidden'); persist(); hiddenAt = Date.now(); } else sync(); });
 addEventListener('pagehide', () => persist());
+addEventListener('pageshow', e => { if (e.persisted) sync(); });
+addEventListener('storage', e => {
+	if (deletedBy(e)) startAnew();
+	else if (!document.hidden) sync();
+});
 $('clock').addEventListener('click', () => { if (!G || !G.startedAt || G.solved) return; if (G.pausedBy) resume(); else pause('clock'); });
 $('pausecard').addEventListener('click', e => {
 	if (secondTap(e)) return;
@@ -545,7 +588,8 @@ function finish() {
 	else if (r.res === 'dup') say(r.w, 'Schon gefunden', 'dup');
 	else if (r.res === 'target') {
 		say(r.w, G.found.length === 1 ? 'Guter Anfang!' : r.left === 0 ? 'Gelöst!' : r.w.length >= 8 ? 'Großartig!' : PRAISE[Math.floor(Math.random() * PRAISE.length)], 'good');
-		flash(p, 'ok', () => { see(); render(); });
+		const me = G;	// within the flash another board may come, or none (Beenden)
+		flash(p, 'ok', () => { if (G === me) { see(); render(); } });
 	} else if (r.res === 'bonus') {
 		say(r.w, 'Extrawort (−10 s)', 'bonus'); flash(p, 'bo');
 		if (!ST.settings.hideTime) {
@@ -647,6 +691,7 @@ const plural = (n, one, many) => (n === 1 ? one : many);
 function showEnd(e) {
 	showView('end');
 	endG = e;
+	document.querySelector('.gcard')?.remove();	// the last end screen's word explained
 	setDay(boardLabel(e.p));
 	const hide = ST.settings.hideTime;
 	const on = e.stored && e.at ? (() => { const d = berlinDate(new Date(e.at)); return `am ${longDate(d)}`; })() : '';
@@ -889,10 +934,10 @@ function openSheet(kind, word = '') {
 		<div class="sr" id="monthLive" aria-live="polite"></div>`;
 	} else {
 		h = `<div class="top"><h2 id="sheetTitle">So geht's</h2>${close}</div>
-		<div class="group"><p class="text">Zieh den Finger über verbundene Buchstaben, mindestens 4. Oder tippe sie nacheinander an und den letzten noch einmal zum Abschicken. Jedes gefundene Wort macht Buchstaben und Linien frei, die kein anderes Wort mehr braucht.</p>
+		<div class="group"><p class="text">Zieh den Finger über verbundene Buchstaben, mindestens 4. Oder tippe sie nacheinander an und den letzten noch einmal zum Abschicken. Jedes gefundene Wort macht Buchstaben und Linien frei, die kein anderes Wort mehr braucht. Tippe auf ein gefundenes Wort, um zu lesen, was es bedeutet.</p>
 			<button class="btn" type="button" data-act="example">Probierrätsel noch einmal</button></div>
-		<div class="group"><p class="text">Ein echtes Wort, das nicht gesucht ist, zählt als Extrawort und nimmt 10 Sekunden von der Uhr. Jeden Tag ein Rätsel; verpasste Tage im Archiv (Kalender). Auf die Uhr tippen hält sie an.</p></div>
-		<div class="group"><p class="text">Nach jedem gelösten Tagesrätsel wartet eine Kopfnuss: ein schwereres Rätsel mit einem seltenen Wort, für alle dieselbe, auch im Archiv. Ihre Tipps gibt es jeden Tag neu. Sie zählt für „Gelöst“, nicht für die Serie und nicht für die erwartete Zeit.</p></div>
+		<div class="group"><p class="text">Ein echtes Wort, das nicht gesucht ist, zählt als Extrawort und nimmt 10 Sekunden von der Uhr. Jeden Tag ein Rätsel; verpasste Tage im Archiv (Kalender). Auf die Uhr tippen hält sie an. Du hast 3 Tipps pro Rätsel; an jedem neuen Tag sind es wieder 3.</p></div>
+		<div class="group"><p class="text">Nach jedem gelösten Tagesrätsel wartet eine Kopfnuss: ein schwereres Rätsel mit einem seltenen Wort, für alle dieselbe, auch im Archiv. Sie zählt für „Gelöst“, nicht für die Serie und nicht für die erwartete Zeit.</p></div>
 		<div class="group"><p class="text">Gespeichert wird nur auf diesem Gerät. Einstellungen, Backup sichert deine Lösungen als Datei.</p></div>
 		<div class="group"><p class="text">Wortnest ist eine deutsche Version von <a href="${ORIGINAL}" target="_blank" rel="noopener noreferrer nofollow">Zanagrams</a>, einem englischen Worträtsel von PZL games. Danke für die Idee! Wortnest ist ein Hobbyprojekt und nicht mit PZL games verbunden.</p></div>`;
 	}
@@ -941,10 +986,13 @@ function monthNests() {
 		b.querySelector('.cn').replaceWith(n.el);
 	}
 }
-function showMonth(to, dir) {
-	archMonth = to;
+function drawMonth() {
 	$('month').innerHTML = monthHtml(monthsOf(reached(DAYS, TODAY)));
 	monthNests();
+}
+function showMonth(to, dir) {
+	archMonth = to;
+	drawMonth();
 	// VoiceOver: the new month and what was played in it (#live is behind the sheet, inert)
 	$('monthLive').textContent = `${$('monthTitle').textContent}. ${$('month').querySelector('.note').textContent}`;
 	// the focus stays on the arrow, or goes to the other one at the end of the months
@@ -1093,12 +1141,12 @@ function toast(msg, { warn = false, action = null, drop = null } = {}) {
 	if (action) { const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.dataset.act = 'toast'; b.textContent = action.label; t.append(b); }
 	t.classList.toggle('warn', warn);
 	t.hidden = false;
-	toastT = setTimeout(() => { t.hidden = true; endAction(); }, action ? 8000 : warn ? 6000 : 3000);
+	toastT = setTimeout(() => { t.hidden = true; endAction(); offerUpdate(); }, action ? 8000 : warn ? 6000 : 3000);
 }
 // an offered action ends with the next tap elsewhere
 document.addEventListener('pointerdown', e => {
 	const t = $('toast');
-	if (actionFn && !t.hidden && !t.contains(e.target)) { t.hidden = true; endAction(); }
+	if (actionFn && !t.hidden && !t.contains(e.target)) { t.hidden = true; endAction(); updateSoon(); }
 }, true);
 
 // ---------- a new release ----------
@@ -1116,10 +1164,14 @@ const UPD_TEXT = {
 /** a game runs: started, not solved, on the board. The toast waits for its end */
 const gameRuns = () => view === 'play' && G && G.startedAt && !G.solved;
 function offerUpdate() {
-	if (!updateReady || gameRuns() || view === 'intro' || !$('scrim').hidden) return;
+	// an Undo on offer stays: the release is offered once that toast is gone
+	if (!updateReady || actionFn || gameRuns() || view === 'intro' || !$('scrim').hidden) return;
 	updateReady = false;	// once; ignored, the release takes over at the next start
 	toast('Neue Version da.', { action: { label: 'Neu laden', run: () => { persist(); upd.takeNow(); } } });
 }
+
+/** a moment after an action's toast went, not under the finger that ended it; a toast that followed keeps its time */
+const updateSoon = () => setTimeout(() => { if ($('toast').hidden) offerUpdate(); }, 600);
 
 /** the release changed since the last start (a toast, as any other): "Neue Version geladen."
  * Storage from before this key counts as an older release when something was played on it. */
@@ -1219,7 +1271,7 @@ document.addEventListener('click', e => {
 			if (r !== 'reload') b.disabled = false;
 		}, () => { say(UPD_TEXT.failed); b.disabled = false; });
 	}
-	else if (act === 'toast') { const u = actionFn; actionFn = null; dropFn = null; $('toast').hidden = true; if (u) u(); }
+	else if (act === 'toast') { const u = actionFn; actionFn = null; dropFn = null; $('toast').hidden = true; if (u) u(); updateSoon(); }
 	else if (act === 'delete-all') deleteAllData();
 	else if (act === 'example') {
 		// the example puzzle again; the game stays paused by the menu and goes on afterwards
@@ -1227,6 +1279,9 @@ document.addEventListener('click', e => {
 		// showIntro's view change lets go of the end screen's game: kept here for the way back
 		const was = view, wasEnd = endG, paused = sheetPaused; sheetPaused = false;
 		showIntro(() => {
+			// the day turned meanwhile, or what it covered was solved or ended in another tab
+			if (waits) { openToday(); return; }
+			if (was === 'end' ? wasEnd && !ST.solves[wasEnd.p.id] : G && !G.replay && ST.solves[G.puzzle]) { G = null; openPuzzle(day); return; }
 			if (was === 'end' && wasEnd) { showView('end'); endG = wasEnd; }
 			else if (was === 'over') showView('over');
 			else { showView('play'); draw(); render(); hintBar(); }
@@ -1293,7 +1348,7 @@ async function main() {
 	afterReload(afterDelete());
 	let loaded;
 	const after = new Promise(res => { loaded = res; });	// the page's own loads: puzzles and explanations
-	upd.startUpdates({ ready: () => { updateReady = true; offerUpdate(); }, busy: () => !!gameRuns(), log: m => errorLog.add('update', m), workerError: m => errorLog.add('worker', m), after });
+	upd.startUpdates({ ready: () => { updateReady = true; offerUpdate(); }, busy: () => !!(gameRuns() || actionFn), log: m => errorLog.add('update', m), workerError: m => errorLog.add('worker', m), after });
 	showClock();
 	const config = loadConfig();
 	try {
@@ -1313,23 +1368,38 @@ async function main() {
 	document.addEventListener('visibilitychange', () => {
 		if (document.hidden) return;
 		sizeChanged();
-		newDay();
+		newDay(Date.now() - hiddenAt);
 	});
 	// midnight with the page in front brings no visibilitychange
 	const midnight = () => setTimeout(() => { newDay(); midnight(); }, toMidnight());
 	midnight();
 }
 
+/** away this long, a player comes back to the new day; after a shorter look elsewhere a game goes on */
+const AWAY_MS = 30 * 60000;
+let hiddenAt = Infinity;	// when the page last went behind another (Date's clock: performance.now may stop in sleep)
+let turned = false;	// a new day began, and the page still shows what was on it before
+let waits = false;	// the new day opens once the example puzzle is over
 /**
  * A new day while the page stays open (an app coming back, midnight with the page in front): the
- * new day's board, unless a game runs (it goes on; the next look opens the day). An open sheet
- * stays; the game it paused is left, not resumed when it shuts.
+ * new day's board. A game being played isn't cut off, neither at midnight nor by a short look at
+ * another app: it goes on, with the new day's hints, and the new day opens once the player comes
+ * back after AWAY_MS (the game is kept, in the Archiv). An open sheet stays; the game it paused is
+ * left, not resumed when it shuts.
+ * @param {number} [away] ms the page was hidden, when it comes back
  */
-function newDay() {
-	const t = berlinDate();
-	if (t === TODAY) return;
-	TODAY = t;
-	if (view === 'intro' || (G && G.startedAt && !G.solved && !G.pausedBy)) return;
+function newDay(away = 0) {
+	if (document.hidden) return;	// the look when it comes back sees the day
+	const t = berlinDate(), isNew = t !== TODAY;
+	if (isNew) {
+		TODAY = t; turned = true;
+		archMonth = '';	// the Archiv opens on the new day's month
+		if (G && G.startedAt && g.newHintDay(G, TODAY, now())) { persist(); if (view === 'play') render(); }
+	}
+	if (!turned) return;
+	const playing = G && G.startedAt && !G.solved && (!G.pausedBy || (away > 0 && G.pausedBy === 'hidden'));
+	if (away < AWAY_MS && (!isNew || playing)) return;
+	if (view === 'intro') { waits = true; return; }
 	sheetPaused = false;
 	openToday();
 }
