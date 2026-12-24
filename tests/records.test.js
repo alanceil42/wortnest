@@ -410,3 +410,23 @@ test('factor0 in the backup file: kept, restored; a file without it leaves this 
 	assert.deepEqual(rec.cleanState({ v: 2, factor0: { f: 1.1, n: 3, x: 1 } }).factor0, { f: 1.1, n: 3 });
 });
 
+test('two tabs saved at once: joined, no solve lost, the earlier one kept', () => {
+	const solve = (n, at, ms = 1000) => ({ puzzle: `b000000000${n}`, date: '2026-12-10', at: `2026-12-10T${at}:00.000Z`, ms, found: [] });
+	const game = (n, id, replay = false) => ({ id, puzzle: `b000000000${n}`, startedAt: '2026-12-10T08:00:00.000Z', replay });
+	const st = rec.emptyState(), mine = rec.emptyState();
+	rec.addSolve(st, solve(1, '09:00')); rec.addSolve(st, solve(2, '10:00', 5));
+	rec.addSolve(mine, solve(2, '09:30', 7)); rec.addSolve(mine, solve(3, '11:00'));
+	st.current.b0000000003 = game(3, 'theirs'); st.current.b0000000004 = game(4, 'kept');
+	mine.current.b0000000001 = game(1, 'over'); mine.current.b0000000005 = game(5, 'mine');
+	st.started.b0000000001 = '2026-12-10T08:00:00.000Z'; mine.started.b0000000001 = '2026-12-10T08:30:00.000Z'; mine.started.b0000000003 = '2026-12-10T08:40:00.000Z';
+	st.games = [{ id: 'a' }]; mine.games = [{ id: 'a' }, { id: 'c' }];
+	mine.settings.hideTime = true; mine.intro = '2026-12-09T08:00:00.000Z';
+	const j = rec.joinState(st, mine, 'b0000000005');
+	assert.deepEqual(Object.keys(j.solves).sort(), ['b0000000001', 'b0000000002', 'b0000000003']);
+	assert.equal(j.solves.b0000000002.ms, 7, 'the earlier solve');
+	assert.deepEqual(Object.values(j.current).map(c => c.id).sort(), ['kept', 'mine'], 'a solved puzzle has no open game; this page\'s game goes in');
+	assert.deepEqual({ ...j.started }, { b0000000001: '2026-12-10T08:00:00.000Z', b0000000003: '2026-12-10T08:40:00.000Z' });
+	assert.deepEqual([j.games.map(x => x.id), j.settings.hideTime, j.intro], [['a', 'c'], true, '2026-12-09T08:00:00.000Z']);
+	const over = rec.joinState(rec.cleanState(JSON.parse(JSON.stringify(st))), mine, 'b0000000001');
+	assert.equal(over.current.b0000000001, undefined, 'a first game of a puzzle solved elsewhere is over');
+});

@@ -7,6 +7,20 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.13 - 2026-12-24
+
+- Wortnest open in two tabs: a puzzle solved in one is no longer lost when the other, older one is
+  used again, and data deleted in one doesn't come back from the other.
+- The day's puzzle has its three Tipps back on each new day, as the Kopfnuss does.
+- A tab or app left open overnight with a game in it shows the new day's puzzle when you come back
+  in the morning; the game waits in the Archiv. A short look at another app at midnight no longer
+  ends the game.
+- "So geht's" says that a tap on a found word explains it.
+- Fixed: a word's explanation stayed on the end screen of another day; "Neue Version da." replaced a
+  "Rückgängig" still on offer; the Archiv stayed on December in January while the page was open; the
+  example puzzle left open overnight led back to the old day.
+- iPhones with iOS before 16.4 no longer refuse the page over one line of its code.
+
 ## 2.12 - 2026-12-24
 
 - A Kopfnuss's Tipp picks a word whose first letter leaves few ways to go, so it no longer starts a

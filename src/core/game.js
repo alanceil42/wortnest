@@ -6,6 +6,7 @@
 // that free a few lines of the board, pause, the events it records.
 
 import { isTime, EVENTS_MAX, TIME_MAX } from './records.js';
+import { berlinDate } from './days.js';
 
 /** a line's key, the same both ways */
 export const ek = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
@@ -33,8 +34,8 @@ export function newGame(p, o = {}) {
 		spelt: [],	// targets a hint spelt out to the last letter that are still open
 		pausedBy: null, solved: false, final: 0, active: 0,
 		replay: !!o.replay,
-		// a Kopfnuss (a day's extra board): its hints go back to HINTS on each new day; used keeps
-		// the hints of the days before, hintDay the day of the last reset (YYYY-MM-DD)
+		// the hints go back to HINTS on each new day; used keeps the hints of the days before,
+		// hintDay the day of the last reset (YYYY-MM-DD)
 		kopfnuss: p.kopfnuss === true, used: 0, hintDay: null,
 		events: [],
 	};
@@ -44,14 +45,16 @@ export function newGame(p, o = {}) {
 export const hintsUsed = G => G.used + HINTS - G.hints;
 
 /**
- * A Kopfnuss opened on a day: on a day after its last reset the hints go back to HINTS (the ones
- * used so far stay counted). A day's board, a solved game: nothing.
+ * A game opened on a day, or on the board as the day turns: on a day after its last reset the
+ * hints go back to HINTS (the ones used so far stay counted). A solved game: nothing. A day's game
+ * stored before its hints came back (2.12 and earlier) has no hintDay: the day it was started.
  * @param {string} today YYYY-MM-DD in Berlin
  * @returns {boolean} whether the hints were reset
  */
 export function newHintDay(G, today, now = 0) {
-	if (!G.kopfnuss || G.solved || G.hintDay === today) return false;
-	const reset = G.hintDay !== null && G.hints < HINTS;
+	if (G.solved) return false;
+	const last = G.hintDay ?? (G.startedAt ? berlinDate(new Date(G.startedAt)) : null);
+	const reset = last !== null && last !== today && G.hints < HINTS;
 	if (reset) {
 		G.used += HINTS - G.hints; G.hints = HINTS;
 		G.events.push({ t: Math.round(activeMs(G, now)), ty: 'hints', day: today });
@@ -224,7 +227,7 @@ export function waysOn(vis, i) {
  * Kopfnuss may also miss that number by one line more than the closest word, and takes the word
  * whose first letter leaves the fewest ways to go: a letter with 20 ways on starts a search
  * instead of helping. Among those, one from a word family not started yet. No open target frees a line: any of them. A target spelt out and
- * still open only when no other is open: its letters were all shown once (a Kopfnuss's hints come
+ * still open only when no other is open: its letters were all shown once (the hints come
  * back each day, so one word can be spelt out and the hints go on).
  * @returns {string[]}
  */

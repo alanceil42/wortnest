@@ -37,7 +37,8 @@ game replays exactly (tests/game.test.js replays one).
   biggest part; on a Kopfnuss two more, the first about three, give or take one, and of those the
   word whose first letter leaves the fewest ways to go), from a family nobody has started where it
   can (none frees a line: any open target), and shows its next letter; the next hint goes on with the same word. A word spelt out
-  to its end and still open is picked again only when no other target is open.
+  to its end and still open is picked again only when no other target is open. On each new day an
+  unsolved game has its three hints back; the ones used before still count.
 - **Time**: a new board stays covered until tapped; the tap starts the clock, so there is no
   looking before it runs. Active time runs while the page is in front and not paused. The clock
   shown is active time minus the bonus words. Every event is logged with its active time.
@@ -56,16 +57,16 @@ from the game's event log. So it learns your pace without a server.
 
 ## Days (src/core/days.js)
 
-The day turns at midnight in Berlin; an open page then shows the new day's board unless a game
-runs. The batches in puzzles/index.json follow each other; a
+The day turns at midnight in Berlin; an open page then shows the new day's board. A game being
+played goes on, over a short look at another app too; the new day opens once the player was away
+for half an hour (the game waits in the archive). The batches in puzzles/index.json follow each other; a
 later batch replaces an earlier one's days from its start. The archive holds the days reached.
 Thirty days before the last day of the last batch, a quiet line says new puzzles are coming;
 after it, the page says so instead of a board, and the archive still plays.
 
 Every day carries a **Kopfnuss** ("kn" in its batch entry; src/core/kopfnuss.js): a hard extra
 board with one rare word, the same for everyone. It opens once its day is solved: the card on the
-day's end screen, and a row under the day in the archive. An unsolved one resumes there; its hints
-come back on each new day, and the ones used before still count.
+day's end screen, and a row under the day in the archive. An unsolved one resumes there.
 
 ## What is kept (src/core/records.js, src/ui/store.js)
 
@@ -82,6 +83,11 @@ One object in localStorage, under keys that start with "wortnest.":
                it keeps only what fits its board, and one that can't go on is dropped
     games      the last 120 games' event logs, for the debug report
     settings   hide the time, the backup file's name, the end screen's details
+
+Every tab holds the whole object and writes all of it. So a page reads it anew when it comes to the
+front or when another tab saved (the storage event), before it writes; one that lies behind another
+tab's newer state writes nothing, and two saves at the same moment are joined. Data deleted in one
+tab: the others start anew too.
 
 factor0 is the factor of the days before 1.0's fresh start (2026-12-12), by the clock; the factor
 by active time (2.8) leaves it out, files still carry it.

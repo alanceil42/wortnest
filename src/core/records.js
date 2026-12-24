@@ -215,6 +215,26 @@ export function addSolve(st, solve) {
 	return true;
 }
 
+/**
+ * Two tabs saved at the same moment: the stored state, and on it what this page played since it
+ * last looked. Per puzzle the earlier solve and start win; the game on this page's board and its
+ * settings are the newest.
+ * @param {object} st the stored state, changed in place
+ * @param {object} mine this page's state
+ * @param {string|null} puzzle the puzzle on this page's board
+ */
+export function joinState(st, mine, puzzle) {
+	for (const [k, s] of Object.entries(mine.solves)) if (!st.solves[k] || earlier(s.at, st.solves[k].at)) st.solves[k] = s;
+	for (const [k, v] of Object.entries(mine.started)) if (!st.started[k] || earlier(v, st.started[k])) st.started[k] = v;
+	for (const k of Object.keys(st.current)) if (st.solves[k] && !st.current[k].replay) delete st.current[k];
+	const game = puzzle && mine.current[puzzle];
+	if (game && (game.replay || !st.solves[puzzle])) st.current[puzzle] = game;
+	for (const g of mine.games) if (!st.games.some(x => x.id === g.id)) keepGame(st, g);
+	st.settings = cleanSettings(mine.settings);
+	if (!st.intro) st.intro = mine.intro;
+	return st;
+}
+
 /** a game's record for the debug report (kept, the newest GAMES_MAX) */
 export function keepGame(st, rec) {
 	const i = st.games.findIndex(g => g.id === rec.id);

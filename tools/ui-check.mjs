@@ -5,7 +5,7 @@
 //	node tools/ui-check.mjs
 //	SHOTS=dir             screenshots there (default: wortnest-ui in the system's temp folder, each run anew)
 //	ONLY=looks,play,...   some parts only (looks, play, gloss, intro, runout, storage, offline, dates, kopfnuss, end,
-//	                      a11y, input, nest)
+//	                      tabs, a11y, input, nest)
 //	SLICE=x               with ONLY=one part: one slice of it (looks: 390 820 1180 land ipad grow; gloss: main 402 1280 gutter; nest: main reduce;
 //	                      kopfnuss: first 402-light 402-dark 1280-light 1280-dark; offline: update load start race)
 //	BACKUP=/path.json     also import a real backup and compare, with play; BACKUP_DAY=date
@@ -37,6 +37,13 @@ import * as nestCore from '../src/core/nest.js';
 const REPO = fileURLToPath(new URL('..', import.meta.url));
 const SHOTS = process.env.SHOTS || join(tmpdir(), 'wortnest-ui');	// one folder, not one per run: a temp folder may be memory
 mkdirSync(SHOTS, { recursive: true });
+// every other temp folder of a run lies in one, which the process that made it removes, also when
+// one of its parts was stopped or it is itself
+const TMP = process.env.UI_CHECK_TMP || mkdtempSync(join(tmpdir(), 'wortnest-ui-check-'));
+if (!process.env.UI_CHECK_TMP) {
+	process.on('exit', () => rmSync(TMP, { recursive: true, force: true }));
+	for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => process.exit(1));
+}
 const SLICE = process.env.SLICE || '';
 /** this process runs slice x of its part (all of them without SLICE) */
 const slice = x => !SLICE || SLICE === String(x);
@@ -54,7 +61,7 @@ const PART_TIMEOUT = 1000 * (Number(process.env.PART_TIMEOUT) || 180);
 if (!process.env.ONLY && JOBS > 1) {
 	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['looks', 'grow'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'],
 		['kopfnuss', 'first'], ['kopfnuss', '402-light'], ['kopfnuss', '402-dark'], ['kopfnuss', '1280-light'], ['kopfnuss', '1280-dark'],
-		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['gloss', 'gutter'], ['intro'], ['storage'], ['runout,dates'], ['end'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce']];
+		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['gloss', 'gutter'], ['intro'], ['storage'], ['runout'], ['dates'], ['tabs'], ['end'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce']];
 	const first = ['offline update', 'offline load', 'play', 'gloss main'];
 	const order = groups.map((g, k) => k).sort((a, b) => ((first.indexOf(groups[a].join(' ')) + 1) || 99) - ((first.indexOf(groups[b].join(' ')) + 1) || 99));
 	const outs = groups.map(() => '');
@@ -63,7 +70,7 @@ if (!process.env.ONLY && JOBS > 1) {
 		while (next < order.length) {
 			const k = order[next++], [only, sl] = groups[k], name = `${only}${sl ? ` ${sl}` : ''}`;
 			await new Promise(done => {
-				const c = spawn(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, ONLY: only, SLICE: sl || '', SHOTS, JOBS: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+				const c = spawn(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, ONLY: only, SLICE: sl || '', SHOTS, UI_CHECK_TMP: TMP, JOBS: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
 				// a part that hangs (a browser that never answers) fails instead of holding the run
 				const t = setTimeout(() => { outs[k] += `FAIL ${name}: still running after ${PART_TIMEOUT / 1000} s, stopped\n`; c.kill('SIGKILL'); }, PART_TIMEOUT);
 				c.stdout.on('data', d => { outs[k] += d; });
@@ -263,7 +270,7 @@ async function open(o = {}) {
 	if (process.env.NAVS) page.on('framenavigated', f => { if (f === page.mainFrame()) console.log(`  navigated ${new Date().toISOString()} ${f.url()}`); });
 	await page.clock.install({ time: o.time || at(TODAY) });
 	// a seeded state comes with this checkout's release, so no "Neue Version geladen." covers the shots
-	if (o.state) await page.addInitScript(([s, v]) => { if (!localStorage.getItem('wortnest.state')) { localStorage.setItem('wortnest.state', s); localStorage.setItem('wortnest.release', `${v} dev`); } }, [o.state, VERSION]);
+	if (o.state) await page.addInitScript(([s, v]) => { if (!localStorage.getItem('wortnest.state') && !sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('wortnest.state', s); localStorage.setItem('wortnest.release', `${v} dev`); } }, [o.state, VERSION]);
 	// the root font as iOS would set it (before the page's script runs: readyState "interactive")
 	if (o.root) await page.addInitScript(px => { document.addEventListener('readystatechange', () => { document.documentElement.style.fontSize = `${px}px`; }, { once: true }); }, o.root);
 	if (o.init) await page.addInitScript(o.init);
@@ -272,7 +279,13 @@ async function open(o = {}) {
 	await ready(page);
 	return { ctx, page, errors, reqs, missing };
 }
-const ready = page => page.waitForFunction(() => window.__wortnest && window.__wortnest.view && (window.__wortnest.game() || ['end', 'over', 'intro'].includes(window.__wortnest.view())), null, { timeout: 8000 }).catch(() => {});
+const ready = page => page.waitForFunction(() => window.__wortnest && window.__wortnest.view && (window.__wortnest.game() || ['end', 'over', 'intro'].includes(window.__wortnest.view()) || /^Das erste Rätsel/.test(document.getElementById('msg').textContent)), null, { timeout: 8000 }).catch(() => check(false, 'the page is ready within 8 s'));
+/** the page goes behind another app or tab, and comes back */
+const hide = (page, hidden) => page.evaluate(h => {
+	Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+	Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') });
+	document.dispatchEvent(new Event('visibilitychange'));
+}, hidden);
 const W = page => page.evaluate(() => {
 	const G = window.__wortnest.game();
 	return G && { puzzle: G.puzzle, date: G.date, found: G.found.slice(), bonus: G.bonus.slice(), targets: G.p.targets, bonusList: G.p.bonus, letters: G.p.letters, edges: G.p.edges, hints: G.hints, hintW: G.hintW, hintK: G.hintK, pausedBy: G.pausedBy, solved: G.solved, replay: G.replay, startedAt: G.startedAt, events: G.events };
@@ -821,6 +834,12 @@ if (part('gloss') && slice('main')) {
 	check(await after() === `eFound:${b}` && (await page.$$eval('.gcard', x => x.length)) === 1 && (await page.$$eval('#eFound .sel', x => x.map(e => e.dataset.gloss).join())) === b, 'gloss: another chip moves the card');
 	await page.click(`#eFound [data-gloss="${b}"]`);
 	check(await after() === '' && !(await page.$('#eFound .sel')), 'gloss: a second tap closes it');
+	await page.click(`#eFound [data-gloss="${a}"]`);
+	await page.evaluate(() => document.querySelector('.hdr [data-open="settings"]').click());
+	await page.click('label[for="sHide"]');
+	check(await after() === '' && !(await page.$('#eFound .sel')), 'gloss: the end screen drawn anew (another day, "Zeit ausblenden") has no old explanation');
+	await page.click('label[for="sHide"]');
+	await page.click('[data-close]');
 	if (await page.evaluate(() => document.getElementById('eDet').hidden)) await page.click('#bDetails');
 	const xw = await page.$$eval('#eBonus .xw', x => x.map(e => e.dataset.gloss));
 	if (xw.length) {
@@ -1120,7 +1139,7 @@ if (part('runout')) {
 let BUILDS;	// a folder of this process's own (made at the first build): parts run side by side
 /** a release in a folder of its own; batch: its first batch changed too (a field "build", its sum anew) */
 function build(commit, { batch = false } = {}) {
-	BUILDS ||= mkdtempSync(join(tmpdir(), 'wortnest-builds-'));
+	BUILDS ||= mkdtempSync(join(TMP, 'wortnest-builds-'));
 	const dir = join(BUILDS, commit);
 	for (const f of ['index.html', 'app.css', 'icon.svg', 'manifest.json', 'config.json', 'sw.js', 'icons', 'src', 'puzzles']) cpSync(join(REPO, f), join(dir, f), { recursive: true });
 	for (const f of ['sw.js', 'src/build.js']) writeFileSync(join(dir, f), readFileSync(join(dir, f), 'utf8').replace('$Format:%h$', commit).replace('$Format:%cs$', '2026-11-20'));
@@ -1151,7 +1170,11 @@ async function waiting(page, end = '') {
 	}
 	return false;
 }
-const askUpdate = page => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
+/** WebKit answers an update() at times never: 20 s at most */
+const askUpdate = page => Promise.race([
+	page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())),
+	new Promise((res, no) => { setTimeout(() => no(new Error('update() unanswered after 20 s')), 20000).unref(); }),
+]);
 // ---------- what storage holds or refuses: a stored game that can't go on, a save refused ----------
 if (part('storage')) {
 	const day = DAYS.get(TODAY);
@@ -1207,7 +1230,7 @@ if (part('storage')) {
 	}
 	// files the import refuses: each its warning, storage as before
 	{
-		const dir = mkdtempSync(join(tmpdir(), 'wortnest-import-'));
+		const dir = mkdtempSync(join(TMP, 'wortnest-import-'));
 		const { ctx, page, errors } = await open({ state: stateWith([TODAY]) });
 		const one = Object.values(JSON.parse(stateWith([TODAY])).solves)[0];
 		const many = Array.from({ length: rec.ENTRIES_MAX }, (_, k) => ({ ...one, puzzle: `b${k.toString(16).padStart(10, '0')}` }));
@@ -1234,7 +1257,7 @@ if (part('storage')) {
 	// an import whose file has a solve of the board being played: that solve's end screen, as on the
 	// device that solved it; Undo brings the game back as it was
 	{
-		const dir = mkdtempSync(join(tmpdir(), 'wortnest-import-'));
+		const dir = mkdtempSync(join(TMP, 'wortnest-import-'));
 		const file = JSON.parse(stateWith([TODAY]));
 		Object.values(file.solves)[0].ms = 99000;
 		writeFileSync(join(dir, 'b.json'), JSON.stringify(rec.backupJson(file)));
@@ -1312,7 +1335,7 @@ if (part('offline') && slice('update')) {
 	{
 		// a first visit downloads each file once: the worker registers after the page's own loads (the
 		// explanations too) and asks with no-cache, so what the page has comes back as a 304
-		const dir = mkdtempSync(join(tmpdir(), 'wortnest-profile-'));
+		const dir = mkdtempSync(join(TMP, 'wortnest-profile-'));
 		served.clear();
 		const { ctx, page } = await open({ profile: dir, ctx: { isMobile: true, hasTouch: true }, state: stateWith() });
 		await swReady(page);
@@ -1715,12 +1738,116 @@ if (part('offline') && slice('start')) {
 		check(!errors.length, 'sheet: … no errors', errors.join(' | '));
 		await ctx.close();
 	}
+	{
+		// "Beenden" offers its Undo for 8 s: a release that comes meanwhile waits for them
+		ROOT = build('aaaa111');
+		const { ctx, page, errors } = await open({ ...T, state: stateWith([TODAY]) });
+		await swReady(page);
+		await page.mouse.click(5, 300);
+		await page.clock.runFor(5000);
+		await page.click('#bAgain'); await page.clock.runFor(600);
+		await page.click('#pausecard'); await page.clock.runFor(600);
+		ROOT = build('bbbb222');
+		await page.click('#bStop');
+		await askUpdate(page);
+		check(await waiting(page), 'undo: a new release waits while "Rückgängig" is on offer');
+		await page.waitForTimeout(500);
+		const during = await txt(page, '#toast');
+		await page.clock.runFor(8000);
+		check(during.includes('Rückgängig') && await vis(page, '#toast') && (await txt(page, '#toast')).includes('Neue Version da.'), 'undo: "Rückgängig" stays its 8 s, then "Neue Version da."', `${during}, then ${await txt(page, '#toast')}`);
+		check(!errors.length, 'undo: … no errors', errors.join(' | '));
+		await ctx.close();
+	}
 	ROOT = REPO;
+}
+
+// ---------- the game open in two tabs: each holds the whole state, none writes over the other's ----------
+if (part('tabs')) {
+	const YDAY = addDays(TODAY, -1), id = DAYS.get(TODAY).id;
+	const stored = page => page.evaluate(() => { const s = JSON.parse(localStorage.getItem('wortnest.state') || 'null'); return s && { solves: Object.values(s.solves).map(x => x.date).sort().join(), current: Object.values(s.current).map(x => `${x.date}:${x.found.length}`).join(), hide: s.settings.hideTime }; });
+	/** a tab that was open first and lies behind, and a second one in front, some minutes later */
+	const two = async (before = async () => {}) => {
+		const a = await open({ state: stateWith([YDAY]) });
+		await before(a.page);
+		await hide(a.page, true);
+		const b = await a.ctx.newPage();
+		b.on('pageerror', e => a.errors.push(e.message));
+		await b.clock.install({ time: new Date(at(TODAY).getTime() + 5 * 60000) });
+		await b.goto(BASE); await ready(b);
+		return { ...a, b };
+	};
+	const start = async p => { await p.click('#pausecard'); await p.clock.runFor(600); };
+	const find = async (p, n) => { const st = await W(p); for (const w of Object.keys(st.targets).filter(w => !st.found.includes(w)).slice(0, n)) await drag(p, st.targets[w].paths[0]); };
+	{
+		const { ctx, page: a, b, errors } = await two();
+		await start(b); await find(b, 99); await b.clock.runFor(1500);
+		await hide(b, true); await hide(a, false);
+		check(await view(a) === 'end', 'tabs: solved in the other tab: this one shows its end screen when it comes back');
+		await a.click('#bAgain'); await a.clock.runFor(600); await start(a);
+		check((await stored(a)).solves === `${YDAY},${TODAY}`, 'tabs: … and playing on here keeps that solve', JSON.stringify(await stored(a)));
+		check(!errors.length, 'tabs: … no errors', errors.join(' | '));
+		await ctx.close();
+	}
+	{
+		// the same game goes on in the other tab; the old tab closed from behind writes nothing
+		const { ctx, page: a, b, errors } = await two(async p => { await start(p); await find(p, 2); });
+		check((await W(b)).found.length === 2, 'tabs: a second tab goes on with the game as the first left it');
+		await start(b); await find(b, 2);
+		await a.evaluate(() => dispatchEvent(new Event('pagehide')));
+		check((await stored(b)).current === `${TODAY}:4`, 'tabs: the older tab shut from behind keeps the newer one\'s words', JSON.stringify(await stored(b)));
+		await b.click('.hdr [data-open="settings"]'); await b.click('label[for="sHide"]');
+		await hide(b, true); await hide(a, false);
+		const s = await W(a);
+		check(s.puzzle === id && s.found.length === 4 && s.pausedBy && !(await vis(a, '#ctime')), 'tabs: … come back to, it goes on from there, with the setting changed there', JSON.stringify([s.found.length, s.pausedBy]));
+		check(!errors.length, 'tabs: … no errors', errors.join(' | '));
+		await ctx.close();
+	}
+	{
+		// both in front, side by side: what one saves the other reads at once
+		const { ctx, page: a, b, errors } = await two();
+		await hide(a, false);
+		await start(b); await find(b, 99); await b.clock.runFor(1500);
+		const until = Date.now() + 5000;
+		while (await view(a) !== 'end' && Date.now() < until) await a.waitForTimeout(100);
+		check(await view(a) === 'end', 'tabs: two windows side by side: solved in one, the other shows it');
+		check(!errors.length, 'tabs: … no errors', errors.join(' | '));
+		await ctx.close();
+	}
+	{
+		const { ctx, page: a, b, errors } = await two(async p => { await start(p); await find(p, 1); });
+		await b.click('.hdr [data-open="settings"]');
+		await Promise.all([b.waitForEvent('load'), b.click('[data-act="delete-all"]')]);
+		await ready(b);
+		await a.waitForTimeout(500);
+		await hide(a, false).catch(() => {}); await ready(a); await hide(a, true);
+		check(await view(a) === 'intro' && !((await stored(a)) || { solves: '' }).solves && !((await stored(a)) || { current: '' }).current, 'tabs: "Alle Daten löschen" in one tab: the other starts anew too, nothing comes back', JSON.stringify([await view(a), await stored(a)]));
+		await Promise.all([b.waitForEvent('load'), b.click('#toast [data-act="toast"]')]);
+		await ready(b);
+		check((await stored(b)).solves === YDAY && (await stored(b)).current === `${TODAY}:1`, 'tabs: … its Undo brings all back', JSON.stringify(await stored(b)));
+		await ctx.close();
+		check(!errors.length, 'tabs: … no errors', errors.join(' | '));
+	}
 }
 
 // ---------- the end screen's edges: Teilen with no share sheet and no clipboard, the example from
 // the end, the page in another site's frame ----------
 if (part('end')) {
+	{
+		// "Beenden" while a found word still flashes (0.45 s): the board is gone when the flash ends
+		const { ctx, page, errors } = await open({ state: stateWith([TODAY]) });
+		await page.click('#bAgain'); await page.clock.runFor(600);
+		await page.click('#pausecard'); await page.clock.runFor(600);
+		await page.clock.pauseAt(new Date(at(TODAY).getTime() + 60000));
+		const path = Object.values((await W(page)).targets)[0].paths[0];
+		const [x0, y0] = await xy(page, path[0]);
+		await page.mouse.move(x0, y0); await page.mouse.down();
+		for (const i of path.slice(1)) { const [x, y] = await xy(page, i); await page.mouse.move(x, y, { steps: 4 }); }
+		await page.mouse.up();
+		await page.click('#bStop');
+		await page.clock.runFor(1000).catch(e => errors.push(e.message));
+		check(await view(page) === 'end' && !errors.length, 'end: "Beenden" right after a found word: the end screen, no error', errors.join(' | '));
+		await ctx.close();
+	}
 	{
 		const { ctx, page, errors } = await open({ state: stateWith([TODAY]) });
 		check(await view(page) === 'end', 'end: today solved, its end screen');
@@ -2019,6 +2146,47 @@ if (part('dates')) {
 		const AFTER = addDays(NEXT, 1);
 		const t = { today: await page.evaluate(() => window.__wortnest.today()), date: ((await W(page)) || {}).date, started: !!((await W(page)) || {}).startedAt, card: await vis(page, '#pausecard'), kept: await page.evaluate(id => !!window.__wortnest.state().current[id], DAYS.get(NEXT).id) };
 		check(t.today === AFTER && t.date === AFTER && !t.started && t.card && t.kept, 'dates: midnight with a sheet over a paused game: shut, the new day\'s board waits for its start, the old game kept', JSON.stringify(t));
+		check(!errors.length, 'dates: … no errors', errors.join(' | '));
+		await ctx.close();
+	}
+	{
+		// a game over midnight: its hints are back; a short look at another app doesn't end it; in the
+		// morning the new day's board, the game kept
+		const { ctx, page, errors } = await open({ time: new Date(`${TODAY}T22:50:00Z`), state: stateWith([YDAY]) });
+		const now = async () => ({ today: await page.evaluate(() => window.__wortnest.today()), date: ((await W(page)) || {}).date, hints: ((await W(page)) || {}).hints });
+		const away = async ms => { await hide(page, true); await page.clock.fastForward(ms); await hide(page, false); };
+		await page.click('#pausecard');
+		await page.clock.runFor(600);
+		await page.click('#bHint'); await page.clock.runFor(1100); await page.click('#bHint');
+		const h0 = await now();
+		await page.clock.runFor(5 * 60000);
+		await away(7 * 60000);	// 23:55 to 00:02
+		const h1 = await now();
+		check(h0.hints === 1 && h1.today === NEXT && h1.date === TODAY && h1.hints === 3, 'dates: a short look at another app over midnight: the game goes on, its three hints back', JSON.stringify([h0, h1]));
+		await page.click('#pausecard'); await page.clock.runFor(60000);
+		await away(60000);
+		check((await now()).date === TODAY, 'dates: … another look after midnight: still the game');
+		await page.click('#pausecard'); await page.clock.runFor(1000);
+		await away(8 * 3600000);
+		const h2 = await now();
+		check(h2.date === NEXT && h2.hints === 3 && await page.evaluate(id => !!window.__wortnest.state().current[id], DAYS.get(TODAY).id), 'dates: … back in the morning: the new day\'s board, the game kept', JSON.stringify(h2));
+		check(!errors.length, 'dates: … no errors', errors.join(' | '));
+		await ctx.close();
+	}
+	{
+		// the example puzzle left open overnight; the Archiv after New Year, the page never closed
+		const { ctx, page, errors } = await open({ time: new Date('2026-12-30T21:00:00Z'), state: stateWith() });
+		await page.click('.hdr [data-open="help"]');
+		check(/Tippe auf ein gefundenes Wort/.test(await txt(page, '#sheet')) && /3 Tipps pro Rätsel/.test(await txt(page, '#sheet')), 'help: "So geht\'s" says that a found word explains itself, and when the Tipps come back');
+		await page.click('[data-act="example"]');
+		await hide(page, true); await page.clock.fastForward(10 * 3600000); await hide(page, false);
+		await page.click('#bSkip');
+		check(await txt(page, '#day') === headLine('2026-12-31', false, false).replace(' · Archiv', ''), 'dates: the example left open overnight: the new day after it', await txt(page, '#day'));
+		const month = async () => { await page.click('.gbar [data-open="archive"]'); const t = await txt(page, '#monthTitle'); await page.click('[data-close]'); return t; };
+		const m = [await month()];
+		await hide(page, true); await page.clock.fastForward(24 * 3600000); await hide(page, false);
+		m.push(await month());
+		check(m.join() === 'Dezember 2026,Januar 2027', 'dates: after New Year the Archiv opens on January', m.join());
 		check(!errors.length, 'dates: … no errors', errors.join(' | '));
 		await ctx.close();
 	}

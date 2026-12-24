@@ -101,3 +101,8 @@ test('findable: no noindex; the tab says the name, description and link preview 
 	assert.match(img, /^https:\/\/alanceil42\.github\.io\/wortnest\//);
 	assert.ok(statSync(join(root, img.replace(/^.*\/wortnest\//, ''))).isFile(), 'the preview image is in the site');
 });
+
+test('no lookbehind in a regular expression: Safari before 16.4 refuses the whole file', () => {
+	const files = readdirSync(join(root, 'src'), { recursive: true }).filter(f => f.endsWith('.js')).map(f => join('src', f));
+	for (const f of [...files, 'sw.js']) assert.ok(!/\(\?<[=!]/.test(readFileSync(join(root, f), 'utf8')), f);
+});
