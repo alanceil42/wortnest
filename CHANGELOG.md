@@ -7,6 +7,12 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.15 - 2026-12-25
+
+- The puzzles of holidays and other special days are easier from 2026-12-26: no more lines on the
+  board than on any other day, and about as much time to solve. They hold fewer of the day's
+  words for it. Three of their Kopfnüsse have a new board.
+
 ## 2.14 - 2026-12-24
 
 - A word can come in pieces, drawn and tapped in any mix: lift the finger in the middle and the
