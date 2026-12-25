@@ -77,9 +77,9 @@ html { font-size: 106.25%; -webkit-text-size-adjust: 100%; touch-action: manipul
 html, body { margin: 0; }
 /* no spring while the page fits the screen (html.fits, set by app.js, which also holds the finger:
    the Home Screen app doesn't read this); a page taller than the screen springs as usual. A sheet
-   or the word table at its end doesn't hand the pull on to the page */
+   at its end doesn't hand the pull on to the page */
 html.fits { overscroll-behavior: none; }
-.sheet, #eWords { overscroll-behavior: contain; }
+.sheet { overscroll-behavior: contain; }
 body {
 	background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: calc(16 * var(--t)); line-height: 1.4;
 	-webkit-tap-highlight-color: transparent; overscroll-behavior: none;
@@ -120,7 +120,6 @@ svg.i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); stroke: current
 	/* the sheets and the end screen: long words hyphenated or broken, rows wrap, so nothing sticks out */
 	.sheet, #end { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
 	#end .btn { min-width: 0; }
-	.seg { flex-wrap: wrap; }
 }
 .mark svg { width: 73%; height: 73%; }
 .mark line { stroke: var(--accent-text); stroke-width: 2.4; stroke-linecap: round; opacity: .75; }
@@ -329,9 +328,9 @@ svg.nest .hit { fill: transparent; stroke: none; cursor: pointer; }
 .chip.b { background: color-mix(in srgb, var(--bonus) 18%, transparent); color: var(--bonus-text); }
 /* found words are buttons (a tap explains them): the look stays, the hit area is at least 36 px
    high; neighbours' areas overlap in the 6 px gap, the nearer chip's own box wins */
-.chip, .wl .xw { position: relative; }
-.chip::after, .wl .xw::after { content: ''; position: absolute; inset: -6px -3px; }
-.chip.sel, .wl .xw.sel { box-shadow: 0 0 0 2px var(--accent); }
+.chip { position: relative; }
+.chip::after { content: ''; position: absolute; inset: -6px -3px; }
+.chip.sel { box-shadow: 0 0 0 2px var(--accent); }
 /* a Kopfnuss's rare word: outlined inside (the ring outside is the open explanation's) */
 .chip.rare { background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
 .chip.rare.sel { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 2px var(--accent); }
@@ -390,53 +389,51 @@ input[type="text"] { font: inherit; font-size: max(16px, calc(16 * var(--t))); h
 .foot { margin-top: calc(18 * var(--k)); }
 #play:not([hidden]) ~ .foot { margin-top: calc(8 * var(--k)); }	/* on the screen at the start, also above Safari's bar */
 
-/* end screen, variant A: time, three tiles, the words; the rest behind Details */
-#end { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+/* end screen: time, three tiles, the nest, the Kopfnuss; the words. No scroll anchoring: app.js keeps
+   the tapped word in place itself (pick) */
+#end { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; overflow-anchor: none; }
 #end h3 { font-size: calc(13 * var(--t)); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
 .hero { text-align: center; display: flex; flex-direction: column; gap: 4px; }
 .hero .t { font-size: calc(56 * var(--t)); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; }
 .hero .t:empty, .hero .s:empty { display: none; }
 .hero .s { color: var(--muted); }
-.hero .s b.f { color: var(--good-text); } .hero .s b.l { color: var(--bonus-text); }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .st { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; }
 .st .v { font-size: calc(22 * var(--t)); font-weight: 800; font-variant-numeric: tabular-nums; }
 .st .k { font-size: calc(12 * var(--t)); color: var(--muted); -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
-.dtog { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-weight: 600; min-height: calc(44 * var(--k)); }
-.dtog svg.i { transition: transform .2s; }
-.dtog.open svg.i { transform: rotate(180deg); }
-.det { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 18px; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
-.row h3 { margin: 0 !important; }
-.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 2px; gap: 2px; }
-.seg button { padding: 6px 10px; border-radius: 8px; font-size: calc(14 * var(--t)); color: var(--muted); }
-.seg button.sel { background: var(--accent); color: var(--accent-text); font-weight: 600; }
-/* the table of times grows only to 1.25 times (five columns on 390 px), and scrolls by itself before the page would */
-#eWords { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: min(calc(16 * var(--t)), 20px); }
-th { font-size: calc(12 * var(--t)); color: var(--muted); font-weight: 600; text-align: right; padding: 4px 6px; }
-th:nth-child(2), td:nth-child(2) { text-align: left; }
-td { padding: 7px 5px; text-align: right; border-top: 1px solid var(--line); }
-td.w { font-weight: 700; letter-spacing: .04em; }
-td.n { color: var(--muted); width: 1.5em; }
-.fast { color: var(--good-text); } .slow { color: var(--bonus-text); }
-.tl { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-.tlrow { display: grid; grid-template-columns: 7.5em 1fr; align-items: center; gap: 8px; font-size: calc(13 * var(--t)); }
-.tlrow .w { font-weight: 700; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.track { position: relative; height: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-.track .e { position: absolute; top: 1px; width: 3px; height: 12px; background: var(--muted); border-radius: 2px; }
-.track .y { position: absolute; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-left: -5px; }
-.track .y.slow { background: var(--bonus); }
-.track .bar { position: absolute; top: 6px; height: 2px; background: color-mix(in srgb, var(--ink) 25%, transparent); }
-.axis { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; font-size: calc(11 * var(--t)); color: var(--muted); margin-top: 4px; }
-.axis div:last-child { display: flex; justify-content: space-between; }
-.legend { font-size: calc(12 * var(--t)); color: var(--muted); display: flex; gap: 14px; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-right: 4px; vertical-align: -1px; }
-.legend i.e { width: 3px; border-radius: 2px; background: var(--muted); }
-#eBonus .wl { justify-content: flex-start; }
-.wl .xw { font-size: calc(13 * var(--t)); font-weight: 700; letter-spacing: .04em; padding: 3px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
-.wl .xw.b { color: var(--bonus-text); border-color: transparent; background: color-mix(in srgb, var(--bonus) 18%, transparent); }
-#eDet .note { margin-top: 6px; }
+/* the words: the line of the time played with a dot per word, the chips in the order found, three
+   notable ones, the missed ones */
+#end section > h2 { margin: 0; font-size: calc(18 * var(--t)); font-weight: 700; }
+#end section > .wl, .scards { margin-top: 8px; }
+.nb { white-space: nowrap; }
+.cmp { text-align: center; }
+/* a line of text, as high as a finger */
+.cmp button { min-height: calc(44 * var(--k)); color: var(--muted); font-variant-numeric: tabular-nums; }
+.cmp b.f { color: var(--good-text); } .cmp b.l { color: var(--bonus-text); }
+.cmp .note { padding-bottom: 8px; }
+.tl { margin-top: 4px; }
+.dts { position: relative; height: 28px; margin: 0 9px; }	/* room for half a picked dot at both ends */
+.dts::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 2px; background: var(--line); }
+.dts i { position: absolute; top: 8px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 1px solid var(--bg); background: var(--good); }
+.dts i.b { background: var(--bonus); }
+.dts i.sel { top: 5px; width: 18px; height: 18px; margin-left: -9px; background: var(--accent); z-index: 1; }
+.ends { display: flex; justify-content: space-between; font-size: calc(12 * var(--t)); color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+#end .wl { gap: 8px; }
+#end .chip { font-size: min(calc(14 * var(--t)), 6vw); padding: 5px 9px; min-height: 32px; }
+#end .chip::after { inset: -6px -4px; }
+#end .chip.miss { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+#end .chip.miss.sel { box-shadow: 0 0 0 2px var(--accent); }
+#eExtra { justify-content: flex-start; }
+.scards { display: flex; flex-direction: column; gap: 8px; }
+/* the time beside the words, under them where a long word needs the line */
+.scard { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.scard.sel { box-shadow: 0 0 0 2px var(--accent); }
+.scard .sl { flex: 1 1 6em; min-width: min-content; }
+.scard .sl > span { display: block; }
+.scard .sk { font-size: calc(13 * var(--t)); color: var(--muted); }
+.scard .wd { font-size: min(calc(16 * var(--t)), 6.4vw); font-weight: 700; letter-spacing: .03em; }
+.scard .sv { font-size: calc(22 * var(--t)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.when { margin: 0 0 6px; font-size: calc(15 * var(--t)); }
 
 /* word explanations: in the sheet (play) and the card under the chips (after the solve); the
    text is selectable (Look Up), chips and board are not */
@@ -476,11 +473,11 @@ td.n { color: var(--muted); width: 1.5em; }
 .toast .btn { min-height: calc(36 * var(--k)); background: transparent; color: inherit; border-color: currentColor; flex: none; }
 
 /* pressed: last, over each one's own background */
-.chip:active, .wl .xw:active, .dtog:active, .seg button:active, .pausecard:active { background: var(--accent-soft); }
+.chip:active, .scard:active, .pausecard:active { background: var(--accent-soft); }
 
 /* reading text grows on to 2 times (--t2): the sheets' content, cards, explanations, the end
    screen's notes; the header, the game bar, the board and the end screen's figures stay at 1.6 */
-.sheet > *, .card, .kcard, .rarecard, .gcard, #end .note, #eCmp { --t: var(--t2); }
+.sheet > *, .card, .kcard, .rarecard, .gcard, #end .note, .cmp { --t: var(--t2); }
 :where(.sheet > *, .card, .kcard, .rarecard, .gcard) { font-size: calc(16 * var(--t)); }
 /* the Archiv's month: a nest per day, a tile behind the solved ones */
 .month { display: flex; flex-direction: column; gap: 10px; }
@@ -505,7 +502,7 @@ td.n { color: var(--muted); width: 1.5em; }
 .enest svg.nest { width: 200px; max-width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
-	.tile, .sw input, .sw input::after, .word, .dtog svg.i { transition: none; }
+	.tile, .sw input, .sw input::after, .word { transition: none; }
 	svg.board.turn { animation: none; }
 	/* a freed line only fades; the bird stays put, new sticks just appear */
 	.ln { transition: opacity .35s; }

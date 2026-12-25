@@ -57,8 +57,8 @@ letter, unless it goes more than 3 letters past the found word (a compound: open
 again). The expected time is the sum, times your factor: the geometric mean of active time /
 formula over your last ten first solves, taken anew from each solve's active time and board, so a
 new formula starts from the same solves. Active time, not the clock: a bonus word takes 10 s off
-the clock but no search, so the end screen compares active times too ("Spielzeit"), each word's
-from the game's event log. So it learns your pace without a server.
+the clock but no search, so the end screen compares active times too ("Spielzeit") and puts each
+word found, bonus words too, on a line of it (src/core/recap.js), from the game's event log. So it learns your pace without a server.
 
 ## Days (src/core/days.js)
 
@@ -87,7 +87,7 @@ One object in localStorage, under keys that start with "wortnest.":
     current    a snapshot of each unsolved game, so a reload resumes it (paused); read back,
                it keeps only what fits its board, and one that can't go on is dropped
     games      the last 120 games' event logs, for the debug report
-    settings   hide the time, the backup file's name, the end screen's details
+    settings   hide the time, the backup file's name
 
 Every tab holds the whole object and writes all of it. So a page reads it anew when it comes to the
 front or when another tab saved (the storage event), before it writes; one that lies behind another

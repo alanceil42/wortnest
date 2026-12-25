@@ -9,6 +9,7 @@ import * as g from '../core/game.js';
 import * as tc from '../core/touch.js';
 import { paleTrace, goingOn } from '../core/pale.js';
 import { expected, ratios, fmt, fmtClock, FORMULA } from '../core/timing.js';
+import { foundWords, notable, solveTimes } from '../core/recap.js';
 import { berlinDate, toMidnight, dayMap, reached, streak, shortDay, dayMonth, runOut, longDate, localDate, monthGrid, monthsOf, spokenDay } from '../core/days.js';
 import * as nest from '../core/nest.js';
 import { createNest } from './nest.js';
@@ -283,7 +284,7 @@ function chip(w, cls) {
 	b.type = 'button'; b.className = `chip ${cls}`; b.dataset.gloss = w; b.textContent = w;
 	return b;
 }
-const chipHtml = (w, cls) => `<button type="button" class="${cls}" data-gloss="${esc(w)}">${esc(w)}</button>`;
+const chipHtml = (w, cls, label = '') => `<button type="button" class="${cls}" data-gloss="${esc(w)}"${label ? ` aria-label="${esc(label)}"` : ''}>${esc(w)}</button>`;
 
 function showClock() {
 	const c = $('clock'), hide = ST.settings.hideTime;
@@ -666,7 +667,7 @@ $('bRotate').addEventListener('click', () => {
 	g.rotated(G, rot, now()); persist();
 });
 
-// ---------- solved: the end screen (0.2: variant A with Details) ----------
+// ---------- solved: the end screen ----------
 function solved() {
 	const done = G;
 	const pre = rec.factorNow(ST, puzzleOf), first = !done.replay && !ST.solves[done.puzzle];
@@ -694,23 +695,16 @@ function solved() {
 const solveView = G => ({ p: G.p, date: G.date, found: G.found, foundAt: G.foundAt, activeAt: g.activeAt(G.events), bonus: G.bonus, hints: g.hintsUsed(G), tries: G.tries, final: G.final, active: G.active, replay: G.replay });
 /** a kept first solve as the end screen shows it */
 function storedView(p, s) {
-	// the factor from the solves before this one, by today's formula (the kept factorBefore may be an older formula's);
-	// a solve from before 2.8 has no activeAt: its game's event log has it while the game is kept
-	const game = ST.games.find(x => x.puzzle === s.puzzle && x.solved && !x.replay);
-	const activeAt = s.activeAt || (game ? g.activeAt(game.events) : null);
+	// the factor from the solves before this one, by today's formula (the kept factorBefore may be an older formula's)
+	const activeAt = solveTimes(s, ST.games, g.activeAt);
 	return { p, date: p.date, found: s.found, foundAt: s.foundAt, activeAt, bonus: s.bonus || [], hints: s.hints || 0, tries: s.tries || 0, final: s.ms, active: s.active ?? s.ms, stored: true, at: s.at, factorBefore: rec.factorNow(ST, puzzleOf, s.at) };
 }
 const showStored = (p, s) => showEnd(storedView(p, s));
-/** when a word was found, in active time (the comparison's); the clock's where none is known */
-const activeOf = (e, w) => (e.activeAt && e.activeAt[w] != null ? e.activeAt[w] : e.foundAt[w] ?? 0);
-
-let endView = 'table';
 const endNest = createNest('end');
 const plural = (n, one, many) => (n === 1 ? one : many);
 function showEnd(e) {
 	showView('end');
 	endG = e;
-	document.querySelector('.gcard')?.remove();	// the last end screen's word explained
 	setDay(boardLabel(e.p));
 	const hide = ST.settings.hideTime;
 	const on = e.stored && e.at ? (() => { const d = berlinDate(new Date(e.at)); return `am ${longDate(d)}`; })() : '';
@@ -727,16 +721,13 @@ function showEnd(e) {
 	if (!$('eNest').firstChild) $('eNest').append(endNest.el);
 	endNest.set(keptNest(e.p, { progress: 1, bird: 'home' }), { hatch: !!e.hatch, arrive: !!e.arrive });
 	e.hatch = e.arrive = false;	// once: the end screen drawn again (a setting changed) shows them at rest
-	const rare = e.p.kopfnuss ? e.p.rare : '';
-	$('eFound').innerHTML = e.found.map(w => chipHtml(w, w === rare ? 'chip rare' : 'chip')).join('') + e.bonus.map(w => chipHtml(w, 'chip b')).join('');
-	rareCard(rare);
-	if (rare) { const c = $('eFound').querySelector('.chip.rare'); if (c) c.classList.add('sel'); }
 	$('bShare').hidden = !!e.replay;	// a replay's time doesn't count: the line is the first solve's
 	knCard();
 	const ro = runOut(DAYS, TODAY);
 	$('eSoon').hidden = ro.state !== 'soon';
 	$('eSoon').textContent = ro.state === 'soon' ? soonText(ro) : '';
-	details();
+	endWords();
+	$('eNote').hidden = !e.replay;
 	scrollTo(0, 0);
 }
 /**
@@ -756,7 +747,7 @@ function knCard() {
 	$('bKn').textContent = s ? 'Ansehen' : o.state === 'resume' ? 'Weiterspielen' : 'Kopfnuss spielen';
 	$('bKn').dataset.date = e.date;
 }
-/** a Kopfnuss's rare word: its meaning under the chips, open */
+/** a Kopfnuss's rare word: its meaning under the chips, open at first */
 function rareCard(w) {
 	const c = $('eRare');
 	c.hidden = !w;
@@ -765,80 +756,104 @@ function rareCard(w) {
 	// the word as the dictionary writes it; a Wikipedia lead of another article's: the word itself
 	const e0 = r.state === 'ok' ? r.entries[0] : null;
 	const head = e0 && !(e0.src === 'Wikipedia' && gl.key(e0.lemma) !== gl.key(w)) ? e0.lemma : w;
-	c.innerHTML = `<h3>Seltenes Wort</h3><div class="rw">${esc(head)}</div>${glossHtml(w)}`;
+	const when = whenText([w]);
+	c.innerHTML = `<h3>Seltenes Wort</h3><div class="rw">${esc(head)}</div>${when ? `<p class="when">${when}</p>` : ''}${glossHtml(w)}`;
 }
 const soonText = ro => `Neue Rätsel kommen bald. Die jetzigen reichen bis zum ${longDate(ro.last)}.`;
 /** ms a solve was faster than expected (below 0: slower), by active time: a bonus word's 10 s off
  * the clock is no faster search. Under a second either way counts as on time */
 const aheadBy = e => expected(e.p, (e.factorBefore || { f: 1 }).f).total - (e.active ?? e.final);
-/** behind "Details", remembered open or shut: expected times, the table or timeline, Extrawörter, the counts */
-function details() {
-	const e = endG; if (!e) return;
-	const open = ST.settings.details, hide = ST.settings.hideTime;
-	$('bDetails').setAttribute('aria-expanded', String(open));
-	$('bDetails').classList.toggle('open', open);
-	$('eDet').hidden = !open;
-	if (!open) return;
-	const fb = e.factorBefore || { f: 1, n: 0 };
-	const ex = expected(e.p, fb.f);
-	// where bonus words made the clock differ from the active time, the time compared stands first
-	const active = e.active ?? e.final;
-	const diff = -aheadBy(e);
-	$('eCmp').innerHTML = hide ? '' : `${active !== e.final ? `Spielzeit ${fmt(active)} · ` : ''}erwartet ${fmt(ex.total)}${fb.n ? ` <small>(Formel × ${fb.f.toFixed(2).replace('.', ',')}, aus ${fb.n} ${fb.n === 1 ? 'Spiel' : 'Spielen'})</small>` : ''} · `
-		+ (Math.abs(diff) < 1000 ? 'genau im Plan' : diff < 0 ? `<b class="f">${fmt(-diff)} schneller</b>` : `<b class="l">${fmt(diff)} langsamer</b>`);
-	$('eCmp').hidden = hide;
-	$('eWordsH').textContent = hide ? 'Deine Wörter' : 'Deine Wörter und Zeiten';
-	$('eView').hidden = hide;
-	endWords();
-	const unfound = e.p.bonus.filter(w => !e.bonus.includes(w));
-	$('eBonus').innerHTML = `<h3>Extrawörter</h3>` + ((e.bonus.length || unfound.length)
-		? `<div class="wl">${e.bonus.map(w => chipHtml(w, 'xw b')).join('')}${unfound.map(w => chipHtml(w, 'xw')).join('')}</div><p class="note">Orange: von dir gefunden. Grau: hätte es noch gegeben.</p>`
-		: '<p class="note">Dieses Brett hat keine Extrawörter.</p>');
-	const s = rec.stats(ST);
-	$('eStats').innerHTML = [[s.played, 'Gespielt'], [s.solved, 'Gelöst'], [e.tries, 'Fehlversuche']].map(tileHtml).join('');
-	$('eNote').textContent = e.stored ? 'Deine erste Lösung dieses Rätsels. „Wiederholen“ spielt es noch einmal.' : e.replay ? 'Wiederholung: zählt nicht für Statistik und Faktor.' : '';
-}
-$('bDetails').addEventListener('click', () => { ST.settings.details = !ST.settings.details; save(); details(); });
 const tileHtml = ([v, k]) => `<div class="st"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`;
 
-function endWords() {
-	const e = endG; if (!e) return;
-	const hide = ST.settings.hideTime;
-	const ex = expected(e.p, (e.factorBefore || { f: 1 }).f);
-	const ws = e.found.slice().sort((a, b) => activeOf(e, a) - activeOf(e, b));
-	document.querySelectorAll('#eView button').forEach(b => { b.classList.toggle('sel', b.dataset.v === endView); b.setAttribute('aria-pressed', String(b.dataset.v === endView)); });
-	const box = $('eWords');
-	if (hide || endView === 'table') {
-		const head = hide ? '<tr><th>#</th><th>Wort</th></tr>' : '<tr><th>#</th><th>Wort</th><th>erwartet</th><th>du</th><th>±</th></tr>';
-		box.innerHTML = `<table>${head}${ws.map((w, k) => {
-			const d = activeOf(e, w) - ex.at[w];
-			const times = hide ? '' : `<td>${fmt(ex.at[w])}</td><td>${fmt(activeOf(e, w))}</td><td class="${d <= 0 ? 'fast' : 'slow'}">${d <= 0 ? '−' : '+'}${fmt(Math.abs(d))}</td>`;
-			return `<tr><td class="n">${k + 1}</td><td class="w">${esc(w)}</td>${times}</tr>`;
-		}).join('')}</table>`;
-		return;
-	}
-	// the timeline: positions set through the style object (the policy allows no style attributes)
-	const max = Math.max(e.active ?? e.final, ex.total, 1);
-	const pc = ms => `${(100 * ms / max).toFixed(1)}%`;
-	const div = (cls, txt) => { const d = document.createElement('div'); if (cls) d.className = cls; if (txt != null) d.textContent = txt; return d; };
-	const legend = div('legend'); legend.innerHTML = '<span><i></i>du</span><span><i class="e"></i>erwartet</span>';
-	const tl = div('tl');
-	for (const w of ws) {
-		const a = activeOf(e, w), b = ex.at[w];
-		const row = div('tlrow');
-		const track = div('track');
-		const bar = div('bar'); bar.style.left = pc(Math.min(a, b)); bar.style.width = pc(Math.abs(a - b));
-		const em = div('e'); em.style.left = pc(b);
-		const y = div(`y${a > b ? ' slow' : ''}`); y.style.left = pc(a);
-		track.append(bar, em, y);
-		row.append(div('w', w), track);
-		tl.append(row);
-	}
-	const axis = div('axis'); axis.append(div(), div());
-	axis.lastChild.append(...[0, max / 2, max].map(t => { const s = document.createElement('span'); s.textContent = fmt(t); return s; }));
-	box.replaceChildren(legend, tl, axis);
+/** the line over the Zeitstrahl: the time played (pauses out, bonus words not taken off) against the
+ * expected one; a tap says how the two come about */
+function compare() {
+	const e = endG, active = e.active ?? e.final, fb = e.factorBefore || { f: 1, n: 0 }, diff = -aheadBy(e), n = e.bonus.length;
+	const nb = t => `<span class="nb">${t}</span>`;
+	$('eCmp').innerHTML = [nb(`Spielzeit ${fmt(active)}`), nb(`erwartet ${fmt(expected(e.p, fb.f).total)}`),
+		Math.abs(diff) < 1000 ? nb('genau im Plan') : diff < 0 ? `<b class="nb f">${fmt(-diff)} schneller</b>` : `<b class="nb l">${fmt(diff)} langsamer</b>`].join(' · ');
+	$('eWhy').textContent = `${n ? `Gelöst in ${fmt(e.final)}: Spielzeit minus ${fmt(n * g.BONUS_MS)} für ${n} ${plural(n, 'Extrawort', 'Extrawörter')}. ` : ''}Erwartet: geschätzt aus dem Brett${fb.n ? ' und deinen letzten Spielen' : ''}.`;
+	showWhy(false);
 }
-$('eView').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; endView = b.dataset.v; endWords(); });
+function showWhy(on) { $('eWhy').hidden = !on; $('eCmp').setAttribute('aria-expanded', String(on)); }
+$('eCmp').addEventListener('click', () => showWhy($('eWhy').hidden));
+
+// The words found and the missed ones. Picked: words found, by their chip or by a card of
+// "Besondere Wörter", whose explanation opens where the tap was; apart from them one missed word.
+let recap = [], specials = [];	// the end screen's words (core/recap.js), its three cards
+let picked = { words: [], at: '' }, missed = '';	// at: 'chip', or the card's number
+const SPECIALS = { longest: 'Längste Suche', fastest: 'Schnellste drei', last: 'Letztes Wort' };
+const isPicked = words => words.length === picked.words.length && words.every(w => picked.words.includes(w));
+/** "Deine Wörter", "Besondere Wörter", "Hätte es noch gegeben"; times hidden: the words and their meanings only */
+function endWords() {
+	const e = endG, hide = ST.settings.hideTime, rare = e.p.kopfnuss ? e.p.rare : '';
+	recap = foundWords(e);
+	if (hide) for (const x of recap) x.at = null;
+	const timed = recap.filter(x => x.at !== null), active = e.active ?? e.final;
+	specials = hide ? [] : notable(recap);
+	picked = { words: rare ? [rare] : [], at: 'chip' }; missed = '';
+	$('eCmpBox').hidden = hide;
+	if (!hide) compare();
+	$('eLine').hidden = !timed.length;
+	$('eEnd').textContent = fmt(active);
+	// positions set through the style object (the policy allows no style attributes)
+	$('eDots').replaceChildren(...timed.map(x => {
+		const d = document.createElement('i');
+		if (x.extra) d.className = 'b';
+		d.dataset.w = x.w;
+		d.style.left = `${(100 * Math.min(1, x.ms / Math.max(active, 1))).toFixed(1)}%`;
+		return d;
+	}));
+	$('eFound').innerHTML = recap.map(x => chipHtml(x.w, `chip${x.extra ? ' b' : x.w === rare ? ' rare' : ''}`, x.extra ? `${x.w}, Extrawort` : '')).join('');
+	$('eSpecial').hidden = !specials.length;
+	$('eCards').innerHTML = specials.map((c, i) => `<button type="button" class="scard" data-special="${i}"><span class="sl"><span class="sk">${SPECIALS[c.kind]}</span><span class="wd">${c.words.map(esc).join(', ')}</span></span><span class="sv">${fmt(c.s * 1000)}</span></button>`).join('');
+	const rest = e.p.bonus.filter(w => !e.bonus.includes(w));
+	$('eMissed').hidden = !rest.length;
+	$('eExtra').innerHTML = rest.map(w => chipHtml(w, 'chip miss')).join('');
+	showPicked();
+}
+/** when words were found: "<b>Gefunden nach 2:07</b>, 0:48 nach SEITE"; '' without a time */
+function whenText(words) {
+	const xs = recap.filter(x => words.includes(x.w) && x.at !== null);
+	const t = s => fmt(s * 1000);
+	if (!xs.length) return '';
+	if (xs.length > 1) return `<b>${xs.map(x => esc(x.w)).join(', ')}</b> zwischen ${t(xs[0].at)} und ${t(xs.at(-1).at)} gefunden`;
+	const [x] = xs;
+	return `<b>${x.extra ? 'Extrawort' : 'Gefunden'} nach ${t(x.at)}</b>, ${x.after ? `${t(x.gap)} nach ${esc(x.after)}` : 'das erste Wort'}`;
+}
+/** an explanation's card: the word (unless the line names it), when it was found, its meaning */
+function wordCard(words, when, head = true) {
+	const one = words.length === 1;
+	return `<div class="gcard" data-word="${esc(words.join(' '))}">${one && head ? `<h3>${esc(words[0])}</h3>` : ''}${when ? `<p class="when">${when}</p>` : ''}${one ? glossHtml(words[0]) : ''}</div>`;
+}
+/** what is picked, marked on the chips, the dots and the cards, its explanation where it was tapped */
+function showPicked() {
+	const { words, at } = picked, rare = endG.p.kopfnuss ? endG.p.rare : '';
+	const mark = (b, on) => { b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); };
+	for (const b of $('eFound').children) mark(b, words.includes(b.dataset.gloss));
+	for (const d of $('eDots').children) d.classList.toggle('sel', words.includes(d.dataset.w));
+	for (const b of $('eCards').children) mark(b, at === 'chip' ? isPicked(specials[b.dataset.special].words) : at === b.dataset.special);
+	for (const b of $('eExtra').children) mark(b, b.dataset.gloss === missed);
+	const isRare = at === 'chip' && words.length === 1 && words[0] === rare;
+	rareCard(isRare ? rare : '');
+	$('eWord').innerHTML = at === 'chip' && words.length && !isRare ? wordCard(words, whenText(words)) : '';
+	$('eSpecialWord').innerHTML = at !== 'chip' && words.length ? wordCard(words, whenText(words)) : '';
+	$('eMissedWord').innerHTML = missed ? wordCard([missed], `<b>${esc(missed)}</b> hätte es noch gegeben`, false) : '';
+}
+/** a tap on a chip or a card: picked, or a second time no more. The card that shuts may stand above
+ * the tapped one: the page scrolls along, so that stays under the finger */
+function pick(b) {
+	const top = b.getBoundingClientRect().top;
+	const { special, gloss } = b.dataset;
+	if (b.parentElement === $('eExtra')) missed = missed === gloss ? '' : gloss;
+	else {
+		const words = special ? specials[special].words : [gloss], at = special ?? 'chip';
+		picked = picked.at === at && isPicked(words) ? { words: [], at: 'chip' } : { words, at };
+	}
+	showPicked();
+	const moved = b.getBoundingClientRect().top - top;
+	if (Math.abs(moved) >= 1) scrollBy(0, moved);
+}
 $('bAgain').addEventListener('click', e => { if (endG) { showsBoard(e); openPuzzle(endG.p, { fresh: true }); } });
 $('bKn').addEventListener('click', e => { const d = $('bKn').dataset.date; if (d) { showsBoard(e); openKopfnuss(d); } });
 $('bDay').addEventListener('click', e => { const d = $('bDay').dataset.date; if (d) { showsBoard(e); openDay(d); } });
@@ -963,7 +978,7 @@ function openSheet(kind, word = '') {
 		<div class="group"><p class="text">Zieh den Finger über verbundene Buchstaben, mindestens 4. Oder tippe sie nacheinander an und den letzten noch einmal zum Abschicken. Jedes gefundene Wort macht Buchstaben und Linien frei, die kein anderes Wort mehr braucht. Tippe auf ein gefundenes Wort, um zu lesen, was es bedeutet.</p>
 			<button class="btn" type="button" data-act="example">Probierrätsel noch einmal</button></div>
 		<div class="group"><p class="text">Ein echtes Wort, das nicht gesucht ist, zählt als Extrawort und nimmt 10 Sekunden von der Uhr. Jeden Tag ein Rätsel; verpasste Tage im Archiv (Kalender). Auf die Uhr tippen hält sie an. Du hast 3 Tipps pro Rätsel; an jedem neuen Tag sind es wieder 3.</p></div>
-		<div class="group"><p class="text">Nach jedem gelösten Tagesrätsel wartet eine Kopfnuss: ein schwereres Rätsel mit einem seltenen Wort, für alle dieselbe, auch im Archiv. Sie zählt für „Gelöst“, nicht für die Serie und nicht für die erwartete Zeit.</p></div>
+		<div class="group"><p class="text">Nach jedem gelösten Tagesrätsel wartet eine Kopfnuss: ein schwereres Rätsel mit einem seltenen Wort, für alle dieselbe, auch im Archiv. Sie zählt nicht für die Serie und nicht für die erwartete Zeit.</p></div>
 		<div class="group"><p class="text">Gespeichert wird nur auf diesem Gerät. Einstellungen, Backup sichert deine Lösungen als Datei.</p></div>
 		<div class="group"><p class="text">Wortnest ist eine deutsche Version von <a href="${ORIGINAL}" target="_blank" rel="noopener noreferrer nofollow">Zanagrams</a>, einem englischen Worträtsel von PZL games. Danke für die Idee! Wortnest ist ein Hobbyprojekt und nicht mit PZL games verbunden.</p></div>`;
 	}
@@ -1233,24 +1248,11 @@ function glossHtml(word) {
 			r.wikipedia.length && `Aus Wikipedia: ${r.wikipedia.map(l => link(gl.wikipediaUrl(l), l)).join(', ')}`].filter(Boolean).join(' · ')} · ${link(gl.LICENSE.href, gl.LICENSE.name)}</p></div>`;
 }
 /** a chip tapped: in play the sheet (it pauses the clock like the menu); after the solve the card
- * under the chip's list, shut by a second tap on the same chip, moved by another */
+ * under the chips, shut by a second tap on the same chip, moved by another */
 function explain(b) {
 	const w = b.dataset.gloss;
 	if (view === 'play') { openSheet('gloss', w); return; }
-	// one explanation at a time: a Kopfnuss's rare word has its own card (#eRare), open at first
-	const old = document.querySelector('.gcard');
-	const sel = document.querySelector('[data-gloss].sel');
-	if (sel) sel.classList.remove('sel');
-	if (old) old.remove();
-	rareCard('');
-	if (sel === b) return;
-	b.classList.add('sel');
-	if (b.classList.contains('rare')) { rareCard(w); return; }
-	const c = document.createElement('div');
-	c.className = 'gcard'; c.dataset.word = w;
-	c.setAttribute('role', 'region'); c.setAttribute('aria-label', `Erklärung: ${w}`);
-	c.innerHTML = `<h3>${esc(w)}</h3>${glossHtml(w)}`;
-	b.parentElement.after(c);
+	pick(b);
 }
 /** the explanation files came: what shows "not loaded" now shows the text */
 function refreshGloss() {
@@ -1258,9 +1260,7 @@ function refreshGloss() {
 		const s = $('sheet').querySelector('.gloss');
 		if (s) s.outerHTML = glossHtml(glossSheet);
 	}
-	const c = document.querySelector('.gcard');
-	if (c) c.innerHTML = `<h3>${esc(c.dataset.word)}</h3>${glossHtml(c.dataset.word)}`;
-	if (endG && endG.p.kopfnuss && !$('eRare').hidden) rareCard(endG.p.rare);
+	if (endG) showPicked();
 }
 
 const RELEASE = 'wortnest.release';
@@ -1298,6 +1298,7 @@ document.addEventListener('click', e => {
 	const b = e.target.closest('button');
 	if (!b) return;
 	if (b.dataset.gloss) { explain(b); return; }
+	if (b.dataset.special) { pick(b); return; }
 	if (b.dataset.open) { openSheet(b.dataset.open); return; }
 	if (b.hasAttribute('data-close')) { shutSheet(); return; }
 	if (b.dataset.day) { showsBoard(e); hideSheet(); sheetPaused = false; openDay(b.dataset.day); return; }
@@ -1376,7 +1377,7 @@ document.addEventListener('touchstart', toTop, { passive: true });
 // the views change the page's height (play, the end screen, the example): measured afresh at each
 // touch's start, before its first move (a ResizeObserver here made WebKit report a loop)
 markFit();
-// something between the finger and the page that scrolls on its own: a long sheet, the end screen's word table
+// something between the finger and the page that scrolls on its own: a long sheet
 function inScroller(el) {
 	for (; el instanceof Element && el !== document.body && el !== document.documentElement; el = el.parentElement) {
 		const s = getComputedStyle(el);
