@@ -1170,11 +1170,17 @@ async function waiting(page, end = '') {
 	}
 	return false;
 }
-/** WebKit answers an update() at times never: 20 s at most */
+/** the browser looks for a new release. 20 s at most: WebKit answers no update() any more, in any tab, once
+ * a page was closed while one of its own ran */
 const askUpdate = page => Promise.race([
 	page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())),
 	new Promise((res, no) => { setTimeout(() => no(new Error('update() unanswered after 20 s')), 20000).unref(); }),
 ]);
+/** the page's own look for a new release at its start has ended (its update trace says so): before it is closed (askUpdate) */
+const lookDone = page => page.waitForFunction(() => {
+	const t = JSON.parse(localStorage.getItem('wortnest.updatetrace') || '[]');
+	return t.slice(t.findLastIndex(x => / started$/.test(x))).some(x => / check(:(?! server)| failed)/.test(x));
+}, null, { timeout: 10000 }).catch(() => {});
 // ---------- what storage holds or refuses: a stored game that can't go on, a save refused ----------
 if (part('storage')) {
 	const day = DAYS.get(TODAY);
@@ -1357,6 +1363,7 @@ if (part('offline') && slice('update')) {
 		const q = await p.goto(`${BASE}?from=link`);
 		await ready(p);
 		check(q && q.status() === 200 && await p.evaluate(() => !!(window.__wortnest && window.__wortnest.view())), 'offline: … the page\'s address with a query is still the page');
+		await lookDone(p);
 		await p.close();
 	}
 	await ctx.setOffline(true);
@@ -1797,6 +1804,8 @@ if (part('tabs')) {
 		check((await stored(b)).current === `${TODAY}:4`, 'tabs: the older tab shut from behind keeps the newer one\'s words', JSON.stringify(await stored(b)));
 		await b.click('.hdr [data-open="settings"]'); await b.click('label[for="sHide"]');
 		await hide(b, true); await hide(a, false);
+		// WebKit passes a tab's save on to the other a moment late; the page reads it then, at the storage event
+		for (const until = Date.now() + 5000; Date.now() < until && ((await W(a)).found.length !== 4 || await vis(a, '#ctime'));) await a.waitForTimeout(50);
 		const s = await W(a);
 		check(s.puzzle === id && s.found.length === 4 && s.pausedBy && !(await vis(a, '#ctime')), 'tabs: … come back to, it goes on from there, with the setting changed there', JSON.stringify([s.found.length, s.pausedBy]));
 		check(!errors.length, 'tabs: … no errors', errors.join(' | '));
