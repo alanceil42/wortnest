@@ -81,14 +81,15 @@ for fn in files:
 		if d.get('special') and (not sp or d['special'].get('name') != sp['name']):
 			fail(f"{day}: special {d['special']} is not specials.txt's day ({sp and sp['name']})"); sp = None
 		elif sp and not d.get('special'): fail(f"{day}: {sp['name']} without its special board (gen.py --redo)"); sp = None
+		sT, slines, stime = gen.special_rules(day)
 		with gen.day_words(sp['words'] if sp else ()):
 			if day >= gen.CAP_FROM:
 				t = gen.draft3({tuple(e) for e in d['edges']}, {w: x['paths'] for w, x in d['targets'].items()})
 				if t > gen.HARD_CAP: fail(f'{day}: expected {t:.0f} s, over the cap of {gen.HARD_CAP} s (gen.py --redo)')
-				if sp and t < gen.SPECIAL_FLOOR: fail(f"{day}: expected {t:.0f} s, under a special day's {gen.SPECIAL_FLOOR} s (gen.py --redo)")
+				if sp and not stime[0] <= t <= stime[1]: fail(f"{day}: expected {t:.0f} s, not a special day's {stime[0]}-{stime[1]} s (gen.py --redo)")
 			if ruled:
 				e = {tuple(x) for x in d['edges']}
-				if len(e) > (gen.SPECIAL_LINES if sp else gen.DAY_LINES) or gen.busiest(e) > gen.DAY_BUSY: fail(f'{day}: {len(e)} lines, {gen.busiest(e)} at one letter (gen.py --redo)')
+				if len(e) > (slines if sp else gen.DAY_LINES) or gen.busiest(e) > gen.DAY_BUSY: fail(f'{day}: {len(e)} lines, {gen.busiest(e)} at one letter (gen.py --redo)')
 				if not in_order(d): fail(f'{day}: paths not in the order that shows the fewest lines (gen.py --repath)')
 			h = d['headline']
 			if h in heads: fail(f'{day}: headline {h} again (first {heads[h]})')
@@ -120,8 +121,8 @@ for fn in files:
 				counted = gen.special_distinct([w for w in d['targets'] if w in sp['words']])
 				if th['group'] != sp['name']: fail(f"{day}: theme group {th['group']}, not the special day's {sp['name']}")
 				elif sorted(ws) != counted: fail(f'{day}: theme {ws}: the day words on the board that count are {counted}')
-				elif not gen.SPECIAL_T[0] <= len(ws) <= gen.SPECIAL_T[1] or len(own) < gen.SPECIAL_OWN:
-					fail(f'{day}: {len(ws)} day words, {len(own)} own: not {gen.SPECIAL_T[0]}-{gen.SPECIAL_T[1]} with {gen.SPECIAL_OWN} own (gen.py --redo)')
+				elif not sT[0] <= len(ws) <= sT[1] or len(own) < gen.SPECIAL_OWN:
+					fail(f'{day}: {len(ws)} day words, {len(own)} own: not {sT[0]}-{sT[1]} with {gen.SPECIAL_OWN} own (gen.py --redo)')
 				if h not in sp['own'] or h != max(d['targets'], key=lambda w: (len(w), w)):
 					fail(f"{day}: headline {h}: not the longest target, or no own word of {sp['name']}")
 			elif th:

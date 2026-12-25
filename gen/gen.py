@@ -70,6 +70,9 @@
 #   letters at random took over from thinking of words
 # 2.11: at least KN_OPENERS of a Kopfnuss's targets free a line when found first (openers, from
 #   KN_OPENERS_FROM): on a board with one, seven words in a row freed nothing
+# 2.15: special days are as hard as other days, from SPECIAL_EVEN_FROM: DAY_LINES lines and an expected time
+#   of SPECIAL_TIME instead of 20 lines and 128 s at least, so fewer of the day's words (SPECIAL_T): a
+#   holiday's board was too hard for somebody's first game
 # 0.2.4: --rebonus: a list change that only adds bonus words refreshes every day's bonus list in
 #   place (boards and ids unchanged); --redo alone left them on the days it didn't touch
 #
@@ -122,15 +125,18 @@ DAY_FILL = 300       # pool words tried to fill a board before it is given up
 DAY_LINES = 17       # a day has at most this many lines, and ...
 DAY_BUSY = 4         # ... at most this many at one letter: many lines are what makes a first board hard
 # a special day (specials.txt): SPECIAL_T theme words of its list, SPECIAL_OWN of them its own words and its
-# longest target one; up to SPECIAL_LINES lines and an expected time of SPECIAL_FLOOR s at least (the normal
-# days' median), so the day's words don't make it easy. Measured on 12 Christmas seeds (2026-12-18): 6-7
-# words with 3+ own on 18 lines 12 of 12; exactly 7 only 4. Theme words count once a family and never inside
-# another (special_distinct); so counted, 18 lines found boards for 15 of 28 special days, 20 for 19, 22 no more
-# (the day's own words are easy to spot, which makes up for the lines). A theme word scores SPECIAL_THEMEW.
-SPECIAL_T = (6, 7)
+# longest target one; a normal day's DAY_LINES lines and an expected time within SPECIAL_TIME, around the normal
+# days' median (127 s): a holiday is when somebody sees the game for the first time. On 17 lines the search finds
+# 5 words for 16 of 20 special days, 6 for 4, 4 for all: it asks for SPECIAL_WANT first, then for SPECIAL_T's
+# least. Theme words count once a family and never inside another (special_distinct). A theme word scores
+# SPECIAL_THEMEW.
+SPECIAL_T = (4, 7)
+SPECIAL_WANT = 5
 SPECIAL_OWN = 3
-SPECIAL_LINES = 20
-SPECIAL_FLOOR = 128
+SPECIAL_LINES = DAY_LINES
+SPECIAL_TIME = (100, 135)
+SPECIAL_EVEN_FROM = '2026-12-26'   # the first day under these rules; the special days before it stay as played, under
+SPECIAL_BEFORE = ((6, 7), 20, (128, HARD_CAP))   # these: theme words, lines, expected time (special_rules)
 SPECIAL_THEMEW = 8
 SPECIAL_SEEDS = 24   # seeds a special day tries before the search gives up (Neujahr needed more than 6)
 SPECIAL_FROM = '2026-12-20'   # the first special day (4. Advent 2026); days before it were made as normal days
@@ -479,6 +485,12 @@ def special_of(day):
 	return None
 
 
+def special_rules(date):
+	"""(theme words, lines, expected time in s) a special day's board keeps to, by its date (YYYY-MM-DD):
+	(least, most), at most, (least, most)"""
+	return (SPECIAL_T, SPECIAL_LINES, SPECIAL_TIME) if date >= SPECIAL_EVEN_FROM else SPECIAL_BEFORE
+
+
 def words_of(d):
 	"""day_words for day entry d: a special day's words, none for another day"""
 	return day_words(special_of(d['date'])['words'] if d.get('special') else ())
@@ -776,7 +788,7 @@ def day_check(v, score_said, letters, edges, avoid, pairs):
 	if off: sys.exit(f"gen.py: day.rs and this file disagree on a board (seed {seed}): {', '.join(off)}")
 	# a target with several paths: draft3 takes the first, which may be another one than in day.rs
 	t = draft3(edges, targets)
-	if t > HARD_CAP or own and t < SPECIAL_FLOOR: return None
+	if t > HARD_CAP or own and not SPECIAL_TIME[0] <= t <= SPECIAL_TIME[1]: return None
 	return {
 		'id': board_id(letters, edges), 'seed': seed, 'score': s, 'easy': bool(head), 'headline': head or long,
 		**({'special': {'name': name}} if own else {}),
@@ -788,11 +800,11 @@ def day_check(v, score_said, letters, edges, avoid, pairs):
 	}
 
 
-def day_search(days, avoid=frozenset(), pairs=frozenset(), jobs=1, recent=None):
+def day_search(days, avoid=frozenset(), pairs=frozenset(), jobs=1, recent=None, least=None):
 	"""{key: (board or None, tries, kept)} for days {key: [variant, ...]}: the variants are tried in turn
 	until one has a board. A variant (seed, group, headline or None, words to place, own words or ()):
 	2 or 3 words of the group (name, window, words) as targets, an easy board's headline placed first; a
-	special day's (own words given) SPECIAL_T, its words targets by day_words. avoid: headlines
+	special day's (own words given) SPECIAL_T (least: at least so many), its words targets by day_words. avoid: headlines
 	already used (all batches); pairs: theme-word pairs already used. Of the first DAY_PICK boards in
 	MAX_TRIES tries that keep a day's rules the best by score(); a normal board (no headline, not special) of the
 	first DAY_NPICK by score() less DAY_REPEAT for each of its targets in recent[key] (day_recent). The search is
@@ -801,8 +813,8 @@ def day_search(days, avoid=frozenset(), pairs=frozenset(), jobs=1, recent=None):
 	f = lambda w: fam.setdefault(family(w), len(fam))
 	dash = lambda ws: ','.join(ws) or '-'
 	rules = {'maxlines': DAY_LINES, 'busy': DAY_BUSY, 'cap': HARD_CAP, 'corew': CORE_W, 'corecap': CORE_CAP,
-		'pick': DAY_PICK, 'probe': EASY_PROBE, 'fill': DAY_FILL, 'threads': jobs, 'smin': SPECIAL_T[0], 'smax': SPECIAL_T[1],
-		'sown': SPECIAL_OWN, 'slines': SPECIAL_LINES, 'sfloor': SPECIAL_FLOOR, 'sthemew': SPECIAL_THEMEW,
+		'pick': DAY_PICK, 'probe': EASY_PROBE, 'fill': DAY_FILL, 'threads': jobs, 'smin': least or SPECIAL_T[0], 'smax': SPECIAL_T[1],
+		'sown': SPECIAL_OWN, 'slines': SPECIAL_LINES, 'sfloor': SPECIAL_TIME[0], 'scap': SPECIAL_TIME[1], 'sthemew': SPECIAL_THEMEW,
 		'npick': DAY_NPICK, 'repeatw': DAY_REPEAT}
 	text = [f'o {k} {v}' for k, v in rules.items()] + [f't {w} {f(w)}' for w in sorted(TARGET - DAYOUT)]
 	text += [f'b {w}' for w in sorted(LEX) if w not in TARGET or w in DAYOUT] + [f'p {w}' for w in POOL for _ in range(KNOWN_PICK if w in KNOWN else 1)]
@@ -954,9 +966,12 @@ def special_pairs(days, date):
 
 
 def special_board(seed, sp, date, avoid, sdays, jobs=1):
-	"""a board for special day sp on date (day_search under day_words), or None"""
+	"""a board for special day sp on date (day_search under day_words) with SPECIAL_WANT of its words, else
+	with SPECIAL_T's least, or None"""
 	with day_words(sp['words']):
-		return day_search({0: special_variants(seed, sp)}, frozenset(avoid), frozenset(special_pairs(sdays, date)), jobs)[0][0]
+		for least in (SPECIAL_WANT, SPECIAL_T[0]):
+			b = day_search({0: special_variants(seed, sp)}, frozenset(avoid), frozenset(special_pairs(sdays, date)), jobs, least=least)[0][0]
+			if b: return b
 
 
 def redo_variants(batch, d, avoid, longs):
