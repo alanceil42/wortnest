@@ -44,6 +44,7 @@ const FILES = [
 	'src/core/timing.js',
 	'src/core/touch.js',
 	'src/core/pale.js',
+	'src/core/recap.js',
 	'src/ui/app.js',
 	'src/ui/debug.js',
 	'src/ui/intro.js',

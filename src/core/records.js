@@ -9,7 +9,7 @@
 // an old one; a backup needs nothing else to bring it back. Active time, not the clock: a bonus
 // word takes 10 s off the clock but costs no search, so the clock's ratio swings with the bonus
 // words found (and stops at 0:00), the active one doesn't. activeAt keeps when each word was found
-// in active time, for the end screen's comparison.
+// in active time, bonus words too (since 2.17), for the end screen's line of words.
 //
 // A Kopfnuss (the day's extra board) is a solve like a day's, with its day's date and
 // "kopfnuss": true: it counts for Gelöst and Gespielt, never for the factor (its ratios are kept all
@@ -49,7 +49,7 @@ export function emptyState() {
 		games: [],	// every game's record, for the debug report
 		current: idMap(),	// puzzle id -> unsolved game snapshot (resumes after a reload)
 		factor0: null,	// {f, n}: the factor from before 1.0, in front of the solves
-		settings: { hideTime: false, fileName: '', details: false },
+		settings: { hideTime: false, fileName: '' },
 		intro: null,	// ISO: when the first run (welcome, example puzzle) was done or skipped
 		inFile: idMap(),	// puzzle id -> true: its solve is in a backup file (exported or imported)
 		lastExport: null,	// ISO
@@ -98,13 +98,13 @@ function newest(pairs, timeOf) {
 const events = v => (Array.isArray(v) ? v.filter(isObj).slice(0, EVENTS_MAX) : []);
 
 /**
- * settings as stored or read from a file: known fields of the right type only. details: the end
- * screen's Details open. Older files' "vibration" (the switch was taken out) is dropped.
+ * settings as stored or read from a file: known fields of the right type only. Older files'
+ * "vibration" and "details" (the switch and the end screen's fold were taken out) are dropped.
  */
 export function cleanSettings(s) {
-	const out = { hideTime: false, fileName: '', details: false };
+	const out = { hideTime: false, fileName: '' };
 	if (isObj(s)) {
-		for (const k of ['hideTime', 'details']) if (typeof s[k] === 'boolean') out[k] = s[k];
+		if (typeof s.hideTime === 'boolean') out.hideTime = s.hideTime;
 		const f = str(s.fileName, 100);
 		if (f !== undefined) out.fileName = f;
 	}
@@ -130,10 +130,10 @@ export function cleanSolve(x) {
 	out.bonus = Array.isArray(x.bonus) ? x.bonus.filter(w => typeof w === 'string' && WORD.test(w)).slice(0, 80) : [];
 	out.foundAt = Object.create(null);	// keyed by found words only, which WORD keeps to capitals
 	if (isObj(x.foundAt)) for (const w of out.found) { const v = num(x.foundAt[w], 0, TIME_MAX); if (v !== undefined) out.foundAt[w] = v; }
-	// when each word was found in active time; solves from before 2.8 have none
+	// when each word was found in active time; solves from before 2.8 have none, the bonus words' came with 2.17
 	if (isObj(x.activeAt)) {
 		const a = Object.create(null);
-		for (const w of out.found) { const v = num(x.activeAt[w], 0, TIME_MAX); if (v !== undefined) a[w] = v; }
+		for (const w of [...out.found, ...out.bonus]) { const v = num(x.activeAt[w], 0, TIME_MAX); if (v !== undefined) a[w] = v; }
 		if (Object.keys(a).length) out.activeAt = a;
 	}
 	if (isObj(x.factorBefore)) {

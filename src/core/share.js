@@ -33,7 +33,7 @@ export function shareUrl(canonical, href) {
  * puzzle and, once that is solved, one for its Kopfnuss, named so that nobody takes it for another
  * day's puzzle.
  * @typedef {{ms: number, hints: number, faster?: boolean}} Solve a first solve: its time as the
- *   end screen shows it, the hints used, whether it beat the expected time (as Details says "schneller")
+ *   end screen shows it, the hints used, whether it beat the expected time (as the end screen says "schneller")
  * @param {{special?: string, date: string, day?: Solve|null, kopfnuss?: Solve|null, hideTime?: boolean, url?: string}} s
  *   a special day's name ('' on other days), the day (YYYY-MM-DD), its solves; hideTime leaves the
  *   times out, as the end screens do, and with them what tells of them
