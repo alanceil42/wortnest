@@ -59,7 +59,7 @@ if (process.env.BROWSER && !WEBKIT && process.env.BROWSER !== 'chromium') throw 
 const JOBS = Number(process.env.JOBS) || availableParallelism();
 const PART_TIMEOUT = 1000 * (Number(process.env.PART_TIMEOUT) || 180);
 if (!process.env.ONLY && JOBS > 1) {
-	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['looks', 'grow'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'],
+	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['looks', 'grow'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'], ['offline', 'alone'],
 		['kopfnuss', 'first'], ['kopfnuss', '402-light'], ['kopfnuss', '402-dark'], ['kopfnuss', '1280-light'], ['kopfnuss', '1280-dark'],
 		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['gloss', 'gutter'], ['intro'], ['storage'], ['runout'], ['dates'], ['tabs'], ['end'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce']];
 	const first = ['offline update', 'offline load', 'play', 'gloss main'];
@@ -1763,6 +1763,105 @@ if (part('offline') && slice('start')) {
 		await page.clock.runFor(8000);
 		check(during.includes('Rückgängig') && await vis(page, '#toast') && (await txt(page, '#toast')).includes('Neue Version da.'), 'undo: "Rückgängig" stays its 8 s, then "Neue Version da."', `${during}, then ${await txt(page, '#toast')}`);
 		check(!errors.length, 'undo: … no errors', errors.join(' | '));
+		await ctx.close();
+	}
+	ROOT = REPO;
+}
+
+// a new release left alone loads by itself when its toast's time is up: on the end screen (an older
+// day's and a Kopfnuss's come back too), never over a game or an explanation; a tap elsewhere puts it off
+if (part('offline') && slice('alone')) {
+	const T = { ctx: { isMobile: true, hasTouch: true } };
+	const code = page => page.evaluate(() => import('./src/build.js').then(m => m.buildInfo().commit)).catch(() => '?');
+	const offered = async page => (await vis(page, '#toast')) && (await txt(page, '#toast')).includes('Neue Version da. Lädt gleich.');
+	const comes = async (page, commit) => { ROOT = build(commit); await askUpdate(page); const w = await waiting(page); await page.waitForTimeout(300); return w; };
+	const loaded = async (page, commit) => {
+		for (const until = Date.now() + 10000; Date.now() < until; await page.waitForTimeout(200)) if (await code(page) === commit) { await ready(page); return true; }
+		return false;
+	};
+	const started = async (o = {}) => {
+		const e = await open({ ...T, ...o });
+		await swReady(e.page);
+		await lookDone(e.page);
+		await e.page.mouse.click(5, 300);	// a first touch: the start is over
+		await e.page.clock.runFor(5000);	// the start's own toast gone
+		return e;
+	};
+	const later = page => page.clock.runFor(601000);	// past the one release in 10 minutes
+	{
+		ROOT = build('a10e001');
+		const { ctx, page, errors } = await started({ state: stateWith(['2026-12-13', TODAY]) });
+		check(await comes(page, 'a10e002') && await offered(page), 'alone: the toast says that the new release loads by itself', await txt(page, '#toast'));
+		await page.clock.runFor(7000);
+		check(await code(page) === 'a10e001', 'alone: 7 s on, still the old release');
+		await page.clock.runFor(1500);
+		check(await loaded(page, 'a10e002') && await css(page) === 'a10e002' && await view(page) === 'end', 'alone: nobody tapped, the new release loads, page and files, the end screen back', await code(page));
+		check((await txt(page, '#toast')).includes('Neue Version geladen.'), 'alone: … and says "Neue Version geladen."', await txt(page, '#toast'));
+		// a second one within 10 minutes: offered, not loaded
+		await lookDone(page);
+		await page.mouse.click(5, 300);
+		await page.clock.runFor(5000);
+		check(await comes(page, 'a10e003') && (await txt(page, '#toast')) .startsWith('Neue Version da.') && !await offered(page), 'alone: another within 10 minutes is only offered', await txt(page, '#toast'));
+		await page.clock.runFor(10000);
+		await page.waitForTimeout(1000);
+		check(await code(page) === 'a10e002' && !(await vis(page, '#toast')), 'alone: … and not loaded');
+		await later(page);
+		// an older day's end screen comes back, not today's
+		await page.click('#end [data-open="archive"]');
+		await page.click('[data-day="2026-12-13"]');
+		check(await comes(page, 'a10e004') && await offered(page), 'alone: offered on an older day\'s end screen', await txt(page, '#toast'));
+		await page.clock.runFor(8500);
+		const back = await loaded(page, 'a10e004');
+		check(back && await view(page) === 'end' && (await txt(page, '#day')).includes('13.12.'), 'alone: … loaded, that end screen back', `${back} ${await txt(page, '#day')}`);
+		// a Kopfnuss not begun yet comes back as well
+		await later(page);
+		await lookDone(page);
+		await page.click('.hdr [data-open="help"]');
+		await page.click('[data-close]');
+		await page.click('#bKn');
+		const kn = (await W(page)).puzzle;
+		check(await comes(page, 'a10e005') && await offered(page), 'alone: offered on a Kopfnuss not begun', await txt(page, '#toast'));
+		await page.clock.runFor(8500);
+		check(await loaded(page, 'a10e005') && (await W(page)).puzzle === kn && !(await W(page)).startedAt && (await txt(page, '#day')).startsWith('Kopfnuss'), 'alone: … loaded, the Kopfnuss back', await txt(page, '#day'));
+		check(!errors.length, 'alone: no errors', errors.join(' | '));
+		await ctx.close();
+	}
+	{
+		ROOT = build('a10e011');
+		const { ctx, page, errors } = await started({ state: stateWith([TODAY]) });
+		// a tap elsewhere: put off 30 s, then offered again
+		await comes(page, 'a10e012');
+		check(await offered(page), 'alone, a tap elsewhere: offered first');
+		await page.mouse.click(5, 300);
+		await page.clock.runFor(9000);
+		await page.waitForTimeout(500);
+		check(await code(page) === 'a10e011' && !(await vis(page, '#toast')), 'alone, a tap elsewhere: the toast goes, nothing loads');
+		await page.clock.runFor(22000);
+		check(await offered(page), 'alone, a tap elsewhere: offered again after 30 s');
+		// a game begun meanwhile: nothing during it, however long
+		await page.click('#bAgain'); await page.clock.runFor(600);
+		await page.click('#pausecard'); await page.clock.runFor(600);
+		const g = await W(page);
+		await page.clock.runFor(60000);
+		await page.waitForTimeout(500);
+		const n = await W(page);
+		check(await code(page) === 'a10e011' && n.startedAt && n.startedAt === g.startedAt && !(await vis(page, '#toast')), 'alone, a game: a minute on, no toast and no reload');
+		for (const [w, t] of Object.entries(g.targets)) if (!(await W(page)).found.includes(w)) await drag(page, t.paths[0]);
+		await page.clock.runFor(1500);
+		check(await view(page) === 'end' && await offered(page), 'alone, a game: solved, offered', `${await view(page)} ${await txt(page, '#toast')}`);
+		await page.clock.runFor(8500);
+		check(await loaded(page, 'a10e012'), 'alone, a game: … and loaded');
+		await later(page);
+		// an explanation open: not under the reader
+		await lookDone(page);
+		await page.mouse.click(5, 300);
+		await page.clock.runFor(1000);
+		await page.click('#eFound [data-gloss]');
+		await comes(page, 'a10e013');
+		await page.clock.runFor(9000);
+		await page.waitForTimeout(500);
+		check(await code(page) === 'a10e012' && await vis(page, '.gcard'), 'alone, an explanation open: not loaded under the reader');
+		check(!errors.length, 'alone, a tap, a game: no errors', errors.join(' | '));
 		await ctx.close();
 	}
 	ROOT = REPO;
