@@ -461,6 +461,13 @@ td.n { color: var(--muted); width: 1.5em; }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .btns .btn { flex: 1 1 8em; }
 .btns.acts .btn { flex: 1 1 auto; }
+/* one line on a small phone and with large text too: first less room beside the words, then no icons beside
+   them, last the words grow no more (em: the row's width against the text's size). Before iOS 16 the last
+   button wraps */
+.btns.acts { container-type: inline-size; }
+@container (max-width: 24em) { .btns.acts .btn:not(.ic) { padding: 0 8px; } }
+@container (max-width: 20.5em) { .btns.acts .btn:not(.ic) svg { display: none; } }
+@container (max-width: 15em) { .btns.acts .btn:not(.ic) { padding: 0 4px; font-size: min(1em, 6.2cqi); } }
 .btns .btn.ic { flex: none; padding: 0; width: calc(44 * var(--k)); }
 
 /* toast at the bottom, with an action where there is one: Undo, "Neu laden" */

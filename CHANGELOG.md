@@ -12,6 +12,8 @@ that are not released yet collect under "Unreleased".
 - The puzzles of holidays and other special days are easier from 2026-12-26: no more lines on the
   board than on any other day, and about as much time to solve. They hold fewer of the day's
   words for it. Three of their Kopfnüsse have a new board.
+- Fixed: on the end screen the Teilen button slipped into a second line on small phones and with
+  larger text.
 
 ## 2.14 - 2026-12-24
 

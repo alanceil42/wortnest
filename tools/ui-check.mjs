@@ -1970,7 +1970,7 @@ if (part('a11y')) {
 		await ctx.close();
 	}
 	// narrow screens and large text: 320 pt with AX text, Safari's page zoom 175 and 200 %
-	for (const [w, h, root] of [[320, 568, 28], [320, 568, 53], [260, 563, 23], [223, 483, 23], [195, 422, 23]]) {
+	for (const [w, h, root] of [[390, 664, 21], [320, 568, 28], [320, 568, 53], [260, 563, 23], [223, 483, 23], [195, 422, 23]]) {
 		const tag = `a11y ${w} px, text ${root}px`;
 		const { ctx, page, errors } = await open({ ctx: { viewport: { width: w, height: h }, isMobile: true, hasTouch: true }, root, state: stateWith() });
 		const hk = await boxes(page, '.hdr > .ib, .name > .mark, .nt > *'), gk = await boxes(page, '.gbar > :not(.gl), .gl > *');
@@ -2002,6 +2002,8 @@ if (part('a11y')) {
 		check(!errors.length, `${tag}: no errors in the console`, errors.join(' | '));
 		await ctx.close();
 		const e = await open({ ctx: { viewport: { width: w, height: h }, isMobile: true, hasTouch: true }, root, state: stateWith([TODAY]) });
+		const acts = await e.page.evaluate(() => [...document.querySelectorAll('#end .btns.acts .btn')].map(b => { const r = b.getBoundingClientRect(); return { top: Math.round(r.top), over: b.scrollWidth - b.clientWidth }; }));
+		if (w >= 260) check(acts.length === 3 && acts.every(a => a.top === acts[0].top && a.over <= 0), `${tag}: the end screen: Archiv, Wiederholen and Teilen on one line, their words whole`, JSON.stringify(acts));
 		await e.page.click('#bDetails');
 		// the nest's drawing (its branch) reaches past its box, which clips it sideways: the box counts
 		const past = await e.page.evaluate(W => [...document.querySelectorAll('#end *')].filter(x => !x.closest('#eWords') && !x.closest('[hidden]') && !x.closest('.enest svg.nest *') &&x.getBoundingClientRect().width && x.getBoundingClientRect().right > W + 1).map(x => `${x.id || x.getAttribute("class") || x.tagName} to ${Math.round(x.getBoundingClientRect().right)}`).slice(0, 3), w);
