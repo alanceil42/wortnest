@@ -437,7 +437,10 @@ input[type="text"] { font: inherit; font-size: max(16px, calc(16 * var(--t))); h
 
 /* word explanations: in the sheet (play) and the card under the chips (after the solve); the
    text is selectable (Look Up), chips and board are not */
-.gloss { display: flex; flex-direction: column; gap: 8px; }
+/* a word longer than its line (a small phone, large text) breaks, at a syllable where the browser knows them */
+.gloss { display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
+.when { overflow-wrap: anywhere; }
+@media (max-width: 349px) { .gloss, .when { -webkit-hyphens: auto; hyphens: auto; } }
 /* #end: over the end screen's small-caps headings */
 .gloss h3, #end .gloss h3 { margin: 2px 0 0; font-size: calc(14 * var(--t)); font-weight: 600; color: var(--muted); text-transform: none; letter-spacing: normal; }
 .gloss ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: calc(15 * var(--t)); line-height: 1.4; }

@@ -48,11 +48,13 @@ function half() {
 const playWords = half();
 
 // the solve, as a backup file has it
+const bonus = (board.bonus || []).slice(0, 2);	// each takes 10 s off the time played
 const st = rec.emptyState();
 st.intro = `${DAY}T08:00:00.000Z`;
 rec.addSolve(st, {
-	puzzle: board.id, date: DAY, at: `${DAY}T17:42:00.000Z`, ms: 287000, active: 291000, hints: 1, tries: 3,
-	found: words, foundAt: Object.fromEntries(words.map((w, k) => [w, 14000 * (k + 1)])), bonus: (board.bonus || []).slice(0, 2),
+	puzzle: board.id, date: DAY, at: `${DAY}T17:42:00.000Z`, ms: 287000, active: 307000, hints: 1, tries: 3,
+	found: words, foundAt: Object.fromEntries(words.map((w, k) => [w, 14000 * (k + 1)])), bonus,
+	activeAt: Object.fromEntries([...words.map((w, k) => [w, 1000 * Math.round(307 * ((k + 1) / words.length) ** 1.3)]), ...bonus.map((w, k) => [w, 71000 + 99000 * k])]),
 	ratio: 1.05, ratioActive: 1.08, factorBefore: { f: 1, n: 0 }, onTime: true,
 });
 const backup = Buffer.from(JSON.stringify(rec.backupJson(st, NOW)));

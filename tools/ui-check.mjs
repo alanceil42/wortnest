@@ -7,6 +7,7 @@
 //	ONLY=looks,play,...   some parts only (looks, play, gloss, intro, runout, storage, offline, dates, kopfnuss, end,
 //	                      tabs, a11y, input, nest)
 //	SLICE=x               with ONLY=one part: one slice of it (looks: 390 820 1180 land ipad grow; gloss: main 402 1280 gutter; nest: main reduce;
+//	                      end: edges words looks;
 //	                      kopfnuss: first 402-light 402-dark 1280-light 1280-dark; offline: update load start race)
 //	BACKUP=/path.json     also import a real backup and compare, with play; BACKUP_DAY=date
 //	BROWSER=webkit        Playwright's WebKit instead of Chromium (CHROME is then ignored)
@@ -61,7 +62,7 @@ const PART_TIMEOUT = 1000 * (Number(process.env.PART_TIMEOUT) || 180);
 if (!process.env.ONLY && JOBS > 1) {
 	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['looks', 'grow'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'], ['offline', 'alone'],
 		['kopfnuss', 'first'], ['kopfnuss', '402-light'], ['kopfnuss', '402-dark'], ['kopfnuss', '1280-light'], ['kopfnuss', '1280-dark'],
-		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['gloss', 'gutter'], ['intro'], ['storage'], ['runout'], ['dates'], ['tabs'], ['end'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce']];
+		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['gloss', 'gutter'], ['intro'], ['storage'], ['runout'], ['dates'], ['tabs'], ['end', 'edges'], ['end', 'words'], ['end', 'looks'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce']];
 	const first = ['offline update', 'offline load', 'play', 'gloss main'];
 	const order = groups.map((g, k) => k).sort((a, b) => ((first.indexOf(groups[a].join(' ')) + 1) || 99) - ((first.indexOf(groups[b].join(' ')) + 1) || 99));
 	const outs = groups.map(() => '');
@@ -189,18 +190,21 @@ const headShape = page => page.evaluate(() => {
 });
 const at = date => new Date(`${date}T10:00:00+01:00`);
 const INTRO = '2026-12-12T08:00:00.000Z';
-/** a stored state: the first run done, and solves of these days (found everything) */
-function stateWith(dates = [], extra = {}) {
+/** a solve as the game keeps it: every word of the board, one each 10 s, and its first two bonus words found */
+function solveOf(d, p = DAYS.get(d), extra = {}) {
+	const found = Object.keys(p.targets), bonus = p.bonus.slice(0, 2);
+	const foundAt = Object.fromEntries(found.map((w, k) => [w, 10000 * (k + 1)]));
+	return { puzzle: p.id, date: d, at: `${d}T09:30:00.000Z`, ms: 200000, active: 210000, hints: 1, tries: 2, found, foundAt, bonus, activeAt: { ...foundAt, ...Object.fromEntries(bonus.map((w, k) => [w, 45000 + 20000 * k])) }, ratio: 1.1, ratioActive: 1.15, factorBefore: { f: 1, n: 0 }, onTime: true, ...extra };
+}
+/** a stored state: the first run done, and these solves */
+function stateOf(solves, extra = {}) {
 	const st = rec.emptyState();
 	st.intro = INTRO;
-	for (const d of dates) {
-		const p = DAYS.get(d);
-		const found = Object.keys(p.targets);
-		rec.addSolve(st, { puzzle: p.id, date: d, at: `${d}T09:30:00.000Z`, ms: 200000, active: 210000, hints: 1, tries: 2, found, foundAt: Object.fromEntries(found.map((w, k) => [w, 10000 * (k + 1)])), bonus: p.bonus.slice(0, 2), ratio: 1.1, ratioActive: 1.15, factorBefore: { f: 1, n: 0 }, onTime: true });
-	}
+	for (const x of solves) rec.addSolve(st, x);
 	Object.assign(st, extra);
 	return JSON.stringify(st);
 }
+const stateWith = (dates = [], extra = {}) => stateOf(dates.map(d => solveOf(d)), extra);
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
 
@@ -380,6 +384,42 @@ const boxes = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)
 const box = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e || e.closest('[hidden]')) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom }; }, sel);
 /** the board's letters from top to bottom: the word bar and the nest reach into the empty edge round them */
 const letters = async page => { const t = await boxes(page, '#board .tile circle'); return { y: Math.min(...t.map(b => b.y)), b: Math.max(...t.map(b => b.b)) }; };
+/**
+ * What is wrong with the end screen as it stands: something past the screen's edges, a text cut or
+ * outside its button or card, two parts on top of each other; '' when nothing is. (The nest's
+ * drawing reaches past its box, which clips it: the box counts.)
+ */
+const endFaults = page => page.evaluate(() => {
+	const W = document.documentElement.clientWidth, bad = [];
+	const all = s => [...document.querySelectorAll(s)].filter(e => !e.closest('[hidden]') && e.getClientRects().length);
+	const name = e => `${e.id || e.getAttribute('class') || e.tagName} "${e.textContent.trim().slice(0, 14)}"`;
+	if (document.documentElement.scrollWidth > W) bad.push(`sideways ${document.documentElement.scrollWidth - W}`);
+	for (const e of all('#end *')) {
+		if (e.closest('.enest svg.nest')) continue;
+		const b = e.getBoundingClientRect();
+		if (b.width && (b.right > W + 1 || b.left < -1)) bad.push(`${name(e)} from ${Math.round(b.left)} to ${Math.round(b.right)}`);
+		if (e.clientWidth && getComputedStyle(e).overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1) bad.push(`${name(e)} cut`);
+	}
+	for (const e of all('#end .chip, #end .scard, #end .st, #end .btn, #end .gcard, #end .rarecard, #eCmp')) {
+		const b = e.getBoundingClientRect(), t = document.createRange();
+		t.selectNodeContents(e);
+		if ([...t.getClientRects()].some(x => x.width && (x.left < b.left - 1 || x.right > b.right + 1 || x.top < b.top - 3 || x.bottom > b.bottom + 3))) bad.push(`${name(e)}: its text outside`);
+	}
+	const parts = all('#end h2, #eTitle, #eTime, .enest, #eTiles .st, #end .btn, #eCmp, #eWhy, #eDots, #end .ends, #end .chip, .gcard, .rarecard, .scard, #eNote');
+	for (const list of [parts, all('.scard .sl, .scard .sv')]) list.forEach((e, i) => {
+		const a = e.getBoundingClientRect();
+		for (const f of list.slice(i + 1)) {
+			const b = f.getBoundingClientRect();
+			if (a.width && b.width && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) bad.push(`${name(e)} on ${name(f)}`);
+		}
+	});
+	return bad.slice(0, 4).join(', ');
+});
+/** the end screen with all it can unfold at once: the line's reason, a found word's card, a missed word's */
+const unfold = page => page.evaluate(() => {
+	if (document.getElementById('eWhy').hidden) document.getElementById('eCmp').click();
+	for (const s of ['#eFound .chip.b', '#eExtra .chip']) { const b = [...document.querySelectorAll(s)].at(-1); if (b && !b.classList.contains('sel')) b.click(); }
+});
 const sideways = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 // ---------- looks (done means 10): three screens, light and dark, three text sizes ----------
@@ -433,16 +473,18 @@ if (part('looks')) for (const [w, h] of [[390, 844], [820, 1180], [1180, 820]].f
 		}
 		await ctx.close();
 	}
-	// the end screen, Details open
+	// the end screen, as it opens and all unfolded
 	{
 		const { ctx, page, errors } = await open({ ctx: ctxo, root, state: stateWith([TODAY]) });
 		check(await view(page) === 'end', `${tag}: a solved day opens on its end screen`);
 		const tiles = overlap(await boxes(page, '#eTiles .st, #end > .btns .btn'));
 		check(!tiles && (await sideways(page)) <= 0, `${tag}: end screen fits`, tiles);
 		if (shoot) await shot(page, { path: `${SHOTS}/end-${w}-${scheme}-${sz}.png`, fullPage: true });
-		await page.click('#bDetails');
-		check(!(await page.evaluate(() => document.getElementById('eDet').hidden)) && (await sideways(page)) <= 0 && !overlap(await boxes(page, '#eStats .st')), `${tag}: Details open and fit`);
-		if (shoot && root !== 23) await shot(page, { path: `${SHOTS}/end-details-${w}-${scheme}-${sz}.png`, fullPage: true });
+		const f0 = await endFaults(page);
+		await unfold(page);
+		const f1 = await endFaults(page);
+		check(!f0 && !f1 && (await page.$$('#end .gcard')).length === 2, `${tag}: its words and their cards fit`, f0 || f1);
+		if (shoot && root !== 23) await shot(page, { path: `${SHOTS}/end-words-${w}-${scheme}-${sz}.png`, fullPage: true });
 		check(!errors.length, `${tag}: end screen without errors`, errors.join(' | '));
 		await ctx.close();
 	}
@@ -538,8 +580,9 @@ if (part('looks')) for (const sl of ['land', 'ipad'].filter(slice)) for (const [
 		const hk = await boxes(page, '.hdr > button:not([hidden]), .name > .mark, .nt > *');
 		const cut = await page.evaluate(() => { const d = document.getElementById('day'); return d.scrollWidth > d.clientWidth + 0.5; });
 		check(await view(page) === 'play' && (await txt(page, '#day')).startsWith('Kopfnuss · ') && !overlap(hk) && Math.max(...hk.map(x => x.r)) <= b.x - 8 && !cut, `land ${tag}: a Kopfnuss: the header with "Kopfnuss · …" (whole) beside the board`, overlap(hk));
-		if (root === 17) {
-			await shot(page, { path: `${SHOTS}/land-kopfnuss-${w}x${h}.png` });
+		if (root === 17) await shot(page, { path: `${SHOTS}/land-kopfnuss-${w}x${h}.png` });
+		// solved on each phone; of the iPads, whose boards differ little, on the first
+		if (root === 17 && (!pad || LAND.ipad[0].join() === `${w},${h}`)) {
 			await solveIt(page);
 			check(await view(page) === 'end', `land ${tag}: a Kopfnuss solved by drag on the board at the side`);
 		}
@@ -689,34 +732,29 @@ if (part('play')) {
 	const chips = await page.$$eval('#eFound .chip', c => c.length);
 	check(chips === words.length + 1, 'end: the words found as chips, the Extrawort too', String(chips));
 	check((await txt(page, '#eTitle')) === 'Gelöst in' && /^\d+:\d\d$/.test(await txt(page, '#eTime')), 'end: "Gelöst in" and the time');
-	check(await page.evaluate(() => document.getElementById('eDet').hidden) && await vis(page, '#end [data-open="archive"]') && await vis(page, '#bShare') && await vis(page, '#bAgain') && (await txt(page, '#bAgain')) === 'Wiederholen' && (await page.getAttribute('#bShare', 'aria-label')) === 'Teilen' && !(await page.$('#bNext, #bKnSkip')), 'end: Details shut; Archiv, Wiederholen, Teilen (its icon), no Nächstes');
+	check(await vis(page, '#end [data-open="archive"]') && await vis(page, '#bShare') && await vis(page, '#bAgain') && (await txt(page, '#bAgain')) === 'Wiederholen' && (await page.getAttribute('#bShare', 'aria-label')) === 'Teilen' && !(await page.$('#bNext, #bKnSkip')), 'end: Archiv, Wiederholen, Teilen (its icon), no Nächstes');
 	check(await page.evaluate(() => { const r = [...document.querySelectorAll('#end .btns.acts .btn')].map(b => b.getBoundingClientRect()); return r.length === 3 && r.every(x => Math.abs(x.top - r[0].top) < 1) && r[0].left < r[1].left && r[1].left < r[2].left; }), 'end: Archiv, Wiederholen and Teilen side by side on one line');
 	check(await vis(page, '#eKn') && (await txt(page, '#eKnDay')) === `vom ${longDate(TODAY)}` && (await txt(page, '#bKn')) === 'Kopfnuss spielen', 'end: the day\'s Kopfnuss card under them', await txt(page, '#eKn'));
 	check(await shares(page, 'ok') === `Wortnest, ${shareDay(TODAY)}\n\u{1FABA}\u26A1 Nest gebaut in ${await txt(page, '#eTime')}, 1 Tipp\n${CANON}`, 'end: Teilen: the share sheet gets the badges (a hint, faster than expected), the day, the time, the hints and the public address (not the server it ran on)');
 	check(await shares(page, 'fail') === `Wortnest, ${shareDay(TODAY)}\n\u{1FABA}\u26A1 Nest gebaut in ${await txt(page, '#eTime')}, 1 Tipp\n${CANON}` && (await txt(page, '#toast')) === 'Kopiert.', 'end: Teilen: the sheet fails, the text goes onto the clipboard, "Kopiert."');
 	check(await shares(page, 'abort') === '' && !(await vis(page, '#toast')), 'end: Teilen: the sheet closed by the player: nothing else');
-	await page.click('#bDetails');
-	check(/schneller$/.test(await txt(page, '#eCmp')), 'end: the flash in Teilen agrees with Details: "schneller"', await txt(page, '#eCmp'));
-	const rows = await page.$$eval('#eWords tr', r => r.length - 1);
-	check(rows === words.length && (await txt(page, '#eCmp')).startsWith('Spielzeit'), `end: Details: expected time, the table of all ${words.length} words`);
+	check(/schneller$/.test(await txt(page, '#eCmp')), 'end: the flash in Teilen agrees with the line over the Zeitstrahl: "schneller"', await txt(page, '#eCmp'));
 	{
-		// compared by active time: the bonus word's 10 s off the clock is no faster search
+		// by active time: the bonus word's 10 s off the clock is no faster search
 		const s = await page.evaluate(() => Object.values(window.__wortnest.state().solves)[0]);
-		const cmp = await txt(page, '#eCmp'), du = await page.$$eval('#eWords tr td:nth-child(4)', t => t.map(x => x.textContent));
-		const m = ms => { const t = Math.round(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-		check(s.active > s.ms && cmp.startsWith(`Spielzeit ${m(s.active)} · erwartet `) && Object.keys(s.activeAt || {}).length === words.length
-			&& du.at(-1) === m(Math.max(...Object.values(s.activeAt))), 'end: Details: a bonus word found, the comparison by Spielzeit (active time), the words\' times too', `${cmp} | ${du.at(-1)} | ${s.ms} ${s.active}`);
+		const cmp = await txt(page, '#eCmp'), order = await page.$$eval('#eFound .chip', c => c.map(x => x.dataset.gloss)), dots = await page.$$eval('#eDots i', d => d.map(x => [x.dataset.w, parseFloat(x.style.left)]));
+		check(s.active > s.ms && cmp.startsWith(`Spielzeit ${fmt(s.active)} · erwartet `) && (await txt(page, '#eEnd')) === fmt(s.active), 'end: the line and the Zeitstrahl count the Spielzeit (active time)', `${cmp} | ${s.ms} ${s.active}`);
+		const by = Object.entries(s.activeAt || {}).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+		check(by.length === words.length + 1 && s.bonus.length === 1 && s.bonus[0] in s.activeAt && order.join() === by.join(), 'end: the bonus word\'s time is kept like the others\', the chips stand in the order found', order.join());
+		check(dots.map(d => d[0]).join() === by.join() && dots.every(([w, x]) => Math.abs(x - 100 * s.activeAt[w] / s.active) < 0.1), 'end: a dot for each on the Zeitstrahl, at its time', JSON.stringify(dots.at(-1)));
 	}
-	const stats = await page.$$eval('#eStats .v', v => v.map(x => x.textContent));
-	check(JSON.stringify(stats) === '["1","1","1"]', 'end: Details: Gespielt 1, Gelöst 1, Fehlversuche 1', stats.join(','));
-	await page.click('#eView [data-v="time"]');
-	check(await page.evaluate(() => document.querySelectorAll('.tlrow').length) === words.length, 'end: the timeline toggle');
-	check(!(await page.evaluate(() => !!document.querySelector('tr[data-w], tr.flag'))) && !(await page.evaluate(() => document.body.textContent.includes('kein Ziel'))), 'end: no "kein Ziel"');
+	check(!(await vis(page, '#eNote')) && !(await page.evaluate(() => document.body.textContent.includes('kein Ziel'))), 'end: a first solve without a replay\'s note, no "kein Ziel"');
 	await shot(page, { path: `${SHOTS}/end-played-390.png`, fullPage: true });
-	await page.click('#eView [data-v="table"]');
+	const endText = () => page.evaluate(() => ['#end section:has(#eFound)', '#eSpecial', '#eMissed'].map(s => document.querySelector(s).innerText).join('\n'));
+	const before = await endText();
 	await page.reload();
 	await ready(page);
-	check(await view(page) === 'end' && !(await page.evaluate(() => document.getElementById('eDet').hidden)), 'end: reloaded, the end screen remembers Details open');
+	check(await view(page) === 'end' && (await endText()) === before && (await page.$$('#eDots i')).length === words.length + 1, 'end: reloaded, the same words and times');
 	const solvedMs = await page.evaluate(() => Object.values(window.__wortnest.state().solves)[0].ms);
 	await page.click('#bAgain');
 	st = await W(page);
@@ -735,6 +773,7 @@ if (part('play')) {
 	await page.clock.runFor(1100);	// the end screen comes 900 ms after the solve, on the page's clock
 	check((await txt(page, '#eTitle')).startsWith('Wiederholung'), 'end: the replay ends as "Wiederholung"');
 	check(!(await vis(page, '#bShare')), 'end: a replay offers no Teilen');
+	check((await txt(page, '#eNote')).startsWith('Wiederholung: zählt nicht') && await vis(page, '#eNote') && (await page.$$('#eDots i')).length === words.length && (await page.$$('.scard')).length === 3, 'end: a replay has its own words and times, and says it doesn\'t count', await txt(page, '#eNote'));
 	const after = await page.evaluate(() => { const s = window.__wortnest.state(); return { n: Object.keys(s.solves).length, ms: Object.values(s.solves)[0].ms }; });
 	check(after.n === 1 && after.ms === solvedMs, 'end: the replay counts for neither stats nor the factor');
 	await page.click('#end [data-open="archive"]');
@@ -761,7 +800,9 @@ if (part('play')) {
 	for (const [, t] of Object.entries(st.targets)) if (!(await W(page)).solved) await drag(page, t.paths[0]);
 	await page.clock.runFor(1100);	// the end screen comes 900 ms after the solve, on the page's clock
 	check(await vis(page, '#end') && (await txt(page, '#eTime')) === 'Gelöst!' && (await txt(page, '#eTitle')) === '', 'settings: hidden time: "Gelöst!" instead of the time');
-	check((await page.$$eval('#eWords th', t => t.length)) === 2 && !(await vis(page, '#eCmp')), 'settings: hidden time: Details without times');
+	await unfold(page);
+	await page.click('#eFound .chip');
+	check(!(await vis(page, '#eCmp')) && !(await vis(page, '#eLine')) && !(await vis(page, '#eSpecial')) && await vis(page, '#eWord .gcard') && await vis(page, '#eMissedWord .gcard') && !/\d:\d\d/.test(await endText()), 'settings: hidden time: no line, no Zeitstrahl, no Besondere Wörter; the words and their meanings without times');
 	check(await shares(page, 'ok') === `Wortnest, ${shortDay('2026-12-19')}\n\u{1FABA}\u2728 Nest gebaut, ohne Tipp\n${CANON}`, 'settings: hidden time: Teilen without the time and the flash');
 	await shot(page, { path: `${SHOTS}/end-hidden-390.png`, fullPage: true });
 	await page.click('.hdr [data-open="settings"]');
@@ -776,7 +817,7 @@ if (part('play')) {
 	const rep = JSON.parse(readFileSync(reportFile, 'utf8'));
 	check(rep.app === 'wortnest' && rep.kind === 'debug-report' && dr.suggestedFilename() === 'wortnest-debug-2026-12-20.json', 'report: saved as wortnest-debug-<date>.json');
 	check(rep.games.length >= 3 && rep.rejected.length === 1 && rep.rejected[0].w === nnWord && !('claims' in rep) && !('strikes' in rep), 'report: the rejected word, no claims or strikes', JSON.stringify(rep.rejected));
-	check(rep.settings.hideTime === true && !('vibration' in rep.settings) && rep.settings.details === true && rep.build.version === VERSION && !('haptics' in rep.env) && rep.intro === INTRO, 'report: settings, version, first run; no vibration');
+	check(rep.settings.hideTime === true && !('vibration' in rep.settings) && !('details' in rep.settings) && rep.build.version === VERSION && !('haptics' in rep.env) && rep.intro === INTRO, 'report: settings, version, first run; no vibration');
 	// the one error logged is the share sheet that "end: Teilen" made fail on purpose
 	const repErrors = ownErrors(page, rep.errors);
 	check(repErrors.length === 1 && repErrors[0].source === 'share', 'report: no errors logged but the failed share sheet', JSON.stringify(repErrors));
@@ -827,7 +868,7 @@ if (part('gloss') && slice('main')) {
 	check(await vis(page, '#end'), 'gloss: solved');
 	const [a, b] = await page.$$eval('#eFound [data-gloss]', c => c.slice(0, 2).map(x => x.dataset.gloss));
 	await page.click(`#eFound [data-gloss="${a}"]`);
-	const after = () => page.evaluate(() => { const c = document.querySelector('.gcard'); return c ? `${c.previousElementSibling && c.previousElementSibling.id}:${c.dataset.word}` : ''; });
+	const after = () => page.evaluate(() => { const c = document.querySelector('.gcard'); return c ? `${c.closest('section').querySelector('.wl').id}:${c.dataset.word}` : ''; });
 	check(await after() === `eFound:${a}` && (await page.$$eval('#eFound .sel', x => x.map(e => e.dataset.gloss).join())) === a, `gloss: after the solve a tap on ${a} opens the card under the chips`);
 	check(await userSelect(page, '.gcard li') === 'text', 'gloss: the card\'s text is selectable');
 	await page.click(`#eFound [data-gloss="${b}"]`);
@@ -840,12 +881,12 @@ if (part('gloss') && slice('main')) {
 	check(await after() === '' && !(await page.$('#eFound .sel')), 'gloss: the end screen drawn anew (another day, "Zeit ausblenden") has no old explanation');
 	await page.click('label[for="sHide"]');
 	await page.click('[data-close]');
-	if (await page.evaluate(() => document.getElementById('eDet').hidden)) await page.click('#bDetails');
-	const xw = await page.$$eval('#eBonus .xw', x => x.map(e => e.dataset.gloss));
+	const xw = await page.$$eval('#eExtra .chip', x => x.map(e => e.dataset.gloss));
 	if (xw.length) {
-		await page.click(`#eBonus [data-gloss="${xw.at(-1)}"]`);
-		check((await page.evaluate(() => { const c = document.querySelector('.gcard'); return c && c.previousElementSibling.matches('#eBonus .wl'); })), 'gloss: Details\' Extrawörter explain too, the grey ones as well');
-		await page.click(`#eBonus [data-gloss="${xw.at(-1)}"]`);
+		await page.click(`#eExtra [data-gloss="${xw.at(-1)}"]`);
+		check(await after() === `eExtra:${xw.at(-1)}` && (await page.$$('#eMissedWord .gloss')).length === 1, 'gloss: a missed Extrawort explains too, under its chips');
+		await page.click(`#eExtra [data-gloss="${xw.at(-1)}"]`);
+		check(await after() === '', 'gloss: … and a second tap closes it');
 	} else check(false, 'gloss: the day has Extrawörter to tap');
 	check(!errors.length && await sideways(page) <= 0, 'gloss: no errors, nothing sideways', errors.join(' | '));
 	await ctx.close();
@@ -862,7 +903,7 @@ if (part('gloss')) for (const scheme of ['light', 'dark']) for (const width of [
 	for (const [w, t] of o.words) if (!(await W(o.page)).found.includes(w) && !(await W(o.page)).solved) await drag(o.page, t.paths[0]);
 	await o.page.clock.runFor(1100);	// the end screen comes 900 ms after the solve, on the page's clock
 	await o.page.click(`#eFound [data-gloss="${o.w1}"]`);
-	const c = await box(o.page, '.gcard'), f = await box(o.page, '#eFound'), nx = await box(o.page, '#eFound ~ :not(.gcard):not([hidden])');
+	const c = await box(o.page, '.gcard'), f = await box(o.page, '#eFound'), nx = await box(o.page, '#eSpecial:not([hidden]), #eMissed:not([hidden])');
 	check(c && f && c.y >= f.b - 0.5 && (!nx || nx.y >= c.b - 0.5) && await sideways(o.page) <= 0, `gloss looks: the card sits under the chips, overlapping nothing, ${width} ${scheme}`);
 	await shot(o.page, { path: `${SHOTS}/gloss-card-${width}-${scheme}.png`, fullPage: true });
 	check(!o.errors.length, `gloss looks: no errors, ${width} ${scheme}`, o.errors.join(' | '));
@@ -1871,7 +1912,7 @@ if (part('tabs')) {
 
 // ---------- the end screen's edges: Teilen with no share sheet and no clipboard, the example from
 // the end, the page in another site's frame ----------
-if (part('end')) {
+if (part('end') && slice('edges')) {
 	{
 		// "Beenden" while a found word still flashes (0.45 s): the board is gone when the flash ends
 		const { ctx, page, errors } = await open({ state: stateWith([TODAY]) });
@@ -1933,6 +1974,128 @@ if (part('end')) {
 	}
 }
 
+// ---------- the end screen's words: the line of the time played, three notable ones, the missed ones ----------
+if (part('end') && slice('words')) {
+	const D1 = '2026-12-12', p1 = DAYS.get(D1), sec = o => Object.fromEntries(Object.entries(o).map(([w, s]) => [w, s * 1000]));
+	// a made-up game on the first day's board: 14 words and 3 bonus words in 2:49
+	const targets = sec({ POST: 9, OSTEN: 15, APOSTEL: 29, EITEL: 31, GELTEN: 34, KAPITEL: 65, LEITEN: 73, POSTEN: 78, SEITE: 79, SELEN: 127, SELTEN: 139, STELE: 143, STIEL: 162, VORPOSTEN: 169 });
+	const extra = sec({ SEITEN: 45, GELTE: 52, POSTE: 152 });
+	const game = o => solveOf(D1, p1, { found: Object.keys(targets), ms: 139000, active: 169000, bonus: Object.keys(extra), activeAt: { ...targets, ...extra }, foundAt: targets, ...o });
+	const show = (solve, st = {}) => open({ ctx: { isMobile: true, hasTouch: true }, time: at(D1), state: stateOf([solve], st) });
+	/** what is marked: chips; dots; cards; missed chips */
+	const marked = page => page.evaluate(() => ['#eFound .chip.sel', '#eDots .sel', '#eCards .sel', '#eExtra .sel'].map(s => [...document.querySelectorAll(s)].map(e => e.dataset.gloss || e.dataset.w || e.dataset.special).join(' ') || '-').join('; '));
+	const NONE = '-; -; -; -';
+	const cards = page => page.$$eval('.scard', c => c.map(x => [...x.querySelectorAll('.sk, .wd, .sv')].map(e => e.textContent).join(' ')).join(' | '));
+	const found = page => page.$$eval('#eFound .chip', c => c.map(x => x.dataset.gloss + (x.classList.contains('b') ? '+' : '')).join(' '));
+	const tap = (page, w) => page.click(`#eFound [data-gloss="${w}"]`);
+	{
+		const { ctx, page, errors } = await show(game());
+		await glossDone(page);
+		check((await txt(page, '#eCmp')) === 'Spielzeit 2:49 · erwartet 3:01 · 0:12 schneller' && !(await vis(page, '#eWhy')), 'words: the time played against the expected one', await txt(page, '#eCmp'));
+		await page.click('#eCmp');
+		check((await txt(page, '#eWhy')) === 'Gelöst in 2:19: Spielzeit minus 0:30 für 3 Extrawörter. Erwartet: geschätzt aus dem Brett.' && await vis(page, '#eWhy'), 'words: a tap on it says how the two come about', await txt(page, '#eWhy'));
+		await page.click('#eCmp');
+		check(!(await vis(page, '#eWhy')), 'words: a second tap shuts it');
+		check(await found(page) === 'POST OSTEN APOSTEL EITEL GELTEN SEITEN+ GELTE+ KAPITEL LEITEN POSTEN SEITE SELEN SELTEN STELE POSTE+ STIEL VORPOSTEN', 'words: the chips in the order found, Extrawörter among them in their colour', await found(page));
+		const dots = await page.$$eval('#eDots i', d => d.map(x => `${x.dataset.w}${x.classList.contains('b') ? '+' : ''} ${x.style.left}`));
+		check(dots.length === 17 && dots[5] === 'SEITEN+ 26.6%' && dots[11] === 'SELEN 75.1%' && dots[16] === 'VORPOSTEN 100%' && (await txt(page, '#eLine')) === '0:002:49', 'words: the Zeitstrahl from 0:00 to 2:49, a dot per word at its time', dots.join(', '));
+		check(await cards(page) === 'Längste Suche SELEN 0:48 | Schnellste drei APOSTEL, EITEL, GELTEN 0:05 | Letztes Wort VORPOSTEN 2:49', 'words: Längste Suche, Schnellste drei, Letztes Wort', await cards(page));
+		const missed = p1.bonus.filter(w => !(w in extra));
+		check((await txt(page, '#eMissed h2')) === 'Hätte es noch gegeben' && (await page.$$eval('#eExtra .chip', c => c.map(x => x.dataset.gloss).join())) === missed.join(), `words: "Hätte es noch gegeben": the ${missed.length} missed ones, all at once`);
+		// a chip: its dot, the card with its time and meaning
+		for (const [w, marks, say] of [['SELEN', 'SELEN; SELEN; 0; -', 'Gefunden nach 2:07, 0:48 nach SEITE'], ['SEITEN', 'SEITEN; SEITEN; -; -', 'Extrawort nach 0:45, 0:11 nach GELTEN'], ['POST', 'POST; POST; -; -', 'Gefunden nach 0:09, das erste Wort']]) {
+			await tap(page, w);
+			const m = await marked(page), t = await txt(page, '#eWord .when');
+			check(m === marks && t === say && (await page.$$('#eWord .gloss li')).length > 0, `words: a tap on ${w} marks its dot; when it was found, what it means`, `${m}: ${t}`);
+		}
+		await tap(page, 'POST');
+		check(await marked(page) === NONE && !(await page.$('.gcard')), 'words: a second tap closes it');
+		// a notable one: its chips and dots, the card under the three
+		await page.click('[data-special="1"]');
+		check(await marked(page) === 'APOSTEL EITEL GELTEN; APOSTEL EITEL GELTEN; 1; -' && (await txt(page, '#eSpecialWord')).trim() === 'APOSTEL, EITEL, GELTEN zwischen 0:29 und 0:34 gefunden' && !(await page.$('#eWord .gcard')), 'words: Schnellste drei marks the three, its card under the cards', `${await marked(page)}: ${await txt(page, '#eSpecialWord')}`);
+		await page.click('[data-special="0"]');
+		check(await marked(page) === 'SELEN; SELEN; 0; -' && (await txt(page, '#eSpecialWord .when')) === 'Gefunden nach 2:07, 0:48 nach SEITE' && (await page.$$('#eSpecialWord .gloss li')).length > 0, 'words: Längste Suche: the word, its time and meaning', await marked(page));
+		// a missed one, beside what is picked
+		const m = missed[2];
+		await page.click(`#eExtra [data-gloss="${m}"]`);
+		check(await marked(page) === `SELEN; SELEN; 0; ${m}` && (await txt(page, '#eMissedWord .when')) === `${m} hätte es noch gegeben` && (await page.$$('#eMissedWord .gloss')).length === 1, 'words: a missed word: "… hätte es noch gegeben" and its meaning', await txt(page, '#eMissedWord .when'));
+		await page.click(`#eExtra [data-gloss="${m}"]`);
+		await page.click('[data-special="0"]');
+		check(await marked(page) === NONE && !(await page.$('.gcard')), 'words: second taps close both');
+		// a card shuts above what is tapped: that stays under the finger
+		await tap(page, 'SELEN');
+		const look = () => page.evaluate(() => ({ top: document.querySelector('[data-special="2"]').getBoundingClientRect().top, y: scrollY }));
+		await page.evaluate(() => document.querySelector('[data-special="2"]').scrollIntoView({ block: 'center' }));
+		const l0 = await look();
+		await page.evaluate(() => document.querySelector('[data-special="2"]').click());
+		await page.waitForTimeout(80);
+		const l1 = await look();
+		check(Math.abs(l1.top - l0.top) < 1.5 && l0.y - l1.y > 20, 'words: a card shut above the tapped one: the page scrolls along, the tapped one stays under the finger', `moved ${(l1.top - l0.top).toFixed(1)}, scrolled ${Math.round(l0.y - l1.y)}`);
+		check(!errors.length, 'words: no errors in the console', errors.join(' | '));
+		await ctx.close();
+	}
+	// what a solve can lack: some or all of its times, a missed word
+	const line = async page => `${await vis(page, '#eLine') ? (await page.$$('#eDots i')).length : 'no'} dots, ${await vis(page, '#eSpecial') ? (await page.$$('.scard')).length : 'no'} cards`;
+	const plain = Object.keys(targets).join(' '), after = `${plain} ${Object.keys(extra).map(w => `${w}+`).join(' ')}`;
+	const events = Object.entries({ ...targets, ...extra }).map(([w, t]) => ({ t, ty: 'word', w, res: w in extra ? 'bonus' : 'target' }));
+	const kept = { games: [{ puzzle: p1.id, date: D1, solved: true, replay: false, final: 139000, active: 169000, events }] };
+	for (const [what, solve, st, want, order] of [
+		['a solve from before the bonus words\' times: these last, without a dot', game({ activeAt: targets }), {}, '14 dots, 3 cards', after],
+		['the same with its game kept: the log has their times', game({ activeAt: targets }), kept, '17 dots, 3 cards', ''],
+		['a solve without active times, bonus words found: no Zeitstrahl', game({ activeAt: undefined }), {}, 'no dots, no cards', after],
+		['a solve without active times, no bonus word: the clock\'s', game({ activeAt: undefined, bonus: [], ms: 169000 }), {}, '14 dots, 3 cards', plain],
+	]) {
+		const { ctx, page, errors } = await show(solve, st);
+		await glossDone(page);
+		const l = await line(page), f = await found(page), n = solve.found.length + solve.bonus.length;
+		check(l === want && f.split(' ').length === n && (!order || f === order), `words: ${what}`, `${l}: ${f}`);
+		if (solve.bonus.length && !st.games) {
+			await tap(page, 'SEITEN');
+			check(!(await page.$('#eWord .when')) && (await page.$$('#eWord .gloss li')).length > 0, 'words: … a word without a time: its meaning alone', await txt(page, '#eWord .when'));
+		}
+		const bad = await endFaults(page);
+		check(await vis(page, '#eCmp') && !bad && !errors.length, 'words: … its end screen fits, no errors', bad || errors.join(' | '));
+		await ctx.close();
+	}
+	{
+		const { ctx, page } = await show(game({ bonus: p1.bonus }));
+		check(!(await vis(page, '#eMissed')) && (await page.$$('#eFound .chip.b')).length === p1.bonus.length, 'words: every Extrawort found: no "Hätte es noch gegeben"');
+		await ctx.close();
+	}
+}
+// its looks with the longest lists: the day with the most Extrawörter, the Kopfnuss with the most
+// words; phones and a desktop, light and dark, text at 1, 1.6 and 2 times (17, 27.2, 34 px)
+if (part('end') && slice('looks')) {
+	const most = (list, n) => list.reduce((a, b) => (n(b) > n(a) ? b : a));
+	const size = p => 100 * Object.keys(p.targets).length + p.bonus.length;
+	const wide = most([...DAYS.values()], d => d.bonus.length), kn = most([...DAYS.values()].filter(d => d.kn), d => size(d.kn));
+	for (const [w, h] of [[320, 568], [390, 844], [402, 874], [1280, 900]]) for (const isKn of [false, true]) {
+		const d = isKn ? kn : wide, p = isKn ? kn.kn : wide, tag = `end looks ${w} ${isKn ? 'Kopfnuss' : 'Extrawörter'}`;
+		const solves = [solveOf(d.date, d), ...(isKn ? [solveOf(d.date, p, { kopfnuss: true, onTime: false })] : [])];
+		const { ctx, page, errors } = await open({ ctx: { viewport: { width: w, height: h }, isMobile: w < 500, hasTouch: true }, time: at(d.date), state: stateOf(solves) });
+		await glossDone(page);
+		if (isKn) { await page.waitForSelector('#eKn:not([hidden])'); await page.click('#bKn'); await page.waitForSelector('#eRare:not([hidden])'); }
+		const n = Object.keys(p.targets).length, x = p.bonus.length;
+		check(await view(page) === 'end' && (isKn ? n >= 16 : x >= 40) && (await page.$$('#end .chip')).length === n + x, `${tag}: ${n} words, ${x} Extrawörter, all there`);
+		for (const scheme of ['light', 'dark']) for (const root of [17, 27.2, 34]) {
+			await page.emulateMedia({ colorScheme: scheme });
+			await page.evaluate(px => { document.documentElement.style.fontSize = `${px}px`; }, root);
+			const f0 = await endFaults(page);
+			await unfold(page);
+			const f1 = await endFaults(page);
+			if (scheme === 'light' || root === 17) await shot(page, { path: `${SHOTS}/end-most-${isKn ? 'kopfnuss' : 'extra'}-${w}-${scheme}-${root}.png`, fullPage: true });
+			const special = () => page.evaluate(() => document.querySelector('[data-special="1"]').click());
+			await special();
+			const f2 = await endFaults(page);
+			await special();
+			await page.evaluate(() => { document.querySelector('#eExtra .sel').click(); document.getElementById('eCmp').click(); });
+			check(!f0 && !f1 && !f2, `${tag} ${scheme} text ${root}px: nothing cut or overlapping, cards shut and open`, f0 || f1 || f2);
+		}
+		check(!errors.length, `${tag}: no errors in the console`, errors.join(' | '));
+		await ctx.close();
+	}
+}
+
 // ---------- accessibility: double taps, narrow screens and large text, contrast, a missed letter,
 // what a screen reader hears ----------
 /** WCAG's contrast ratio of two #rrggbb colours (b under a when a has alpha: not needed here) */
@@ -1948,7 +2111,7 @@ if (part('a11y')) {
 	// (large text), text 4.5:1 on the paper, the cards and the chips' tint
 	for (const scheme of ['light', 'dark']) {
 		const { ctx, page } = await open({ ctx: { colorScheme: scheme }, state: stateWith() });
-		const c = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return Object.fromEntries(['bg', 'surface', 'line', 'edge', 'good', 'bonus', 'good-text', 'bonus-text', 'bad-text', 'zero-text', 'pressed', 'ink'].map(k => [k, cs.getPropertyValue(`--${k}`).trim().toLowerCase()])); });
+		const c = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return Object.fromEntries(['bg', 'surface', 'line', 'edge', 'good', 'bonus', 'good-text', 'bonus-text', 'bad-text', 'zero-text', 'pressed', 'ink', 'muted'].map(k => [k, cs.getPropertyValue(`--${k}`).trim().toLowerCase()])); });
 		const hex = Object.values(c).every(v => /^#[0-9a-f]{6}$/.test(v));
 		const r = {
 			'lines on the paper': [contrast(c.edge, c.bg), 3], 'lines on the cards': [contrast(c.edge, c.surface), 3],
@@ -1957,6 +2120,7 @@ if (part('a11y')) {
 			'good text on the paper': [contrast(c['good-text'], c.bg), 4.5], 'good text on its chip': [contrast(c['good-text'], tint(c.good, c.bg, 0.18)), 4.5],
 			'bad text on the paper': [contrast(c['bad-text'], c.bg), 4.5], 'bad text on the cards': [contrast(c['bad-text'], c.surface), 4.5],
 			'the hint badge\'s 0': [contrast(c['zero-text'], c.line), 4.5],
+			'grey text on the paper': [contrast(c.muted, c.bg), 4.5], 'grey text on the cards': [contrast(c.muted, c.surface), 4.5],
 			// the pressed look where a button stands on the paper (no WCAG figure: seen under a finger)
 			'a pressed icon button on the paper': [contrast(c.pressed, c.bg), 1.4], 'the icon on it': [contrast(c.ink, c.pressed), 4.5],
 		};
@@ -2035,10 +2199,10 @@ if (part('a11y')) {
 		const e = await open({ ctx: { viewport: { width: w, height: h }, isMobile: true, hasTouch: true }, root, state: stateWith([TODAY]) });
 		const acts = await e.page.evaluate(() => [...document.querySelectorAll('#end .btns.acts .btn')].map(b => { const r = b.getBoundingClientRect(); return { top: Math.round(r.top), over: b.scrollWidth - b.clientWidth }; }));
 		if (w >= 260) check(acts.length === 3 && acts.every(a => a.top === acts[0].top && a.over <= 0), `${tag}: the end screen: Archiv, Wiederholen and Teilen on one line, their words whole`, JSON.stringify(acts));
-		await e.page.click('#bDetails');
-		// the nest's drawing (its branch) reaches past its box, which clips it sideways: the box counts
-		const past = await e.page.evaluate(W => [...document.querySelectorAll('#end *')].filter(x => !x.closest('#eWords') && !x.closest('[hidden]') && !x.closest('.enest svg.nest *') &&x.getBoundingClientRect().width && x.getBoundingClientRect().right > W + 1).map(x => `${x.id || x.getAttribute("class") || x.tagName} to ${Math.round(x.getBoundingClientRect().right)}`).slice(0, 3), w);
-		check((await sideways(e.page)) <= 0 && !past.length, `${tag}: the end screen with Details: nothing past the screen's edge`, past.join(', '));
+		const f0 = await endFaults(e.page);
+		await unfold(e.page);
+		const f1 = await endFaults(e.page);
+		check(!f0 && !f1, `${tag}: the end screen, also with its cards open: nothing past the screen's edge, cut or overlapping`, f0 || f1);
 		await e.ctx.close();
 	}
 	// a normal phone with the largest text: the icon buttons keep their full size; reading text
@@ -2110,15 +2274,18 @@ if (part('a11y')) {
 		check(!errors.length, 'a11y: no errors in the console', errors.join(' | '));
 		await ctx.close();
 	}
-	// the end screen: Tabelle/Zeitstrahl say which is on; Teilen rests until the share sheet is done
+	// the end screen: what a screen reader hears of the words; Teilen rests until the share sheet is done
 	{
 		const { ctx, page, errors } = await open({ ctx: { isMobile: true, hasTouch: true }, state: stateWith([TODAY]) });
-		await page.click('#bDetails');
-		const seg = () => page.evaluate(() => [...document.querySelectorAll('#eView button')].map(b => `${b.dataset.v}:${b.getAttribute('aria-pressed')}:${b.classList.contains('sel')}`).join(' '));
-		const s1 = await seg();
-		await page.click('#eView [data-v="time"]');
-		const s2 = await seg();
-		check(s1 === 'table:true:true time:false:false' && s2 === 'table:false:false time:true:true', 'a11y: Tabelle and Zeitstrahl say which is on', `${s1} | ${s2}`);
+		const named = async name => (await page.getByRole('button', { name, exact: true }).count()) === 1;
+		const last = await page.$$eval('#eFound .chip', c => c.at(-1).dataset.gloss);
+		check(await named(`${DAYS.get(TODAY).bonus[0]}, Extrawort`) && await named(last) && await named(`Letztes Wort ${last} 2:20`) && (await page.getAttribute('#eLine', 'aria-hidden')) === 'true', 'a11y: a found Extrawort is called one, a card says its kind, word and time, the Zeitstrahl is left out', last);
+		const states = () => page.evaluate(w => [document.getElementById('eCmp').getAttribute('aria-expanded'), document.querySelector(`#eFound [data-gloss="${w}"]`).getAttribute('aria-pressed'), document.querySelector('.scard:last-child').getAttribute('aria-pressed')].join(), last);
+		const s1 = await states();
+		await page.click('#eCmp');
+		await page.click(`#eFound [data-gloss="${last}"]`);
+		const s2 = await states();
+		check(s1 === 'false,false,false' && s2 === 'true,true,true' && (await page.getAttribute('#eWord', 'aria-live')) === 'polite', 'a11y: the line says it is open, the chip and its card that they are picked; the explanation is read out', `${s1} | ${s2}`);
 		await page.evaluate(() => {
 			window.__calls = 0;
 			Object.defineProperty(navigator, 'share', { configurable: true, value: () => { window.__calls++; return new Promise(r => { window.__done = r; }); } });
