@@ -59,7 +59,7 @@ if (process.env.BROWSER && !WEBKIT && process.env.BROWSER !== 'chromium') throw 
 const JOBS = Number(process.env.JOBS) || availableParallelism();
 const PART_TIMEOUT = 1000 * (Number(process.env.PART_TIMEOUT) || 180);
 if (!process.env.ONLY && JOBS > 1) {
-	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['looks', 'grow'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'],
+	const groups = [['looks', '390'], ['looks', '820'], ['looks', '1180'], ['looks', 'land'], ['looks', 'ipad'], ['looks', 'grow'], ['play'], ['offline', 'update'], ['offline', 'load'], ['offline', 'start'], ['offline', 'race'], ['offline', 'alone'],
 		['kopfnuss', 'first'], ['kopfnuss', '402-light'], ['kopfnuss', '402-dark'], ['kopfnuss', '1280-light'], ['kopfnuss', '1280-dark'],
 		['gloss', 'main'], ['gloss', '402'], ['gloss', '1280'], ['gloss', 'gutter'], ['intro'], ['storage'], ['runout'], ['dates'], ['tabs'], ['end'], ['a11y'], ['input'], ['nest', 'main'], ['nest', 'reduce']];
 	const first = ['offline update', 'offline load', 'play', 'gloss main'];
@@ -1396,17 +1396,13 @@ if (part('offline') && slice('update')) {
 	await page.waitForTimeout(300);
 	check(!(await vis(page, '#toast')), 'update: no toast while a game runs');
 	check(await css(page) === 'aaaaaaa', 'update: meanwhile every file still comes from the running release');
+	const codeOf = p => p.evaluate(() => import('./src/build.js').then(m => m.buildInfo().commit)).catch(() => '?');
 	for (const [, t] of words.slice(1)) if (!(await W(page)).solved) await drag(page, t.paths[0]);
-	await page.waitForTimeout(1200);
-	check(await view(page) === 'end' && await vis(page, '#toast [data-act="toast"]') && (await txt(page, '#toast')).includes('Neue Version da.') && (await txt(page, '#toast')).includes('Neu laden'), 'update: the game solved, the toast "Neue Version da." with "Neu laden"');
-	await shot(page, { path: `${SHOTS}/update-toast-390.png` });
-	// what the page asks the waiting worker, kept over the reload: "Neu laden" must ask it to take
-	// over, not just reload (the old release would come back)
-	await page.evaluate(() => { const P = ServiceWorker.prototype, post = P.postMessage; P.postMessage = function (m, ...a) { sessionStorage.setItem('posted', `${sessionStorage.getItem('posted') || ''}|${m}`); return post.call(this, m, ...a); }; });
-	await Promise.all([page.waitForEvent('load'), page.click('#toast [data-act="toast"]')]);
+	for (const until = Date.now() + 10000; Date.now() < until && await codeOf(page) !== 'bbbbbbb';) await page.waitForTimeout(200);
 	await ready(page);
-	check((await page.evaluate(() => sessionStorage.getItem('posted') || '')).includes('|skip'), '"Neu laden": the page asks the waiting release to take over', await page.evaluate(() => sessionStorage.getItem('posted')));
-	check((await txt(page, '#toast')).includes('Neue Version geladen.'), '"Neu laden": then the toast "Neue Version geladen."', await txt(page, '#toast'));
+	check(await codeOf(page) === 'bbbbbbb' && await view(page) === 'end', 'update: the game solved, the new release loads by itself, the end screen back', `${await codeOf(page)} ${await view(page)}`);
+	check((await txt(page, '#toast')).includes('Neue Version geladen.'), 'update: … and says "Neue Version geladen."', await txt(page, '#toast'));
+	await shot(page, { path: `${SHOTS}/update-toast-390.png` });
 	await page.waitForFunction(() => document.getElementById('foot').textContent, null, { timeout: 5000 }).catch(() => {});	// comes after the site's settings
 	check((await txt(page, '#foot')).startsWith(`Version ${VERSION} · bbbbbbb · Quellcode (GPLv3)`), 'the foot of the page: version, commit, source, licence', await txt(page, '#foot'));
 	{
@@ -1422,14 +1418,13 @@ if (part('offline') && slice('update')) {
 		check(lines390 === 1 && t240.startsWith(`${VERSION} · bbbbbbb · Quellcode (GPLv3)`) && lines240 === 1 && t390.startsWith(`Version ${VERSION} · `), 'the foot: one line, "Version" at 390 px, without it at 240 px, back at 390', `${lines390} | ${t240} (${lines240}) | ${t390}`);
 	}
 	check(await page.getAttribute('#foot a', 'href') === `https://github.com/alanceil42/wortnest/releases/tag/v${VERSION}`, 'the foot: the version links to its release', await page.getAttribute('#foot a', 'href'));
-	check(await css(page) === 'bbbbbbb' && (await versionLine(page)).includes('bbbbbbb'), '"Neu laden": the new release, page and files');
-	check(JSON.stringify(await cacheNames(page)) === '["wortnest-bbbbbbb"]', '"Neu laden": the old release\'s cache is gone', JSON.stringify(await cacheNames(page)));
+	check(await css(page) === 'bbbbbbb' && (await versionLine(page)).includes('bbbbbbb'), 'update: the new release, page and files');
+	check(JSON.stringify(await cacheNames(page)) === '["wortnest-bbbbbbb"]', 'update: the old release\'s cache is gone', JSON.stringify(await cacheNames(page)));
 	check(Object.keys(await page.evaluate(() => window.__wortnest.state().solves)).length === 1, 'update: the solve is kept');
-	// ignored: the next start takes it. A start is the app opened again after it was closed (the
+	// never loaded: the next start takes it. A start is the app opened again after it was closed (the
 	// page gone); a mere reload may take it too (src/ui/update.js), Chromium doesn't always let it.
-	// The page touched first: an untouched one, just started, takes a release at once
+	// An open sheet holds the release back until then
 	await page.click('.hdr [data-open="help"]');
-	await page.click('[data-close]');
 	ROOT = C;
 	served.clear();
 	await askUpdate(page);
@@ -1445,11 +1440,11 @@ if (part('offline') && slice('update')) {
 	await page2.goto(BASE);
 	await ready(page2);
 	const next = { css: await css(page2), ver: await versionLine(page2), caches: await cacheNames(page2) };
-	check(next.css === 'ccccccc' && next.ver.includes('ccccccc') && JSON.stringify(next.caches) === '["wortnest-ccccccc"]', 'update: ignored, the next start takes it, all of it', JSON.stringify(next));
+	check(next.css === 'ccccccc' && next.ver.includes('ccccccc') && JSON.stringify(next.caches) === '["wortnest-ccccccc"]', 'update: a release that waited, the next start takes it, all of it', JSON.stringify(next));
 	check(Object.keys(await page2.evaluate(() => window.__wortnest.state().solves)).length === 1 && await view(page2) === 'end', 'update: … with the solve, on its end screen');
 	check((await txt(page2, '#toast')).includes('Neue Version geladen.'), 'update: … and says "Neue Version geladen."');
 	// a release found while the page is still starting (a reload on an iPhone):
-	// it takes over without flashing "Neue Version da." first
+	// it takes over without a notice first
 	await page2.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
 		const t = document.getElementById('toast');
 		new MutationObserver(() => { if (!t.hidden) sessionStorage.setItem('toasts', `${sessionStorage.getItem('toasts') || ''}|${t.textContent}`); }).observe(t, { attributes: true, childList: true, subtree: true });
@@ -1642,6 +1637,10 @@ if (part('offline') && slice('start')) {
 	const T = { ctx: { isMobile: true, hasTouch: true } };
 	const code = page => page.evaluate(() => import('./src/build.js').then(m => m.buildInfo().commit));
 	const origin = page => page.evaluate(() => performance.timeOrigin);
+	const loads = async (page, commit) => {
+		for (const until = Date.now() + 10000; Date.now() < until; await page.waitForTimeout(200)) if (await code(page).catch(() => '?') === commit) { await ready(page); return true; }
+		return false;
+	};
 	const reopen = async (ctx, errors) => {
 		const p = await ctx.newPage();
 		p.on('pageerror', e => errors.push(`pageerror ${e.message}`));
@@ -1672,8 +1671,9 @@ if (part('offline') && slice('start')) {
 		const t0 = await origin(p), s = { code: await code(p), css: await css(p), paused: g0 && g0.pausedBy, found: g0 && g0.found.length };
 		check(s.paused && s.found === 1 && s.code === s.css, 'start: a game restored, a new release found: 5 s on, the page\'s code and its files are of one release', JSON.stringify(s));
 		await solveRest(p, g0);
-		const e = { reloaded: (await origin(p)) !== t0, code: await code(p), css: await css(p), view: await view(p), toast: await txt(p, '#toast') };
-		check(!e.reloaded && e.view === 'end' && e.code === e.css && (e.code === '3333333' ? e.toast.includes('Neue Version da.') : e.code === '4444444'), `start: … solved: its end screen, no reload under it, ${e.code === '3333333' ? 'then "Neue Version da."' : 'the new release took over before the first touch'}`, JSON.stringify(e));
+		const e = { reloaded: (await origin(p).catch(() => 0)) !== t0 };
+		await loads(p, '4444444');
+		check(await view(p) === 'end' && await code(p) === '4444444' && await css(p) === '4444444', `start: … solved (${JSON.stringify(e)}): the new release, its end screen`, `${await code(p)} ${await view(p)}`);
 		check(!errors.length, 'start: … no errors', errors.join(' | '));
 		await ctx.close();
 	}
@@ -1704,7 +1704,7 @@ if (part('offline') && slice('start')) {
 		await ready(p);
 		const g1 = await W(p), u = { first, code: await code(p).catch(() => '?'), css: await css(p).catch(() => '?'), found: g1 && g1.found.length, paused: g1 && g1.pausedBy };
 		check(first.code === '5555555' && first.paused && u.code === '6666666' && u.css === '6666666' && u.found === 1 && u.paused, 'start, late takeover, untouched: the page reloads into the new release at once, the game restored', JSON.stringify(u));
-		// touched first: the game goes on, no reload; after it the toast, its "Neu laden" the new release
+		// touched first: the game goes on, no reload; after it the new release loads
 		ROOT = build('7777777');
 		await askUpdate(p);
 		check(await waiting(p), 'start, late takeover: another release waits');
@@ -1717,11 +1717,7 @@ if (part('offline') && slice('start')) {
 		const v = { c0, reloaded: (await origin(p)) !== t0, code: await code(p), runs: !!now.startedAt && !now.pausedBy, controller: await p.evaluate(() => (navigator.serviceWorker.controller ? navigator.serviceWorker.controller.state : '-')), toast: await vis(p, '#toast') };
 		check(c0 === '6666666' && !v.reloaded && v.code === '6666666' && v.runs && !v.toast, 'start, late takeover after a touch: no reload, the game runs on, no toast during it', JSON.stringify(v));
 		await solveRest(p, g2);
-		const toast = await txt(p, '#toast');
-		check(await view(p) === 'end' && toast.includes('Neue Version da.'), 'start, late takeover after a touch: … solved: "Neue Version da."', toast);
-		await Promise.all([p.waitForEvent('load'), p.click('#toast [data-act="toast"]')]);
-		await ready(p);
-		check(await code(p) === '7777777' && await css(p) === '7777777' && await view(p) === 'end', '… "Neu laden": the new release, page and files, the end screen back', `${await code(p)} ${await css(p)} ${await view(p)}`);
+		check(await loads(p, '7777777') && await css(p) === '7777777' && await view(p) === 'end', 'start, late takeover after a touch: … solved: the new release loads, page and files, the end screen back', `${await code(p)} ${await view(p)}`);
 		check(!errors.length, 'start, late takeover: no errors', errors.join(' | '));
 		await ctx.close();
 	}
@@ -1739,9 +1735,9 @@ if (part('offline') && slice('start')) {
 		await page.waitForTimeout(500);
 		const under = (await vis(page, '#toast')) && await txt(page, '#toast');
 		const onScrim = await page.evaluate(() => document.elementFromPoint(10, 10) === document.getElementById('scrim'));
+		const still = await code(page);
 		await page.mouse.click(10, 10);
-		await page.waitForTimeout(300);
-		check(!under && onScrim && !(await vis(page, '#scrim')) && (await txt(page, '#toast')).includes('Neue Version da.'), 'sheet: shut by a tap beside it: "Neue Version da." (none while it was open)', `under ${under}, on the scrim ${onScrim}, toast "${await txt(page, '#toast')}"`);
+		check(!under && onScrim && still === '8888888' && await loads(page, '9999999'), 'sheet: shut by a tap beside it: the new release loads (not while it was open)', `under ${under}, on the scrim ${onScrim}, before ${still}`);
 		check(!errors.length, 'sheet: … no errors', errors.join(' | '));
 		await ctx.close();
 	}
@@ -1759,12 +1755,47 @@ if (part('offline') && slice('start')) {
 		await askUpdate(page);
 		check(await waiting(page), 'undo: a new release waits while "Rückgängig" is on offer');
 		await page.waitForTimeout(500);
-		const during = await txt(page, '#toast');
+		const during = await txt(page, '#toast'), still = await code(page);
 		await page.clock.runFor(8000);
-		check(during.includes('Rückgängig') && await vis(page, '#toast') && (await txt(page, '#toast')).includes('Neue Version da.'), 'undo: "Rückgängig" stays its 8 s, then "Neue Version da."', `${during}, then ${await txt(page, '#toast')}`);
+		check(during.includes('Rückgängig') && still === 'aaaa111' && await loads(page, 'bbbb222'), 'undo: "Rückgängig" stays its 8 s, then the new release loads', `${during}, ${still}`);
 		check(!errors.length, 'undo: … no errors', errors.join(' | '));
 		await ctx.close();
 	}
+	ROOT = REPO;
+}
+
+// a new release that comes while no game runs loads at once, back where the page was: today's end
+// screen, an older day's, a Kopfnuss not begun; never into a game, a paused one neither
+if (part('offline') && slice('alone')) {
+	const code = page => page.evaluate(() => import('./src/build.js').then(m => m.buildInfo().commit)).catch(() => '?');
+	const comes = async (page, commit) => {
+		await lookDone(page);
+		ROOT = build(commit);
+		await askUpdate(page).catch(() => {});	// the reload may cut the question off
+		for (const until = Date.now() + 10000; Date.now() < until; await page.waitForTimeout(200)) if (await code(page) === commit) { await ready(page); return true; }
+		return false;
+	};
+	ROOT = build('a10e001');
+	const { ctx, page, errors } = await open({ ctx: { isMobile: true, hasTouch: true }, state: stateWith(['2026-12-13', TODAY]) });
+	await swReady(page);
+	await page.mouse.click(5, 300);	// a first touch: the start is over
+	check(await comes(page, 'a10e002') && await css(page) === 'a10e002' && await view(page) === 'end', 'alone: the new release loads at once, page and files, the end screen back', await code(page));
+	check((await txt(page, '#toast')).includes('Neue Version geladen.'), 'alone: … and says "Neue Version geladen."', await txt(page, '#toast'));
+	await page.click('#end [data-open="archive"]');
+	await page.click('[data-day="2026-12-13"]');
+	check(await comes(page, 'a10e003') && await view(page) === 'end' && (await txt(page, '#day')).includes('13.12.'), 'alone: an older day\'s end screen comes back', await txt(page, '#day'));
+	await page.click('#bKn');
+	const kn = (await W(page)).puzzle;
+	check(await comes(page, 'a10e004') && (await W(page)).puzzle === kn && !(await W(page)).startedAt, 'alone: a Kopfnuss not begun comes back', await txt(page, '#day'));
+	await page.clock.runFor(600);
+	await page.click('#pausecard'); await page.clock.runFor(600);
+	await hide(page, true); await hide(page, false);
+	const g = await W(page);
+	await comes(page, 'a10e005').catch(() => {});
+	const n = await W(page);
+	check(await code(page) === 'a10e004' && !!g.startedAt && !!g.pausedBy && n.startedAt === g.startedAt && !(await vis(page, '#toast')), 'alone: a paused game: nothing loads, no notice', `${await code(page)} ${g.pausedBy}`);
+	check(!errors.length, 'alone: no errors', errors.join(' | '));
+	await ctx.close();
 	ROOT = REPO;
 }
 

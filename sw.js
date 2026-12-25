@@ -8,7 +8,7 @@
 // this deploy (the page's own loads on a first visit); a batch or its word explanations whose
 // sha256 in puzzles/index.json matches the old release's copy is copied from there instead. The
 // page is served from the cache of the worker that controls it. A new release
-// waits until the page lets it take over (src/ui/update.js: "Neu laden", or the next start); then
+// waits until the page lets it take over (src/ui/update.js: once no game runs, or the next start); then
 // the old caches go. A checkout that wasn't archived (a test server) is "dev": network first,
 // the cache only when offline.
 

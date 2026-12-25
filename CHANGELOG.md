@@ -7,6 +7,13 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.16 - 2026-12-25
+
+- A new version loads by itself as soon as no game is running, back where the page was; the notice
+  with "Neu laden" is gone.
+- About a hundred words that are not nice to look for (stench, the body's mess, names one calls
+  people) are only bonus words now. 28 days and 72 Kopfnüsse from 2026-12-31 on have a new board.
+
 ## 2.15 - 2026-12-25
 
 - The puzzles of holidays and other special days are easier from 2026-12-26: no more lines on the

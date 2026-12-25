@@ -1,8 +1,7 @@
 // Offline and updates, the page's side (the worker is sw.js). The worker keeps one cache per
 // release and serves the page from it. A new release installs in the background and waits:
-// - while the page is open, a temporary toast offers "Neu laden", never while a game runs;
-// - at the next start a waiting release takes over before anything is shown, or while the page
-//   is untouched; one found once a game is on the board waits for the toast after it.
+// - while the page is open, it takes over at once, or as soon as no game runs (load);
+// - one that waited takes over at the next start, before anything is shown.
 // Either way the page reloads once, all from the new release: never a mix of two.
 
 import { buildInfo } from '../build.js';
@@ -64,27 +63,20 @@ async function serverRelease() {
 
 /**
  * The new release controls the page: reload into it.
- * - 'start': a takeover the page asked for at its start. At once while nothing is drawn or nobody
- *   touched the page yet (a game it restored is saved and paused), even with a game on the board.
- *   After a touch the page goes on and the toast offers the reload, as for a release found later:
- *   never a reload under the player's finger, never one held back until a game ends.
- * - 'toast': "Neu laden" in the toast: at the first moment no game runs.
+ * - 'start': a takeover the page asked for at its start: at once while nothing is drawn or nobody
+ *   touched the page yet (a game it restored is saved and paused); after a touch as 'idle'.
+ * - 'idle': at once, unless a game began in that moment: then as soon as none runs.
  * - 'force': "Neue Version laden": at once, during a game too (the player asked).
  */
-function reloadWhenTaken(mode) {
-	sw.addEventListener('controllerchange', function go() {
+function reloadWhenTaken(mode, keep = () => {}) {
+	sw.addEventListener('controllerchange', () => {
 		if (reloading) return;
-		if (mode === 'start' && touched && !holding) { note('taken over after a touch: the toast offers the reload'); ready(); return; }
-		if (mode === 'toast' && busy()) { setTimeout(go, 1000); return; }
+		const untouched = mode === 'start' && (holding || !touched);
+		if (mode !== 'force' && !untouched && busy()) { note('taken over during a game: the reload waits'); ready(); return; }
 		reloading = true;
+		keep();
 		location.reload();
 	});
-}
-
-/** at the start: a waiting release takes over now while no game is on the board; with one (the
- * app opened again on a paused game) the toast offers it after the game */
-function takeAtStart(w, starting) {
-	if (starting && !busy()) { reloadWhenTaken('start'); skip(w); } else ready();
 }
 
 /**
@@ -100,7 +92,7 @@ export async function takeWaiting() {
 		reloadWhenTaken('start');
 		skip(r.waiting);
 		// if the worker doesn't answer, go on with the old release rather than hang (a takeover after
-		// that is a start's: at once while untouched, else the toast)
+		// that is a start's: at once while untouched, else once no game runs)
 		return await new Promise(res => {
 			setTimeout(() => { holding = false; res(reloading); }, 3000);
 			sw.addEventListener('controllerchange', () => res(true), { once: true });
@@ -114,8 +106,8 @@ export async function takeWaiting() {
 /**
  * Register the worker and watch for a new release.
  * @param {{ready: () => void, busy: () => boolean, log: (msg: string) => void,
- *   workerError: (msg: string) => void, after?: Promise<unknown>}} o ready: a new release waits;
- *   busy: a game runs (no reload then); workerError: what went wrong in the worker, which has no
+ *   workerError: (msg: string) => void, after?: Promise<unknown>}} o ready: a new release waits,
+ *   the page calls load; busy: a reload now would interrupt a game or the like; workerError: what went wrong in the worker, which has no
  *   error log of its own; after: the page's own loads are done (on a first visit the worker
  *   registers only then)
  */
@@ -129,10 +121,6 @@ export function startUpdates(o) {
 		const d = e.data;
 		if (d && d.type === 'wortnest-worker-error' && typeof d.message === 'string') o.workerError(d.message);
 	});
-	// before the first touch the page is still starting: a release found waiting then takes over
-	// at once (Chromium may report it only after takeWaiting looked)
-	let starting = true;
-	addEventListener('pointerdown', () => { starting = false; }, { capture: true, once: true });
 	// a first visit (no worker yet): register only once the page has what it loads itself, the word
 	// explanations too, so the install gets them from the browser's cache ("unchanged", sw.js) and
 	// doesn't download them a second time beside the page's own loads; FIRST_WAIT at most
@@ -159,9 +147,8 @@ export function startUpdates(o) {
 				if (w.state === 'redundant' && was !== 'activating' && was !== 'activated' && w !== reg.active) log(`a new release was dropped before it took over (${workers()})`);
 				was = w.state;
 			});
-			// still starting: take over now rather than flash the toast and reload under it
 			const done = () => {
-				if (w !== own && w.state === 'installed' && sw.controller) takeAtStart(w, starting);
+				if (w !== own && w.state === 'installed' && sw.controller) ready();
 			};
 			w.addEventListener('statechange', done);
 			done();
@@ -169,10 +156,8 @@ export function startUpdates(o) {
 		// a release that waited: Chromium may fill in r.waiting a moment after the registration
 		let looks = 0;
 		const look = () => {
-			// at the start without the fallback reload of takeNow (no reload loop when held back)
-			if (r.waiting && r.waiting !== own && sw.controller) takeAtStart(r.waiting, starting);
-			else if (starting && ++looks < 15) setTimeout(look, 200);
-			else starting = false;	// 3 s on: a release found later waits for the toast
+			if (r.waiting && r.waiting !== own && sw.controller) ready();
+			else if (++looks < 15) setTimeout(look, 200);
 		};
 		look();
 		watch(r.installing);
@@ -221,20 +206,37 @@ const newer = (page, server) => !!(page && server && server !== page);
 /** ask the server for a new sw.js, at most once a minute */
 export function check() {
 	if (!reg || Date.now() - lastCheck < 60000) return;
-	lastCheck = Date.now();
+	lastCheck = lookFrom = Date.now();
 	(async () => {
 		const server = await serverRelease();
 		note(`check: server ${server}`);
 		await reg.update();
 		note(`check: ${workers()}`);
 		if (newer(buildInfo().commit, server) && !(await found())) await nudge(server);
-	})().catch(err => note(`check failed: ${err && err.message}`));
+	})().catch(err => note(`check failed: ${err && err.message}`)).finally(() => { lookFrom = 0; });
 }
 
-/** "Neu laden": the waiting release takes over, the page reloads; force: also during a game */
-export function takeNow(force = false) {
+let lookFrom = 0;	// when check's look began, 0 without one
+
+/**
+ * No game runs: the waiting release takes over and the page reloads into it. Where the browser holds
+ * it back, nothing reloads (it would be the old release again, over and over): the next start takes it.
+ * @param {() => void} keep called right before the reload
+ */
+export function load(keep) {
+	if (!reg || reloading) return;
+	// not while a look runs: WebKit answers no update() any more once a page went away during one
+	if (lookFrom && Date.now() - lookFrom < LOOK_WAIT) { setTimeout(ready, 500); return; }
+	// taken over already (another tab, a late takeover): only the reload is missing
+	if (!reg.waiting) { reloading = true; keep(); location.reload(); return; }
+	reloadWhenTaken('idle', keep);
+	skip(reg.waiting);
+}
+
+/** "Neue Version laden": the waiting release takes over, the page reloads, during a game too */
+function takeNow() {
 	if (!reg || !reg.waiting) { location.reload(); return; }
-	reloadWhenTaken(force ? 'force' : 'toast');
+	reloadWhenTaken('force');
 	skip(reg.waiting);
 	// if the browser holds the new release back, reload anyway: the old one, whole (it then takes
 	// over at the next start)
@@ -300,7 +302,7 @@ async function lookAndLoad(step, save) {
 		if (got !== 'ok') { log(`Neue Version laden: ${got} (${workers()})`); return got; }
 	}
 	save();
-	takeNow(true);
+	takeNow();
 	return 'reload';
 }
 export const LOAD_WAIT = 30000;
