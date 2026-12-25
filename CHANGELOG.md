@@ -12,6 +12,8 @@ that are not released yet collect under "Unreleased".
 - The puzzles of holidays and other special days are easier from 2026-12-26: no more lines on the
   board than on any other day, and about as much time to solve. They hold fewer of the day's
   words for it. Three of their Kopfnüsse have a new board.
+- Eleven Kopfnüsse from 2027-01-18 have a new rare word: theirs said itself (a compound of two
+  everyday words, or an adjective with -heit).
 - Fixed: on the end screen the Teilen button slipped into a second line on small phones and with
   larger text.
 
