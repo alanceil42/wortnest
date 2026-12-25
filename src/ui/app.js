@@ -821,10 +821,10 @@ function whenText(words) {
 	const [x] = xs;
 	return `<b>${x.extra ? 'Extrawort' : 'Gefunden'} nach ${t(x.at)}</b>, ${x.after ? `${t(x.gap)} nach ${esc(x.after)}` : 'das erste Wort'}`;
 }
-/** an explanation's card: the word (unless the line names it), when it was found, its meaning */
-function wordCard(words, when, head = true) {
+/** an explanation's card: the word, when it was found ('' for a missed one), its meaning */
+function wordCard(words, when) {
 	const one = words.length === 1;
-	return `<div class="gcard" data-word="${esc(words.join(' '))}">${one && head ? `<h3>${esc(words[0])}</h3>` : ''}${when ? `<p class="when">${when}</p>` : ''}${one ? glossHtml(words[0]) : ''}</div>`;
+	return `<div class="gcard" data-word="${esc(words.join(' '))}">${one ? `<h3>${esc(words[0])}</h3>` : ''}${when ? `<p class="when">${when}</p>` : ''}${one ? glossHtml(words[0]) : ''}</div>`;
 }
 /** what is picked, marked on the chips, the dots and the cards, its explanation where it was tapped */
 function showPicked() {
@@ -838,7 +838,7 @@ function showPicked() {
 	rareCard(isRare ? rare : '');
 	$('eWord').innerHTML = at === 'chip' && words.length && !isRare ? wordCard(words, whenText(words)) : '';
 	$('eSpecialWord').innerHTML = at !== 'chip' && words.length ? wordCard(words, whenText(words)) : '';
-	$('eMissedWord').innerHTML = missed ? wordCard([missed], `<b>${esc(missed)}</b> hätte es noch gegeben`, false) : '';
+	$('eMissedWord').innerHTML = missed ? wordCard([missed], '') : '';
 }
 /** a tap on a chip or a card: picked, or a second time no more. The card that shuts may stand above
  * the tapped one: the page scrolls along, so that stays under the finger */

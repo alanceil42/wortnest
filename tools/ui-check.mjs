@@ -2018,7 +2018,7 @@ if (part('end') && slice('words')) {
 		// a missed one, beside what is picked
 		const m = missed[2];
 		await page.click(`#eExtra [data-gloss="${m}"]`);
-		check(await marked(page) === `SELEN; SELEN; 0; ${m}` && (await txt(page, '#eMissedWord .when')) === `${m} hätte es noch gegeben` && (await page.$$('#eMissedWord .gloss')).length === 1, 'words: a missed word: "… hätte es noch gegeben" and its meaning', await txt(page, '#eMissedWord .when'));
+		check(await marked(page) === `SELEN; SELEN; 0; ${m}` && (await txt(page, '#eMissedWord h3')) === m && !(await page.$('#eMissedWord .when')) && (await page.$$('#eMissedWord .gloss')).length === 1, 'words: a missed word: the word and its meaning, nothing else', await txt(page, '#eMissedWord h3'));
 		await page.click(`#eExtra [data-gloss="${m}"]`);
 		await page.click('[data-special="0"]');
 		check(await marked(page) === NONE && !(await page.$('.gcard')), 'words: second taps close both');
