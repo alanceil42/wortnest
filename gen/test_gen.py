@@ -543,7 +543,7 @@ class Kopfnuss(unittest.TestCase):
 		# and neighbours give the same board, and other neighbours can give another
 		import hunbonus
 		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
-		b, _, d = next(x for x in self.served() if x[2]['date'] >= gen.rules_from())
+		b, _, d = next(x for x in self.served() if x[2]['date'] >= gen.rules_from() and not x[2].get('special'))
 		k = d['kn']
 		uses = sorted(x['date'] for x in b['days'] if x['kn']['rare'] == k['rare'])
 		self.assertEqual(k['seed'], gen.kn_seed(b, k['rare'], uses.index(d['date']) + 1, k.get('redo', 0)))
@@ -950,7 +950,7 @@ class Check(unittest.TestCase):
 	each break its message and exit 1. check.py runs in this process with gen.load stubbed (the
 	lexicon is loaded already). No word is named here: players read this repository."""
 	PUZZLES = os.path.join(HERE, '..', 'puzzles')
-	DAYS = 10
+	DAYS = 20
 
 	@classmethod
 	def setUpClass(cls):
@@ -958,8 +958,9 @@ class Check(unittest.TestCase):
 		idx = json.load(open(os.path.join(cls.PUZZLES, 'index.json'), encoding='utf-8'))
 		cls.entry = idx['batches'][0]
 		b = json.load(open(os.path.join(cls.PUZZLES, cls.entry['file']), encoding='utf-8'))
-		# from the day before the rules date on: one day as played, the others under the rules
-		b['days'] = b['days'][first_day(b):][:cls.DAYS]
+		# from the day before the first special day on (the day before the rules date where that is
+		# earlier): days as played before and after each rule's own first day, the others under the rules
+		b['days'] = b['days'][min(first_day(b), max(0, sum(d['date'] < gen.SPECIAL_FROM for d in b['days']) - 1)):][:cls.DAYS]
 		b['start'] = cls.entry['start'] = b['days'][0]['date']
 		cls.batch = b
 		cls.old = read_json(cls.PUZZLES, cls.entry['file'])['days'][:first_day(b) + 5]
@@ -1011,7 +1012,7 @@ class Check(unittest.TestCase):
 	def test_ok(self):
 		code, out = self.run_check(*self.copy())
 		self.assertEqual(code, 0, out)
-		self.assertIn(f"{self.entry['file']}: {self.DAYS} days checked (1 as played", out)
+		self.assertIn(f"{self.entry['file']}: {self.DAYS} days checked ({self.ruled[0]} as played", out)
 		self.assertIn(f"{self.DAYS} Kopfnüsse checked", out)
 
 	def test_days(self):
@@ -1056,7 +1057,7 @@ class Check(unittest.TestCase):
 
 	def test_special(self):
 		# a special day (specials.txt) by its own rules; its rule constants turned up or down here
-		sp = [k for k in self.ruled if self.batch['days'][k].get('special')]
+		sp = [k for k, d in enumerate(self.batch['days']) if d.get('special')]
 		even = [k for k in sp if self.batch['days'][k]['date'] >= gen.SPECIAL_EVEN_FROM]
 		self.assertTrue(even and even[0] > sp[0], 'a special day before SPECIAL_EVEN_FROM and one from it on in the copy')
 		k, j = even[0], sp[0]
@@ -1087,7 +1088,7 @@ class Check(unittest.TestCase):
 		old = gen.KN_PATHS; gen.KN_PATHS = 1
 		try:
 			b, idx, g = self.copy()
-			day = next(d['date'] for d in b['days'] if d['date'] >= gen.KN_PATHS_FROM)
+			day = next(d['date'] for d in b['days'] if d['date'] >= max(gen.KN_PATHS_FROM, gen.rules_from()))
 			self.broken(rf'{day} Kopfnuss: \d+ 4-letter paths, 1 or more', b, idx, g)
 			gen.KN_PATHS_FROM, was = '9999-12-31', gen.KN_PATHS_FROM
 			try: self.assertRaises(AssertionError, self.broken, r'4-letter paths', *self.copy())
@@ -1106,7 +1107,7 @@ class Check(unittest.TestCase):
 		old = gen.KN_OPENERS; gen.KN_OPENERS = 17
 		try:
 			b, idx, g = self.copy()
-			day = next(d['date'] for d in b['days'] if d['date'] >= gen.KN_OPENERS_FROM)
+			day = next(d['date'] for d in b['days'] if d['date'] >= max(gen.KN_OPENERS_FROM, gen.rules_from()))
 			self.broken(rf'{day} Kopfnuss: \d+ targets free a line when found first, under 17', b, idx, g)
 			gen.KN_OPENERS_FROM, was = '9999-12-31', gen.KN_OPENERS_FROM
 			try: self.assertRaises(AssertionError, self.broken, r'free a line', *self.copy())
@@ -1244,13 +1245,14 @@ def first_day(batch):
 
 
 def served_copy(days):
-	"""a temp out with days of the served batch from the last one as played on, and an index.json (no
-	gloss file) -> (out, file name)"""
+	"""a temp out with days of the served batch, the last one as played and the normal days (no special
+	ones: their Kopfnüsse go by other rules) after it, and an index.json (no gloss file) -> (out, file name)"""
 	import json, tempfile
 	puz = os.path.join(HERE, '..', 'puzzles')
 	entry = json.load(open(os.path.join(puz, 'index.json'), encoding='utf-8'))['batches'][0]
 	with open(os.path.join(puz, entry['file']), encoding='utf-8') as f: b = json.load(f)
-	b['days'] = b['days'][first_day(b):][:days]
+	k = first_day(b)
+	b['days'] = (b['days'][k:k + 1] + [d for d in b['days'][k + 1:] if not d.get('special')])[:days]
 	b['start'] = b['days'][0]['date']
 	out = tempfile.mkdtemp()
 	gen.write_json(os.path.join(out, entry['file']), b, separators=(',', ':'))
