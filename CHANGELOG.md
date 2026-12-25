@@ -7,6 +7,8 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.17 - 2026-12-25
+
 - The end screen shows your words in the order you found them, bonus words too, on one line of the
   time you played; under them the longest search, the fastest three and the last word, then the bonus
   words you missed. A tap on a word says when you found it and what it means. The table, the
