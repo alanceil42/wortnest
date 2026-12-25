@@ -5,7 +5,7 @@
 # WHEN: MM-DD; E+n or E-n, days from Easter Sunday; A1-A4, the Advent Sundays; MM-Sn, the n-th Sunday of
 # month MM. The first line that falls on a day wins. Name: what the page shows ("Heiligabend · 24.12.").
 # own: words that say the day alone (STOLLEN, KRIPPE); also: words that fit only beside them (GANS, NACHT).
-# A board has 6-7 of the words, at least 3 own, and its longest target is an own word. The words are
+# A board has 4-7 of the words, at least 3 own, and its longest target is an own word. The words are
 # targets on that day only. rare: the Kopfnuss's rare word, the first that gives a board (else the one
 # planned for the day). Every word in the lexicon; base forms; no franchise's names; no private days.
 A1 1. Advent: own: ADVENT ADVENTSKRANZ ADVENTSZEIT KRANZ KERZE KALENDER TÜRCHEN GLÜHWEIN PUNSCH LEBKUCHEN TANNE TANNENZWEIG ZIMTSTERN SPEKULATIUS | also: LICHT ZIMT STERN ZWEIG DUFT WACHS DOCHT FLAMME MANDEL NUSS GOLD BAND BUDE MARKT KEKS TEIG ANIS NELKE SCHNEE WINTER ABEND LIED BACKEN ZUCKER WARTEN DUNKEL | rare: OBLATE

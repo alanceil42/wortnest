@@ -171,8 +171,8 @@ a batch against the lists as they are today; words.py lists every word of a batc
 Special days (gen/specials.txt: holidays, the Advent Sundays and a few fun days, from SPECIAL_FROM)
 get a board of their own, its entry a `special` with the name the page shows: SPECIAL_T of the
 day's words (own words, which say the day alone, and words that fit beside them; a family counts
-once), at least SPECIAL_OWN own ones and the longest target one of them, up to SPECIAL_LINES lines
-and an expected time of at least SPECIAL_FLOOR. The day's words are targets that day only. Their
+once), at least SPECIAL_OWN own ones and the longest target one of them, no more lines than any other
+day and an expected time within SPECIAL_TIME, around the other days' median. The day's words are targets that day only. Their
 theme pairs are kept apart among special days within SPECIAL_PAIRS days. Their Kopfnuss takes the
 day's rare word where one gives a board, with KN_SPECIAL of the day's words on it.
 

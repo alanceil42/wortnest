@@ -334,11 +334,16 @@ class Specials(unittest.TestCase):
 		self.assertFalse(gen.special_rare_ok(own + 'ER', dict(sp2, rare=(own + 'ER',))))
 		self.assertFalse(gen.special_rare_ok(sp['own'][0], dict(sp, rare=(sp['own'][0],))), 'a word of the day is no rare word')
 
+	def test_rules(self):
+		# the special days before SPECIAL_EVEN_FROM keep the rules they were made and played under
+		self.assertEqual(gen.special_rules('2026-12-25'), gen.SPECIAL_BEFORE)
+		self.assertEqual(gen.special_rules('2026-12-26'), (gen.SPECIAL_T, gen.SPECIAL_LINES, gen.SPECIAL_TIME))
+
 	def test_board(self):
 		# a special day's board by its rules (day_check checks it again, as gen.py does)
 		import hunbonus
 		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
-		date = '2026-12-25'
+		date = '2026-12-26'
 		sp = gen.special_of(date)
 		b = gen.special_board(7, sp, date, set(), [], 2)
 		self.assertIsNotNone(b)
@@ -352,7 +357,8 @@ class Specials(unittest.TestCase):
 		edges = {tuple(e) for e in b['edges']}
 		self.assertLessEqual(len(edges), gen.SPECIAL_LINES)
 		t = gen.draft3(edges, {w: x['paths'] for w, x in b['targets'].items()})
-		self.assertTrue(gen.SPECIAL_FLOOR <= t <= gen.HARD_CAP, t)
+		self.assertTrue(gen.SPECIAL_TIME[0] <= t <= gen.SPECIAL_TIME[1], t)
+		self.assertLessEqual(len(edges), gen.DAY_LINES, 'no more lines than a normal day')
 		# beside the day's words only normal targets
 		self.assertEqual([w for w in b['targets'] if w not in gen.TARGET and w not in sp['words']], [])
 
@@ -1051,8 +1057,9 @@ class Check(unittest.TestCase):
 	def test_special(self):
 		# a special day (specials.txt) by its own rules; its rule constants turned up or down here
 		sp = [k for k in self.ruled if self.batch['days'][k].get('special')]
-		self.assertGreaterEqual(len(sp), 2, 'two special days in the copy')
-		k, j = sp[0], sp[1]
+		even = [k for k in sp if self.batch['days'][k]['date'] >= gen.SPECIAL_EVEN_FROM]
+		self.assertTrue(even and even[0] > sp[0], 'a special day before SPECIAL_EVEN_FROM and one from it on in the copy')
+		k, j = even[0], sp[0]
 		day, name = self.batch['days'][k]['date'], self.batch['days'][k]['special']['name']
 		b, idx, g = self.copy(); del b['days'][k]['special']
 		self.broken(rf'{day}: {name} without its special board', b, idx, g)
@@ -1066,7 +1073,7 @@ class Check(unittest.TestCase):
 		self.broken(rf'{day}: headline \S+: not the longest target', b, idx, g)
 		b, idx, g = self.copy(); b['days'][j]['theme']['words'] = b['days'][k]['theme']['words']
 		self.broken(r'theme pair \S+\+\S+ again \(first .*, a special day within', b, idx, g)
-		for const, value, regex in (('SPECIAL_FLOOR', 10 ** 6, rf"{day}: expected \d+ s, under a special day's"), ('SPECIAL_LINES', 1, rf'{day}: \d+ lines'),
+		for const, value, regex in (('SPECIAL_TIME', (10 ** 6, 10 ** 6), rf"{day}: expected \d+ s, not a special day's"), ('SPECIAL_LINES', 1, rf'{day}: \d+ lines'),
 				('SPECIAL_OWN', 99, rf'{day}: \d day words, \d own: not'), ('KN_SPECIAL', 99, rf"{day} Kopfnuss: fewer than 99 of {name}'s words")):
 			old = getattr(gen, const); setattr(gen, const, value)
 			try:

@@ -92,7 +92,7 @@ for (const b of index.batches) {
 			if (d.theme) {
 				keysIn(d.theme, ['group', 'words'], `${what} theme`);
 				assert.match(d.theme.group, d.special ? NAME : /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß -]{0,29}$/, `${what}: theme group`);
-				const [lo, hi] = d.special ? [6, 7] : [2, 3];
+				const [lo, hi] = d.special ? [4, 7] : [2, 3];
 				assert.ok(Array.isArray(d.theme.words) && d.theme.words.length >= lo && d.theme.words.length <= hi && d.theme.words.every(w => w in d.targets), `${what}: theme words`);
 			}
 			if (d.kn) {
