@@ -7,6 +7,8 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.16 - 2026-12-25
+
 - A new version loads by itself as soon as no game is running, back where the page was; the notice
   with "Neu laden" is gone.
 - About a hundred words that are not nice to look for (stench, the body's mess, names one calls
