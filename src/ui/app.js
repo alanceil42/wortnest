@@ -61,7 +61,7 @@ let T = tc.touch(), pid = null, down = 0, downAt = 0, backs = 0, lastPt = null, 
 let sayT = null;
 let CONFIG = {};
 let intro = null;	// the first run while it shows
-let updateReady = false, updateRest = 0;	// a new release to offer; not again before this time
+let updateReady = false;
 let KNS = new Map();	// date -> that day's Kopfnuss (a puzzle)
 let KNBYID = new Map();	// Kopfnuss id -> puzzle
 let GLOSS = gl.store();	// word explanations, the Kopfnüsse's too: their files come after the first board
@@ -372,7 +372,7 @@ function showView(v) {
 	if (!inIntro) $('bSkip').hidden = true;
 	fitDay();	// the buttons beside the line come and go
 	if (v !== 'end') endG = null;
-	offerUpdate();
+	loadUpdate();
 }
 /** the line under the name: "Mi 16.12.2026", "Kopfnuss · Mi 16.12.2026", "Heiligabend · Do 24.12.2026"
  * on a special day, " · Archiv" after an older day's; short, the date is "16.12." */
@@ -871,10 +871,8 @@ async function share() {
 async function busy(b, run) {
 	if (b.disabled) return;
 	b.disabled = true;
-	running++;
-	try { await run(); } finally { b.disabled = false; running--; }
+	try { await run(); } finally { b.disabled = false; }
 }
-let running = 0;	// how many of them are at it (a share sheet stays open until the player shuts it)
 /** onto the clipboard; older browsers: a hidden textarea and execCommand (as xxl-scorer and catch-triage) */
 async function copyText(text) {
 	try { await navigator.clipboard.writeText(text); return true; } catch { /* fall back */ }
@@ -1048,10 +1046,10 @@ function wireSettings() {
 	});
 	$('sFile').addEventListener('input', e => { ST.settings.fileName = e.target.value; save(); out(); });
 }
-/** the player shut the sheet (its X or a tap beside it): a new release that came meanwhile is offered now */
+/** the player shut the sheet (its X or a tap beside it): a new release that came meanwhile loads now */
 function shutSheet() {
 	closeSheet();
-	offerUpdate();
+	loadUpdate();
 }
 $('scrim').addEventListener('click', e => { if (e.target === $('scrim')) shutSheet(); });
 
@@ -1144,34 +1142,32 @@ async function debugReport() {
 	if (await saveFile(file)) toast(`Gesichert: ${file.name}`);
 }
 
-// ---------- toast with an action: Undo, "Neu laden" ----------
-let toastT = null, actionFn = null, dropFn = null, lateFn = null;
+// ---------- toast with an action: Undo ----------
+let toastT = null, actionFn = null, dropFn = null;
 /** an offered action is over without its tap: its drop runs */
 function endAction() {
 	const d = dropFn;
-	actionFn = null; dropFn = null; lateFn = null;
+	actionFn = null; dropFn = null;
 	if (d) d();
 }
 /**
  * @param {string} msg
- * @param {{warn?: boolean, action?: {label: string, run: () => void}, drop?: () => void, late?: () => void}} [o] an
- *   action's toast stays about 8 s, or until the next tap elsewhere or the next toast; then drop runs;
- *   late: only when the 8 s passed without either
+ * @param {{warn?: boolean, action?: {label: string, run: () => void}, drop?: () => void}} [o] an
+ *   action's toast stays about 8 s, or until the next tap elsewhere or the next toast; then drop runs
  */
-function toast(msg, { warn = false, action = null, drop = null, late = null } = {}) {
+function toast(msg, { warn = false, action = null, drop = null } = {}) {
 	if (warn) errorLog.add('toast', msg);
 	clearTimeout(toastT);
 	endAction();
 	actionFn = action && action.run;
 	dropFn = action && drop;
-	lateFn = action && late;
 	const t = $('toast');
 	t.replaceChildren();
 	const m = document.createElement('div'); m.textContent = msg; t.append(m);
 	if (action) { const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.dataset.act = 'toast'; b.textContent = action.label; t.append(b); }
 	t.classList.toggle('warn', warn);
 	t.hidden = false;
-	toastT = setTimeout(() => { const l = lateFn; t.hidden = true; endAction(); if (l) l(); else offerUpdate(); }, action ? 8000 : warn ? 6000 : 3000);
+	toastT = setTimeout(() => { t.hidden = true; endAction(); loadUpdate(); }, action ? 8000 : warn ? 6000 : 3000);
 }
 // an offered action ends with the next tap elsewhere
 document.addEventListener('pointerdown', e => {
@@ -1191,45 +1187,17 @@ const UPD_TEXT = {
 	failed: 'Die neue Version lädt nicht. Später noch einmal.',
 	slow: 'Lädt noch. Gleich noch einmal tippen.',
 };
-/** a game runs: started, not solved, on the board. The toast waits for its end */
+/** a game runs: started, not solved, on the board */
 const gameRuns = () => view === 'play' && G && G.startedAt && !G.solved;
-const canOffer = () => !(actionFn || gameRuns() || view === 'intro' || !$('scrim').hidden);
-/**
- * A new release is offered; left alone, it loads by itself when the toast's time is up. A tap
- * elsewhere means "not now": offered again after UPDATE_AGAIN, or once the game or sheet is over.
- */
-function offerUpdate() {
-	// an Undo on offer stays: the release is offered once that toast is gone
-	if (!updateReady || !canOffer() || Date.now() < updateRest) return;
-	const alone = loadsAlone();
-	updateRest = Date.now() + UPDATE_AGAIN;
-	if (alone) setTimeout(offerUpdate, UPDATE_AGAIN + 100);
-	else updateReady = false;	// once; ignored, the release takes over at the next start
-	toast(alone ? 'Neue Version da. Lädt gleich.' : 'Neue Version da.', {
-		action: { label: 'Neu laden', run: () => { updateReady = false; persist(); keepPlace(); upd.takeNow(); } },
-		late: alone ? () => {
-			if (!quiet()) return;	// offered again
-			updateReady = false;
-			upd.takeQuietly(() => { keepPlace(); try { sessionStorage.setItem(ALONE, `${Date.now()}`); } catch { /* loadsAlone saw it work */ } });
-		} : null,
-	});
+/** a reload now would interrupt a game, an open sheet, the example or an Undo on offer, or lose a
+ * solve that storage refused */
+const updateWaits = () => !!(gameRuns() || actionFn || view === 'intro' || !$('scrim').hidden || refusalTold);
+/** a new release that waits is loaded, now or at the next call once nothing is interrupted */
+function loadUpdate() {
+	if (!updateReady || updateWaits()) return;
+	updateReady = false;
+	upd.load(keepPlace);
 }
-const UPDATE_AGAIN = 30000;
-/** a reload now would interrupt nothing: no game, sheet or Undo, no explanation being read, no share
- * sheet open, no solve that storage refused (it would be lost) */
-const quiet = () => canOffer() && !running && !refusalTold && !(view === 'end' && document.querySelector('.gcard'));
-const ALONE = 'wortnest.alone';	// when this tab last loaded a release by itself
-/** at most one release by itself in 10 minutes: a server that answers with two releases in turn (a
- * CDN during a deploy) must not reload the page back and forth. None while storage refuses saves */
-function loadsAlone() {
-	if (refusalTold) return false;
-	try {
-		const last = +sessionStorage.getItem(ALONE) || 0;
-		sessionStorage.setItem(ALONE, `${last}`);
-		return Math.abs(Date.now() - last) > 600000;
-	} catch { return false; }
-}
-
 const PLACE = 'wortnest.place';
 /** the board or end screen shown, for the page after the reload into a new release */
 function keepPlace() {
@@ -1240,14 +1208,14 @@ function keepPlace() {
 function openPlace() {
 	let k = null;
 	try { k = JSON.parse(sessionStorage.getItem(PLACE)); sessionStorage.removeItem(PLACE); } catch { /* none */ }
-	const p = k && k.today === TODAY && Math.abs(Date.now() - k.at) < 60000 && (BYID.get(k.id) || KNBYID.get(k.id));
+	const p = k && k.today === TODAY && Math.abs(Date.now() - k.at) < 60000 && puzzleOf(k.id);
 	if (!p) return false;
 	openPuzzle(p, { fresh: k.fresh === true });
 	return true;
 }
 
 /** a moment after an action's toast went, not under the finger that ended it; a toast that followed keeps its time */
-const updateSoon = () => setTimeout(() => { if ($('toast').hidden) offerUpdate(); }, 600);
+const updateSoon = () => setTimeout(() => { if ($('toast').hidden) loadUpdate(); }, 600);
 
 /** the release changed since the last start (a toast, as any other): "Neue Version geladen."
  * Storage from before this key counts as an older release when something was played on it. */
@@ -1347,7 +1315,7 @@ document.addEventListener('click', e => {
 			if (r !== 'reload') b.disabled = false;
 		}, () => { say(UPD_TEXT.failed); b.disabled = false; });
 	}
-	else if (act === 'toast') { const u = actionFn; actionFn = null; dropFn = null; lateFn = null; $('toast').hidden = true; if (u) u(); updateSoon(); }
+	else if (act === 'toast') { const u = actionFn; actionFn = null; dropFn = null; $('toast').hidden = true; if (u) u(); updateSoon(); }
 	else if (act === 'delete-all') deleteAllData();
 	else if (act === 'example') {
 		// the example puzzle again; the game stays paused by the menu and goes on afterwards
@@ -1424,7 +1392,7 @@ async function main() {
 	afterReload(afterDelete());
 	let loaded;
 	const after = new Promise(res => { loaded = res; });	// the page's own loads: puzzles and explanations
-	upd.startUpdates({ ready: () => { updateReady = true; offerUpdate(); }, busy: () => !!(gameRuns() || actionFn), quiet, log: m => errorLog.add('update', m), workerError: m => errorLog.add('worker', m), after });
+	upd.startUpdates({ ready: () => { updateReady = true; loadUpdate(); }, busy: updateWaits, log: m => errorLog.add('update', m), workerError: m => errorLog.add('worker', m), after });
 	showClock();
 	const config = loadConfig();
 	try {

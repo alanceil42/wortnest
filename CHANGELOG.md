@@ -7,9 +7,8 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
-- A new version loads by itself: "Neue Version da." shows for 8 seconds as before, and then the page
-  loads it without a tap, back where it was. Never during a game; a tap elsewhere puts it off for
-  half a minute.
+- A new version loads by itself as soon as no game is running, back where the page was; the notice
+  with "Neu laden" is gone.
 
 ## 2.15 - 2026-12-25
 
