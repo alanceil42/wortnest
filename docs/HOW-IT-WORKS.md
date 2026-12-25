@@ -124,8 +124,10 @@ first visit the worker registers only after the page's own loads), and a puzzle 
 sha256 in index.json matches the old release's copy is copied from there. The site's build
 writes every file's sha256 into the published sw.js (tools/site-sums.py): a file that isn't
 this release's fails the install, so a CDN serving two releases mid-deploy never mixes them. A
-new release waits. Once no game is running, the page offers it once ("Neue Version
-da." with "Neu laden"); left alone, it takes over at the next start, before anything shows or
+new release waits. Once no game is running, the page offers it ("Neue Version da. Lädt gleich."
+with "Neu laden") and after 8 s without a tap loads it by itself, back on the board or end screen
+shown; a tap elsewhere puts it off for 30 s. It loads by itself at most once in 10 minutes, never
+over a game, a sheet or an Undo. A release still waiting takes over at the next start, before anything shows or
 while nothing was touched (with a game on the board it is offered after the game instead). Then
 the old caches go, and the page says "Neue Version geladen." "Neue Version laden" in
 Einstellungen looks at once (15 s at most) and takes a new release over even during a game,

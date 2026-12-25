@@ -61,7 +61,7 @@ let T = tc.touch(), pid = null, down = 0, downAt = 0, backs = 0, lastPt = null, 
 let sayT = null;
 let CONFIG = {};
 let intro = null;	// the first run while it shows
-let updateReady = false;
+let updateReady = false, updateRest = 0;	// a new release to offer; not again before this time
 let KNS = new Map();	// date -> that day's Kopfnuss (a puzzle)
 let KNBYID = new Map();	// Kopfnuss id -> puzzle
 let GLOSS = gl.store();	// word explanations, the Kopfnüsse's too: their files come after the first board
@@ -871,8 +871,10 @@ async function share() {
 async function busy(b, run) {
 	if (b.disabled) return;
 	b.disabled = true;
-	try { await run(); } finally { b.disabled = false; }
+	running++;
+	try { await run(); } finally { b.disabled = false; running--; }
 }
+let running = 0;	// how many of them are at it (a share sheet stays open until the player shuts it)
 /** onto the clipboard; older browsers: a hidden textarea and execCommand (as xxl-scorer and catch-triage) */
 async function copyText(text) {
 	try { await navigator.clipboard.writeText(text); return true; } catch { /* fall back */ }
@@ -1143,31 +1145,33 @@ async function debugReport() {
 }
 
 // ---------- toast with an action: Undo, "Neu laden" ----------
-let toastT = null, actionFn = null, dropFn = null;
+let toastT = null, actionFn = null, dropFn = null, lateFn = null;
 /** an offered action is over without its tap: its drop runs */
 function endAction() {
 	const d = dropFn;
-	actionFn = null; dropFn = null;
+	actionFn = null; dropFn = null; lateFn = null;
 	if (d) d();
 }
 /**
  * @param {string} msg
- * @param {{warn?: boolean, action?: {label: string, run: () => void}, drop?: () => void}} [o] an
- *   action's toast stays about 8 s, or until the next tap elsewhere or the next toast; then drop runs
+ * @param {{warn?: boolean, action?: {label: string, run: () => void}, drop?: () => void, late?: () => void}} [o] an
+ *   action's toast stays about 8 s, or until the next tap elsewhere or the next toast; then drop runs;
+ *   late: only when the 8 s passed without either
  */
-function toast(msg, { warn = false, action = null, drop = null } = {}) {
+function toast(msg, { warn = false, action = null, drop = null, late = null } = {}) {
 	if (warn) errorLog.add('toast', msg);
 	clearTimeout(toastT);
 	endAction();
 	actionFn = action && action.run;
 	dropFn = action && drop;
+	lateFn = action && late;
 	const t = $('toast');
 	t.replaceChildren();
 	const m = document.createElement('div'); m.textContent = msg; t.append(m);
 	if (action) { const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.dataset.act = 'toast'; b.textContent = action.label; t.append(b); }
 	t.classList.toggle('warn', warn);
 	t.hidden = false;
-	toastT = setTimeout(() => { t.hidden = true; endAction(); offerUpdate(); }, action ? 8000 : warn ? 6000 : 3000);
+	toastT = setTimeout(() => { const l = lateFn; t.hidden = true; endAction(); if (l) l(); else offerUpdate(); }, action ? 8000 : warn ? 6000 : 3000);
 }
 // an offered action ends with the next tap elsewhere
 document.addEventListener('pointerdown', e => {
@@ -1189,11 +1193,57 @@ const UPD_TEXT = {
 };
 /** a game runs: started, not solved, on the board. The toast waits for its end */
 const gameRuns = () => view === 'play' && G && G.startedAt && !G.solved;
+const canOffer = () => !(actionFn || gameRuns() || view === 'intro' || !$('scrim').hidden);
+/**
+ * A new release is offered; left alone, it loads by itself when the toast's time is up. A tap
+ * elsewhere means "not now": offered again after UPDATE_AGAIN, or once the game or sheet is over.
+ */
 function offerUpdate() {
 	// an Undo on offer stays: the release is offered once that toast is gone
-	if (!updateReady || actionFn || gameRuns() || view === 'intro' || !$('scrim').hidden) return;
-	updateReady = false;	// once; ignored, the release takes over at the next start
-	toast('Neue Version da.', { action: { label: 'Neu laden', run: () => { persist(); upd.takeNow(); } } });
+	if (!updateReady || !canOffer() || Date.now() < updateRest) return;
+	const alone = loadsAlone();
+	updateRest = Date.now() + UPDATE_AGAIN;
+	if (alone) setTimeout(offerUpdate, UPDATE_AGAIN + 100);
+	else updateReady = false;	// once; ignored, the release takes over at the next start
+	toast(alone ? 'Neue Version da. Lädt gleich.' : 'Neue Version da.', {
+		action: { label: 'Neu laden', run: () => { updateReady = false; persist(); keepPlace(); upd.takeNow(); } },
+		late: alone ? () => {
+			if (!quiet()) return;	// offered again
+			updateReady = false;
+			upd.takeQuietly(() => { keepPlace(); try { sessionStorage.setItem(ALONE, `${Date.now()}`); } catch { /* loadsAlone saw it work */ } });
+		} : null,
+	});
+}
+const UPDATE_AGAIN = 30000;
+/** a reload now would interrupt nothing: no game, sheet or Undo, no explanation being read, no share
+ * sheet open, no solve that storage refused (it would be lost) */
+const quiet = () => canOffer() && !running && !refusalTold && !(view === 'end' && document.querySelector('.gcard'));
+const ALONE = 'wortnest.alone';	// when this tab last loaded a release by itself
+/** at most one release by itself in 10 minutes: a server that answers with two releases in turn (a
+ * CDN during a deploy) must not reload the page back and forth. None while storage refuses saves */
+function loadsAlone() {
+	if (refusalTold) return false;
+	try {
+		const last = +sessionStorage.getItem(ALONE) || 0;
+		sessionStorage.setItem(ALONE, `${last}`);
+		return Math.abs(Date.now() - last) > 600000;
+	} catch { return false; }
+}
+
+const PLACE = 'wortnest.place';
+/** the board or end screen shown, for the page after the reload into a new release */
+function keepPlace() {
+	if (!day) return;
+	try { sessionStorage.setItem(PLACE, JSON.stringify({ id: day.id, today: TODAY, fresh: view === 'play' && !!G && G.replay && !G.startedAt, at: Date.now() })); } catch { /* today's board then */ }
+}
+/** back to it: true when it is open again */
+function openPlace() {
+	let k = null;
+	try { k = JSON.parse(sessionStorage.getItem(PLACE)); sessionStorage.removeItem(PLACE); } catch { /* none */ }
+	const p = k && k.today === TODAY && Math.abs(Date.now() - k.at) < 60000 && (BYID.get(k.id) || KNBYID.get(k.id));
+	if (!p) return false;
+	openPuzzle(p, { fresh: k.fresh === true });
+	return true;
 }
 
 /** a moment after an action's toast went, not under the finger that ended it; a toast that followed keeps its time */
@@ -1297,7 +1347,7 @@ document.addEventListener('click', e => {
 			if (r !== 'reload') b.disabled = false;
 		}, () => { say(UPD_TEXT.failed); b.disabled = false; });
 	}
-	else if (act === 'toast') { const u = actionFn; actionFn = null; dropFn = null; $('toast').hidden = true; if (u) u(); updateSoon(); }
+	else if (act === 'toast') { const u = actionFn; actionFn = null; dropFn = null; lateFn = null; $('toast').hidden = true; if (u) u(); updateSoon(); }
 	else if (act === 'delete-all') deleteAllData();
 	else if (act === 'example') {
 		// the example puzzle again; the game stays paused by the menu and goes on afterwards
@@ -1374,7 +1424,7 @@ async function main() {
 	afterReload(afterDelete());
 	let loaded;
 	const after = new Promise(res => { loaded = res; });	// the page's own loads: puzzles and explanations
-	upd.startUpdates({ ready: () => { updateReady = true; offerUpdate(); }, busy: () => !!(gameRuns() || actionFn), log: m => errorLog.add('update', m), workerError: m => errorLog.add('worker', m), after });
+	upd.startUpdates({ ready: () => { updateReady = true; offerUpdate(); }, busy: () => !!(gameRuns() || actionFn), quiet, log: m => errorLog.add('update', m), workerError: m => errorLog.add('worker', m), after });
 	showClock();
 	const config = loadConfig();
 	try {
@@ -1388,7 +1438,7 @@ async function main() {
 	config.then(() => { footShown = true; fitFoot(); });
 	TODAY = berlinDate();
 	if (rec.needsIntro(ST)) showIntro();
-	else openToday();
+	else if (!openPlace()) openToday();
 	announceRelease();
 	requestAnimationFrame(() => setTimeout(() => loadGlosses().then(loaded), 0));	// after the board's first frame
 	document.addEventListener('visibilitychange', () => {

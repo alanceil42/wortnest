@@ -1,6 +1,7 @@
 // Offline and updates, the page's side (the worker is sw.js). The worker keeps one cache per
 // release and serves the page from it. A new release installs in the background and waits:
-// - while the page is open, a temporary toast offers "Neu laden", never while a game runs;
+// - while the page is open, a temporary toast offers "Neu laden", never while a game runs; left
+//   alone, the page loads the release itself when the toast's time is up (takeQuietly);
 // - at the next start a waiting release takes over before anything is shown, or while the page
 //   is untouched; one found once a game is on the board waits for the toast after it.
 // Either way the page reloads once, all from the new release: never a mix of two.
@@ -8,7 +9,7 @@
 import { buildInfo } from '../build.js';
 
 const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
-let reg = null, reloading = false, lastCheck = 0, busy = () => false, log = () => {}, ready = () => {};
+let reg = null, reloading = false, lastCheck = 0, busy = () => false, quiet = () => false, log = () => {}, ready = () => {};
 // the player touched the page since it started: a takeover asked for at the start reloads under
 // the player's finger only before that
 let touched = false;
@@ -69,14 +70,18 @@ async function serverRelease() {
  *   After a touch the page goes on and the toast offers the reload, as for a release found later:
  *   never a reload under the player's finger, never one held back until a game ends.
  * - 'toast': "Neu laden" in the toast: at the first moment no game runs.
+ * - 'quiet': the toast's time was up (takeQuietly): at once, unless the player began something in
+ *   that moment; then the release is offered again.
  * - 'force': "Neue Version laden": at once, during a game too (the player asked).
  */
-function reloadWhenTaken(mode) {
+function reloadWhenTaken(mode, keep = () => {}) {
 	sw.addEventListener('controllerchange', function go() {
 		if (reloading) return;
 		if (mode === 'start' && touched && !holding) { note('taken over after a touch: the toast offers the reload'); ready(); return; }
+		if (mode === 'quiet' && !quiet()) { note('taken over, the player went on: offered again'); ready(); return; }
 		if (mode === 'toast' && busy()) { setTimeout(go, 1000); return; }
 		reloading = true;
+		keep();
 		location.reload();
 	});
 }
@@ -113,15 +118,16 @@ export async function takeWaiting() {
 
 /**
  * Register the worker and watch for a new release.
- * @param {{ready: () => void, busy: () => boolean, log: (msg: string) => void,
+ * @param {{ready: () => void, busy: () => boolean, quiet: () => boolean, log: (msg: string) => void,
  *   workerError: (msg: string) => void, after?: Promise<unknown>}} o ready: a new release waits;
- *   busy: a game runs (no reload then); workerError: what went wrong in the worker, which has no
- *   error log of its own; after: the page's own loads are done (on a first visit the worker
+ *   busy: a game runs (no reload then); quiet: a reload now would interrupt nothing;
+ *   workerError: what went wrong in the worker, which has no error log of its own; after: the page's own loads are done (on a first visit the worker
  *   registers only then)
  */
 export function startUpdates(o) {
 	if (!sw) return;
 	busy = o.busy;
+	quiet = o.quiet;
 	log = o.log;
 	ready = o.ready;
 	sw.addEventListener('controllerchange', () => note('a new release took over'));
@@ -221,14 +227,34 @@ const newer = (page, server) => !!(page && server && server !== page);
 /** ask the server for a new sw.js, at most once a minute */
 export function check() {
 	if (!reg || Date.now() - lastCheck < 60000) return;
-	lastCheck = Date.now();
+	lastCheck = lookFrom = Date.now();
 	(async () => {
 		const server = await serverRelease();
 		note(`check: server ${server}`);
 		await reg.update();
 		note(`check: ${workers()}`);
 		if (newer(buildInfo().commit, server) && !(await found())) await nudge(server);
-	})().catch(err => note(`check failed: ${err && err.message}`));
+	})().catch(err => note(`check failed: ${err && err.message}`)).finally(() => { lookFrom = 0; });
+}
+let lookFrom = 0;	// when the look under way began, 0 without one
+
+/**
+ * The toast's time was up and nobody tapped: the waiting release takes over and the page reloads
+ * into it, if a reload still interrupts nothing (startUpdates' quiet). Unlike takeNow it never
+ * reloads without the takeover: where the browser holds the release back, that would be the old
+ * release again, and its toast, over and over; the next start takes it then.
+ * @param {() => void} keep called right before the reload
+ */
+export function takeQuietly(keep) {
+	if (!reg || reloading) return;
+	// not while a look runs: WebKit answers no update() any more once a page went away during one
+	if (lookFrom && Date.now() - lookFrom < LOOK_WAIT) { setTimeout(() => takeQuietly(keep), 500); return; }
+	if (!quiet()) { ready(); return; }
+	note(`the toast's time is up: ${workers()}`);
+	// taken over already (another tab, a late takeover at the start): only the reload is missing
+	if (!reg.waiting) { reloading = true; keep(); location.reload(); return; }
+	reloadWhenTaken('quiet', keep);
+	skip(reg.waiting);
 }
 
 /** "Neu laden": the waiting release takes over, the page reloads; force: also during a game */

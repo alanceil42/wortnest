@@ -7,6 +7,10 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+- A new version loads by itself: "Neue Version da." shows for 8 seconds as before, and then the page
+  loads it without a tap, back where it was. Never during a game; a tap elsewhere puts it off for
+  half a minute.
+
 ## 2.15 - 2026-12-25
 
 - The puzzles of holidays and other special days are easier from 2026-12-26: no more lines on the
