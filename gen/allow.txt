@@ -257,3 +257,6 @@ YANG
 ZASTER
 ZEITLANG
 ÖKONOMETRIE
+# English words with a German dictionary entry, once rare words of a Kopfnuss
+DEBUGGING
+DEEPFAKE

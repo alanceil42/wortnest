@@ -7,6 +7,9 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+- Rare words that still look or sound English are only bonus words now; five Kopfnüsse from
+  2027-03-17 on have a new rare word.
+
 ## 2.17 - 2026-12-25
 
 - The end screen shows your words in the order you found them, bonus words too, on one line of the
