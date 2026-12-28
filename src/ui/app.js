@@ -15,7 +15,7 @@ import * as nest from '../core/nest.js';
 import { createNest } from './nest.js';
 import * as rec from '../core/records.js';
 import { backupFileName } from '../core/filename.js';
-import { shareText, shareUrl } from '../core/share.js';
+import { shareText, shareUrl, BADGES } from '../core/share.js';
 import * as gl from '../core/gloss.js';
 import * as kn from '../core/kopfnuss.js';
 import { homeScreenStep, isIPad, holdPageMove } from '../core/platform.js';
@@ -979,6 +979,8 @@ function openSheet(kind, word = '') {
 			<button class="btn" type="button" data-act="example">Probierrätsel noch einmal</button></div>
 		<div class="group"><p class="text">Ein echtes Wort, das nicht gesucht ist, zählt als Extrawort und nimmt 10 Sekunden von der Uhr. Jeden Tag ein Rätsel; verpasste Tage im Archiv (Kalender). Auf die Uhr tippen hält sie an. Du hast 3 Tipps pro Rätsel; an jedem neuen Tag sind es wieder 3.</p></div>
 		<div class="group"><p class="text">Nach jedem gelösten Tagesrätsel wartet eine Kopfnuss: ein schwereres Rätsel mit einem seltenen Wort, für alle dieselbe, auch im Archiv. Sie zählt nicht für die Serie und nicht für die erwartete Zeit.</p></div>
+		<div class="group"><p class="text">Teilen verrät kein Wort. Die Zeichen im Text:<br>${BADGES.day} Tagesrätsel gelöst<br>${BADGES.kopfnuss} Kopfnuss gelöst<br>${BADGES.noHint} ohne Tipp<br>${BADGES.faster} schneller als erwartet</p>
+			<p class="text">Jeder hat seine eigene erwartete Zeit, geschätzt aus dem Brett und den letzten Spielen. Auch wer länger gebraucht hat als du, kann also ein ${BADGES.faster} haben.</p></div>
 		<div class="group"><p class="text">Gespeichert wird nur auf diesem Gerät. Einstellungen, Backup sichert deine Lösungen als Datei.</p></div>
 		<div class="group"><p class="text">Wortnest ist eine deutsche Version von <a href="${ORIGINAL}" target="_blank" rel="noopener noreferrer nofollow">Zanagrams</a>, einem englischen Worträtsel von PZL games. Danke für die Idee! Wortnest ist ein Hobbyprojekt und nicht mit PZL games verbunden.</p></div>`;
 	}
