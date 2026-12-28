@@ -2387,7 +2387,9 @@ if (part('dates')) {
 		// the example puzzle left open overnight; the Archiv after New Year, the page never closed
 		const { ctx, page, errors } = await open({ time: new Date('2026-12-30T21:00:00Z'), state: stateWith() });
 		await page.click('.hdr [data-open="help"]');
-		check(/Tippe auf ein gefundenes Wort/.test(await txt(page, '#sheet')) && /3 Tipps pro Rätsel/.test(await txt(page, '#sheet')), 'help: "So geht\'s" says that a found word explains itself, and when the Tipps come back');
+		const help = await txt(page, '#sheet');
+		check(/Tippe auf ein gefundenes Wort/.test(help) && /3 Tipps pro Rätsel/.test(help), 'help: "So geht\'s" says that a found word explains itself, and when the Tipps come back');
+		check(['\u{1FABA} Tagesrätsel gelöst', '\u{1F423} Kopfnuss gelöst', '\u2728 ohne Tipp', '\u26A1 schneller als erwartet'].every(t => help.includes(t)) && /Jeder hat seine eigene erwartete Zeit/.test(help), 'help: "So geht\'s" explains the badges in Teilen, and that the expected time is each player\'s own', help);
 		await page.click('[data-act="example"]');
 		await hide(page, true); await page.clock.fastForward(10 * 3600000); await hide(page, false);
 		await page.click('#bSkip');

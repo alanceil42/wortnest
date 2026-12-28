@@ -7,6 +7,9 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+- "So geht's" explains the emojis in the shared text, and that the flash compares with each player's
+  own expected time.
+
 ## 2.18 - 2026-12-27
 
 - Rare words that still look or sound English are only bonus words now; five Kopfnüsse from

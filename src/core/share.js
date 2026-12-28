@@ -5,6 +5,9 @@
 import { shortDay, longDate } from './days.js';
 import { fmt } from './timing.js';
 
+/** the badges in front of a line; "So geht's" explains them */
+export const BADGES = { day: '\u{1FABA}', kopfnuss: '\u{1F423}', noHint: '\u2728', faster: '\u26A1' };
+
 /** "ohne Tipp", "1 Tipp", "2 Tipps" */
 export const hintsText = n => (n > 0 ? `${n} ${n === 1 ? 'Tipp' : 'Tipps'}` : 'ohne Tipp');
 
@@ -42,11 +45,11 @@ export function shareUrl(canonical, href) {
  *   the chick; sparkles without a hint; a flash when faster than expected. Then the address
  */
 export function shareText({ special = '', date, day = null, kopfnuss = null, hideTime = false, url = '' }) {
-	const line = (s, icon, done) => s && `${icon}${s.hints > 0 ? '' : '\u2728'}${s.faster && !hideTime ? '\u26A1' : ''} ${done}${hideTime ? '' : ` in ${fmt(s.ms)}`}, ${hintsText(s.hints)}`;
+	const line = (s, icon, done) => s && `${icon}${s.hints > 0 ? '' : BADGES.noHint}${s.faster && !hideTime ? BADGES.faster : ''} ${done}${hideTime ? '' : ` in ${fmt(s.ms)}`}, ${hintsText(s.hints)}`;
 	return [
 		`Wortnest, ${special ? `${special} ${longDate(date)}` : shortDay(date)}`,
-		line(day, '\u{1FABA}', 'Nest gebaut'),
-		line(kopfnuss, '\u{1F423}', 'Kopfnuss geknackt'),
+		line(day, BADGES.day, 'Nest gebaut'),
+		line(kopfnuss, BADGES.kopfnuss, 'Kopfnuss geknackt'),
 		url,
 	].filter(Boolean).join('\n');
 }
