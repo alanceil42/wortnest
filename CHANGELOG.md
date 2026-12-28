@@ -7,6 +7,8 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.19 - 2026-12-28
+
 - "So geht's" explains the emojis in the shared text, and that the flash compares with each player's
   own expected time.
 
