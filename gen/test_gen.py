@@ -625,6 +625,41 @@ class Gloss(unittest.TestCase):
 			with open(fn, 'w', encoding='utf-8') as f: f.write('EINS\tEins\t[1] zwei Felder\n')
 			self.assertRaises(SystemExit, self.gloss.fixes, fn)
 
+	def more_file(self, text):
+		with tempfile.TemporaryDirectory() as d:
+			fn = os.path.join(d, 'more.txt')
+			with open(fn, 'w', encoding='utf-8') as f: f.write(text)
+			return self.gloss.more_file(fn)
+
+	def test_gloss_more_lines(self):
+		r = self.more_file('# c\nAB\tab\tVerb\tein Text\tWiktionary:Ab\nCD\tCd\t\tt\thttps://www.dwds.de/wb/Cd\nEF\tEf\t\tt\t-\n'
+			'GH\t=AB\nIJ\t=Wiktionary:ij/Verb\nKL\t=Wikipedia:K L\n')
+		self.assertEqual(r['AB'], ('text', ['ab', 'Verb', ['ein Text'], 'Wiktionary', 'Ab']))
+		self.assertEqual(r['CD'][1][3:], ['Wortnest', 'https://www.dwds.de/wb/Cd'])
+		self.assertEqual(r['EF'][1][3:], ['Wortnest', ''])
+		self.assertEqual((r['GH'], r['IJ'], r['KL']), (('word', 'AB'), ('Wiktionary', 'ij', 'Verb'), ('Wikipedia', 'K L')))
+		for bad in ('AB\tab', 'ab\t=CD', 'AB\t=CD', 'AB\tab\t\tt\thttps://example.org/', 'AB\tab\t\tt\thttps://www.dwds.de/wb/"x',
+			'AB\tab\t\t\t-', 'AB\tab\t\t' + 'x' * 201 + '\t-', 'AB\t=Lexikon:x', 'AB\tab\t\tt\t-\nAB\tab\t\tt\t-'):
+			with self.assertRaises(SystemExit, msg=bad): self.more_file(bad + '\n')
+
+	def test_gloss_more_explains(self):
+		rows = self.gloss.more_file(os.path.join(HERE, 'gloss-more.txt'))
+		r = self.gloss.more({'DUKAT', 'TAROT', 'LIEN', 'NIPF', 'ECKEND', 'HAUS'}, rows, DATA)
+		self.assertEqual({w: (e[0][0], (e[0][3:4] or ['Wiktionary'])[0]) for w, e in r.items()}, {'DUKAT': ('Dukaten', 'Wiktionary'),
+			'TAROT': ('Tarot', 'Wikipedia'), 'LIEN': ('Lien', 'Wikipedia'), 'NIPF': ('Nipf', 'Wortnest'), 'ECKEND': ('ecken', 'Wortnest')})
+		with self.assertRaises(SystemExit): self.gloss.more({'AB'}, {'AB': ('Wiktionary', 'gibtesnicht', '')}, DATA)
+
+	def test_nowords(self):
+		"""no word at all, on no board from the rules date on; no other list has them, and none has a line in gloss-more.txt"""
+		for w in ('EQUIP', 'ABBIEG', 'DREHN'): self.assertIn(w, gen.NOWORDS)
+		self.assertFalse(gen.NOWORDS & (set(gen.LEX) | gen.ALLOW | gen.KNOWN | gen.KN_WORDS | gen.STOP | gen.NAMES))
+		self.assertFalse(gen.NOWORDS & set(self.gloss.more_file(os.path.join(HERE, 'gloss-more.txt'))))
+		on = set()
+		for fn, b in gen.batches(os.path.join(HERE, '..', 'puzzles')):
+			for d in b['days']:
+				if d['date'] >= gen.rules_from(): on |= self.gloss.batch_words({'days': [d]})
+		self.assertFalse(gen.NOWORDS & on)
+
 	def test_key(self):
 		self.assertEqual(self.gloss.key('Straße'), 'STRASSE')
 		self.assertEqual(self.gloss.key('GRÖẞE'), 'GRÖSSE')
@@ -1058,8 +1093,8 @@ class Check(unittest.TestCase):
 	def test_special(self):
 		# a special day (specials.txt) by its own rules; its rule constants turned up or down here
 		sp = [k for k, d in enumerate(self.batch['days']) if d.get('special')]
-		even = [k for k in sp if self.batch['days'][k]['date'] >= gen.SPECIAL_EVEN_FROM]
-		self.assertTrue(even and even[0] > sp[0], 'a special day before SPECIAL_EVEN_FROM and one from it on in the copy')
+		even = [k for k in sp if self.batch['days'][k]['date'] >= max(gen.SPECIAL_EVEN_FROM, gen.rules_from())]
+		self.assertTrue(even and even[0] > sp[0], 'a special day before SPECIAL_EVEN_FROM and one from it and the rules date on in the copy')
 		k, j = even[0], sp[0]
 		day, name = self.batch['days'][k]['date'], self.batch['days'][k]['special']['name']
 		b, idx, g = self.copy(); del b['days'][k]['special']

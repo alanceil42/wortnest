@@ -1244,10 +1244,13 @@ function glossHtml(word) {
 	const r = glossOf(word);
 	if (r.state !== 'ok') return `<div class="gloss"><p class="note">${esc(gl.TEXT[r.state])}</p></div>`;
 	const link = (href, t) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer nofollow">${esc(t)}</a>`;
+	const from = (name, list, url) => list.length && `Aus ${name}: ${list.map(l => link(url(l), l)).join(', ')}`;
+	const others = [from('Wiktionary', r.sources, gl.wikiUrl), from('Wikipedia', r.wikipedia, gl.wikipediaUrl), from('OpenThesaurus', r.thesaurus, gl.thesaurusUrl)].filter(Boolean);
+	const src = [...others, ...(others.length ? [link(gl.LICENSE.href, gl.LICENSE.name)] : []), ...(r.ours.length ? ['Erklärt von Wortnest'] : []),
+		...r.ours.filter(o => o.href).map(o => `mehr im ${o.name}: ${link(o.href, o.lemma)}`)];
 	return `<div class="gloss">${r.entries.map(e => `${e.head ? `<h3>${esc(e.head)}</h3>` : ''}<ul>${e.senses
 		.map(m => `<li>${m.n ? `<span class="n">[${esc(m.n)}]</span> ` : ''}${esc(m.text)}</li>`).join('')}</ul>`).join('')}
-		<p class="src">${[r.sources.length && `Aus Wiktionary: ${r.sources.map(l => link(gl.wikiUrl(l), l)).join(', ')}`,
-			r.wikipedia.length && `Aus Wikipedia: ${r.wikipedia.map(l => link(gl.wikipediaUrl(l), l)).join(', ')}`].filter(Boolean).join(' · ')} · ${link(gl.LICENSE.href, gl.LICENSE.name)}</p></div>`;
+		<p class="src">${src.join(' · ')}</p></div>`;
 }
 /** a chip tapped: in play the sheet (it pauses the clock like the menu); after the solve the card
  * under the chips, shut by a second tap on the same chip, moved by another */

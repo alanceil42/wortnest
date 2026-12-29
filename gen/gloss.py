@@ -31,6 +31,9 @@
 # - a Kopfnuss's rare word that Wiktionary lacks: German Wikipedia's lead sentence (wiki()), read
 #   offline from a Kiwix ZIM file by libzim, as [Titel, "Substantiv", [sentence], "Wikipedia"]
 #   (the fourth field names the source); redirects followed, disambiguation pages left out
+# - gen/gloss-more.txt, for a word still without one: a text of its own, another entry's meanings or
+#   an article's lead (more()); a text is [Grundform, Wortart, [text], source, ref]: ref is the page it
+#   was shortened from (Wiktionary, Wikipedia, OpenThesaurus), for ours (Wortnest) a link or ''
 #
 # The dumps are untrusted data: this script only reads them (JSON lines; the ZIM's HTML by
 # html.parser, nothing of it run) and never runs from their folder.
@@ -67,6 +70,9 @@ ZIM = 'wikipedia_de_all_mini_2026-12.zim'          # download.kiwix.org/zim/wiki
 WP = 'Wikipedia'
 WP_SOURCE = 'de.wikipedia.org, Kiwix ZIM wikipedia_de_all_mini_2026-12'
 WP_MAX_CHARS = 240
+OURS = 'Wortnest'          # the source of a text of ours in gloss-more.txt
+PAGES = ('Wiktionary', WP, 'OpenThesaurus')
+LINK = re.compile(r'https://www\.(?:dwds\.de/wb|duden\.de/(?:rechtschreibung|konjugation|synonyme))/[A-Za-z0-9_.%-]+')
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 SKIP_TAGS = {'style', 'script', 'sup', 'table', 'figure'}
 SKIP_CLASS = re.compile(r'\b(noexcerpt|ext-phonos|mw-ref|reference)\b')
@@ -229,6 +235,56 @@ def fixes(path):
 			f = [x.strip() for x in text.split('\t')]
 			if len(f) not in (1, 3): sys.exit(f'{path}:{n}: WORT<TAB>Grundform<TAB>Wortart<TAB>text')
 			res[key(w.strip())] = f if len(f) == 3 else None if f[0] == '-' else f[0]
+	return res
+
+
+def more_file(path):
+	"""gloss-more.txt: {WORT: ('text', entry) | ('Wiktionary', lemma, Wortart or '') | ('Wikipedia', title) | ('word', WORT2)}"""
+	res = {}
+	if not os.path.exists(path): return res
+	with open(path, encoding='utf-8') as f:
+		for n, line in enumerate(f, 1):
+			line = line.rstrip('\n')
+			if not line.strip() or line.startswith('#'): continue
+			w, *x = line.split('\t')
+			def off(why): sys.exit(f'{path}:{n}: {w}: {why}')
+			if w != key(w) or w in res: off('not in capitals, or twice')
+			if len(x) == 1 and x[0].startswith('='):
+				k, _, t = x[0][1:].partition(':')
+				if not t: res[w] = ('word', k)
+				elif k == 'Wiktionary': res[w] = (k, *(t.split('/') + [''])[:2])
+				elif k == WP: res[w] = (k, t)
+				else: off('=Wiktionary:, =Wikipedia: or =WORT')
+			elif len(x) == 4 and x[0] and x[2]:
+				lemma, pos, text, src = x
+				k, _, ref = src.partition(':')
+				if len(text) > MAX_CHARS: off(f'{len(text)} characters, over {MAX_CHARS}')
+				if k in PAGES and ref: res[w] = ('text', [lemma, pos, [text], k, ref])
+				elif src == '-' or LINK.fullmatch(src): res[w] = ('text', [lemma, pos, [text], OURS, '' if src == '-' else src])
+				else: off(f'source {src}')
+			else: off('Grundform, Wortart, text and source, or one look-up')
+	for w, r in res.items():
+		if r[0] == 'word' and res.get(r[1], ('word',))[0] == 'word': sys.exit(f'{path}: {w}={r[1]}: no line with an explanation')
+	return res
+
+
+def more(words, rows, data):
+	"""{WORT: explanation} for the words gloss-more.txt has a line for; a line that finds nothing stops the run"""
+	ix = z = None
+	res = {}
+	for w in sorted(set(words) & set(rows)):
+		r = rows[w]
+		if r[0] == 'word': r = rows[r[1]]
+		if r[0] == 'text': res[w] = [r[1]]; continue
+		if r[0] == 'Wiktionary':
+			ix = ix or Index(os.path.join(data, DUMP))
+			es = [e for l in ix.lines(key(r[1]), r[1]) for e in [german(l)] if e]
+			res[w] = [e for e in explain(es, {})[0] or [] if r[2] in ('', e[1])]
+		else:
+			z = z or zim(data)
+			t = lead(z, r[1].replace(' ', '_'))
+			res[w] = [[t[0], 'Substantiv', [cut(t[1], WP_MAX_CHARS)], WP]] if t and not t[2] and len(t[1]) > 20 else []
+		if not res[w]: sys.exit(f'gloss-more.txt: {w}: nothing found under {" ".join(r)}')
 	return res
 
 
@@ -401,6 +457,7 @@ def batch_gloss(batches, data):
 	rare = set().union(*(rare_words(b) for b in batches))
 	for w, e in wiki({w for w in rare | (known() & words) if not res[w]}, data).items():
 		if e: res[w], kind[w] = e, 'wikipedia'
+	for w, e in more({w for w in words if not res[w]}, more_file(os.path.join(HERE, 'gloss-more.txt')), data).items(): res[w], kind[w] = e, 'more'
 	apply_fixes(res, fixes(os.path.join(HERE, 'gloss-fix.txt')))
 	return res, kind
 

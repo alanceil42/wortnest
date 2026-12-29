@@ -36,7 +36,8 @@ Wiktionary, German nouns
 DWDS-Lemmadatenbank, the headword list of the DWDS
     Digitales Wörterbuch der deutschen Sprache (DWDS), https://www.dwds.de/lemma/list, as of 2026-12-15.
     Licensed under CC BY-SA 4.0. The rare words of the Kopfnüsse (gen/kopfnuss-words.txt) were picked by
-    hand from the nouns it lists.
+    hand from the nouns it lists; gen/gloss-more.txt has the addresses of its entries for the words the
+    game explains in its own words, and the page links to them.
 
 The word data themselves are not in this repository; gen/lexicon.py and gen/nouns.py build
 what the generator reads from them.
@@ -61,7 +62,14 @@ Wikipedia, explanations of rare words and loan words
     Wiktionary has no meaning for a Kopfnuss's rare word or a loan word, puzzles/gloss-*.json holds the first
     sentence of the word's German Wikipedia article, from the Kiwix ZIM file
     wikipedia_de_all_mini_2026-12 (https://www.kiwix.org/), shortened by gen/gloss.py. The page
-    names each such explanation's article.
+    names each such explanation's article. Some of gen/gloss-more.txt's texts are shortened from an
+    article too, which the page names in the same way.
+
+OpenThesaurus, explanations by synonyms
+    Copyright (c) 2003-2025 Daniel Naber and contributors, https://www.openthesaurus.de/, text version of 2026-12-28.
+    Licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Where neither of the
+    two above explains a word, gen/gloss-more.txt has a selection of its synonyms, in part reworded; the
+    page names each such word's entry.
 
 Lucide icons (the sprite in index.html)
     https://lucide.dev, lucide-static 1.75.0

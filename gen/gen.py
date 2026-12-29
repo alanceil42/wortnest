@@ -145,7 +145,7 @@ SPECIAL_PAIRS = 100  # days: a pair of theme words isn't used twice by special d
 
 DATA = None
 LEX = {}             # WORD -> (zipf_de, zipf_en, kind, stem, flags)
-NAMES = STOP = BAD = EXACT = NOUNS = LOWS = ALLOW = LEMMA = PLURAL = DAYOUT = set()
+NAMES = NOWORDS = STOP = BAD = EXACT = NOUNS = LOWS = ALLOW = LEMMA = PLURAL = DAYOUT = set()
 TARGET = set(); PRE = set(); POOL = []
 KN_WORDS = KNOWN = set()
 THEMES = []          # (name, window or None, [usable words]); window = ('MM-DD', 'MM-DD')
@@ -242,7 +242,7 @@ def short_imperatives():
 	for w, (z, ze, kind, stem, flags) in list(LEX.items()):
 		if kind != 'base' or not stem[:1].islower() or not w.endswith('EN') or up(stem) != w: continue
 		x = w[:-2]
-		if len(x) < 4 or x in LEX or x in NAMES or bad(x) or x[-1] in 'DT': continue
+		if len(x) < 4 or x in LEX or x in NAMES or x in NOWORDS or bad(x) or x[-1] in 'DT': continue
 		if re.search('(?:[^LRNMH]|CH)[NM]$', x): continue
 		if any(x.startswith(p) and verb(x[len(p):] + 'EN') for p in SEP_IMP): continue
 		if any(x + e in LEX and LEX[x + e][3] == stem for e in ('ST', 'EST')): out.append((x, stem))
@@ -321,12 +321,13 @@ def family(w):
 
 def load(data):
 	"""the lexicon and the word lists; data is the folder with lexicon.tsv and friends"""
-	global DATA, NAMES, STOP, BAD, EXACT, NOUNS, LOWS, ALLOW, KNOWN, KN_WORDS, DAYOUT, LEMMA, PLURAL, TARGET, PRE, POOL, THEMES, THEME, SPECIALS
+	global DATA, NAMES, NOWORDS, STOP, BAD, EXACT, NOUNS, LOWS, ALLOW, KNOWN, KN_WORDS, DAYOUT, LEMMA, PLURAL, TARGET, PRE, POOL, THEMES, THEME, SPECIALS
 	DATA = data
 	for need in ('lexicon.tsv', 'nounstems.txt', 'lowstems.txt', 'nouns.tsv', 'disallow.txt', 'disallow-exact.txt'):
 		if not os.path.exists(os.path.join(data, need)):
 			sys.exit(f'gen.py: {need} missing in {data} (--data)')
 	NAMES = wordfile(os.path.join(HERE, 'names.txt'))   # not a word at all
+	NOWORDS = wordfile(os.path.join(HERE, 'nowords.txt'))   # no word either, but words with its stem stay
 	STOP = wordfile(os.path.join(HERE, 'bonusonly.txt'))     # a word, but no target (bonus only)
 	BAD = wordfile(os.path.join(data, 'disallow.txt'))       # vulgar or slur: no word, nor any word starting with it
 	EXACT = wordfile(os.path.join(data, 'disallow-exact.txt'))   # the same, this word only (ASSI, not ASSISTENT)
@@ -347,7 +348,7 @@ def load(data):
 			cols = line.rstrip('\n').split('\t')
 			if len(cols) != 7: sys.exit('gen.py: lexicon.tsv is from before the word list (run gen/lexicon.py)')
 			w, z, ze, kind, stem, flags, src = cols
-			if kind == 'name' or len(w) > 16 or w in NAMES or bad(w): continue
+			if kind == 'name' or len(w) > 16 or w in NAMES or w in NOWORDS or bad(w): continue
 			if kind == 'comp' and w in wnames: continue          # DARMSTADT, BODENSEE: a name, no word
 			if src == 'h':
 				# not in the word list: kept where the list has a gap, not where it left out a name.
@@ -362,7 +363,7 @@ def load(data):
 			# BERLINS, PRAGER (a name and its -er), but FREUDE (Freud + e) is a noun
 			if up(stem) in NAMES and (w not in LEMMA or w == up(stem) + 'ER'): continue
 			LEX[w] = (float(z), float(ze), kind, stem, flags)
-	for w in ALLOW:
+	for w in ALLOW - NOWORDS:
 		if w not in LEX and not bad(w): LEX[w] = (0.0, 0.0, 'allow', w.capitalize(), '')
 	for w in KN_WORDS:
 		if w not in LEX and not bad(w): LEX[w] = (0.0, 0.0, 'rare', w.capitalize(), '')

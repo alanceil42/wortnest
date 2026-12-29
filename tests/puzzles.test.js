@@ -126,7 +126,9 @@ for (const b of index.batches) {
 			assert.ok(Array.isArray(v) && v.length >= 1 && v.length <= MAX.entries, `${w}: ${v.length} entries`);
 			for (const e of v) {
 				const wp = e.length === 4;
-				assert.ok(Array.isArray(e) && (e.length === 3 || (wp && e[3] === 'Wikipedia')), `${w}: an entry's fields`);
+				assert.ok(Array.isArray(e) && (e.length === 3 || (wp && e[3] === 'Wikipedia') || (e.length === 5 && ['Wiktionary', 'Wikipedia', 'OpenThesaurus', 'Wortnest'].includes(e[3]))), `${w}: an entry's fields`);
+				if (e[3] === 'Wortnest') assert.match(e[4], /^$|^https:\/\/www\.(dwds\.de\/wb|duden\.de\/(rechtschreibung|konjugation|synonyme))\/[A-Za-z0-9_.%-]+$/, `${w}: our text's link`);
+				else if (e.length === 5) plain(e[4], 80, `${w}: the page's title`);
 				plain(e[0], 80, `${w}: lemma`);
 				assert.ok(typeof e[1] === 'string' && e[1].length <= 40 && !URLISH.test(e[1]) && !ODD.test(e[1]), `${w}: part of speech`);
 				assert.ok(Array.isArray(e[2]) && e[2].length >= 1 && e[2].length <= MAX.senses, `${w}: ${e[2].length} meanings`);

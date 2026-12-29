@@ -9,6 +9,7 @@
 # - from gen.CAP_FROM on, no board's expected time (the page's formula) over gen.HARD_CAP
 # - every day's Kopfnuss ("kn", gen.py --kopfnuss): hard, one rare word with a meaning, all its
 #   words in the gloss file; a rare word back sooner than gen.KN_GAP days is reported
+# - from gen/rules-from.txt's date on: every word of a day and its Kopfnuss has an explanation in the gloss file
 # - from gen/rules-from.txt's date on: at most gen.DAY_LINES lines a day and gen.DAY_BUSY at one letter, no
 #   notondays.txt word as a day's target, every Kopfnuss hard by its words (gen.kn_words_off), every
 #   board's paths in gen.order_paths()'s order (the page shows a target's first path only)
@@ -221,6 +222,9 @@ for i in sorted(idx, key=lambda i: i['start']):
 	for d in b['days']:
 		k = d.get('kn')
 		tag = f"{d['date']} Kopfnuss"
+		if d['date'] >= FROM:
+			none = sorted(w for w in {w for p in (d, k or {}) for x in ('targets', 'bonus') for w in p.get(x, ())} if w in gloss and not gloss[w])
+			if none: fail(f"{d['date']}: no explanation for {' '.join(none)} (gen/gloss-more.txt, or out: gen/nowords.txt and gen.py --rebonus)")
 		if not k: fail(f'{tag}: none (gen.py --kopfnuss)'); continue
 		n += 1
 		r = k.get('rare')
