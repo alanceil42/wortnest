@@ -625,6 +625,14 @@ class Gloss(unittest.TestCase):
 			with open(fn, 'w', encoding='utf-8') as f: f.write('EINS\tEins\t[1] zwei Felder\n')
 			self.assertRaises(SystemExit, self.gloss.fixes, fn)
 
+	def test_fix_takes_the_line_of_gloss_more(self):
+		res = {'GAME': [['gamen', 'Verb', ['x']]]}
+		self.gloss.apply_fixes(res, {'GAME': '='})
+		self.assertEqual(res['GAME'][0][0], 'gamen')          # apply_fixes leaves it to batch_gloss()
+		r, kind = self.gloss.batch_gloss([{'days': [{'targets': ['GAME', 'KART'], 'bonus': ['HAUS']}]}], DATA)
+		self.assertEqual([(r[w][0][0], kind[w]) for w in ('GAME', 'KART')], [('Game', 'more'), ('Kart', 'more')])
+		self.assertEqual(r['HAUS'][0][0], 'Haus')
+
 	def more_file(self, text):
 		with tempfile.TemporaryDirectory() as d:
 			fn = os.path.join(d, 'more.txt')

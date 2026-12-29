@@ -27,7 +27,8 @@
 #   at a word, "…"); a meaning keeps its Wiktionary number ("[2a] ...") and the common usage
 #   labels in front ("umgangssprachlich: ..."), the other tags are dropped
 # - gen/gloss-fix.txt: WORT<TAB>text replaces the word's meanings by the text (under its first
-#   entry's Grundform), WORT<TAB>- removes the word's explanation (null)
+#   entry's Grundform), WORT<TAB>- removes the word's explanation (null), WORT<TAB>= takes the word's
+#   line of gloss-more.txt although Wiktionary explains it
 # - a Kopfnuss's rare word that Wiktionary lacks: German Wikipedia's lead sentence (wiki()), read
 #   offline from a Kiwix ZIM file by libzim, as [Titel, "Substantiv", [sentence], "Wikipedia"]
 #   (the fourth field names the source); redirects followed, disambiguation pages left out
@@ -223,7 +224,7 @@ def explain(entries, lemmas):
 
 
 def fixes(path):
-	"""gloss-fix.txt: {WORT: text, [Grundform, Wortart, text] or None}"""
+	"""gloss-fix.txt: {WORT: text, [Grundform, Wortart, text], None or '=' (its line of gloss-more.txt)}"""
 	res = {}
 	if not os.path.exists(path): return res
 	with open(path, encoding='utf-8') as f:
@@ -434,7 +435,7 @@ def wiki(words, data):
 
 def apply_fixes(res, fx):
 	for w, text in fx.items():
-		if w not in res: continue
+		if w not in res or text == '=': continue
 		if text is None: res[w] = None
 		elif isinstance(text, list): res[w] = [[text[0], text[1], [text[2]]]]
 		else:
@@ -457,8 +458,10 @@ def batch_gloss(batches, data):
 	rare = set().union(*(rare_words(b) for b in batches))
 	for w, e in wiki({w for w in rare | (known() & words) if not res[w]}, data).items():
 		if e: res[w], kind[w] = e, 'wikipedia'
-	for w, e in more({w for w in words if not res[w]}, more_file(os.path.join(HERE, 'gloss-more.txt')), data).items(): res[w], kind[w] = e, 'more'
-	apply_fixes(res, fixes(os.path.join(HERE, 'gloss-fix.txt')))
+	fx, rows = fixes(os.path.join(HERE, 'gloss-fix.txt')), more_file(os.path.join(HERE, 'gloss-more.txt'))
+	if bad := [w for w, t in fx.items() if t == '=' and w not in rows]: sys.exit(f'gloss-fix.txt: no line in gloss-more.txt for {bad}')
+	for w, e in more({w for w in words if not res[w] or fx.get(w) == '='}, rows, data).items(): res[w], kind[w] = e, 'more'
+	apply_fixes(res, fx)
 	return res, kind
 
 
