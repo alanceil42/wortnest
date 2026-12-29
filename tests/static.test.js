@@ -37,10 +37,10 @@ test('no request leaves the site: no http(s) URL in the page code', () => {
 	for (const f of [...walk('src'), 'index.html']) {
 		// the exceptions are links, navigations the player chooses, never fetched by the page: the
 		// original game, credited in "So geht's", the source with its releases, in the foot, and a
-		// word explanation's source line (its Wiktionary entry or Wikipedia article, the licence); and the public copy's
+		// word explanation's source line (its Wiktionary, Wikipedia or OpenThesaurus entry, the licence); and the public copy's
 		// address in the head (canonical, link preview), read by search engines and chat apps only
 		const links = ['https://pzlgames.com/games/zanagrams/', 'https://github.com/alanceil42/wortnest',
-			'https://de.wiktionary.org/wiki/', 'https://de.wikipedia.org/wiki/', 'https://creativecommons.org/licenses/by-sa/4.0/',
+			'https://de.wiktionary.org/wiki/', 'https://de.wikipedia.org/wiki/', 'https://www.openthesaurus.de/synonyme/', 'https://creativecommons.org/licenses/by-sa/4.0/',
 			'https://alanceil42.github.io/wortnest/', 'https://alanceil42.github.io/wortnest/og.png',
 			// imprint.js: the base a relative Impressum path is read against, never loaded
 			'https://site.invalid/'];

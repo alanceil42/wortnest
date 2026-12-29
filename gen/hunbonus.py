@@ -119,7 +119,7 @@ def extra(letters, edges, have):
 	out = {}
 	def dfs(path, s):
 		if s not in _pre: return
-		if s in F and s not in have and s not in gen.NAMES and not gen.bad(s) and F[s] - gen.NAMES:
+		if s in F and s not in have and s not in gen.NAMES and s not in gen.NOWORDS and not gen.bad(s) and F[s] - gen.NAMES:
 			out.setdefault(s, []).append(list(path))
 		for j in adj[path[-1]]:
 			if j not in path:

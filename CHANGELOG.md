@@ -7,6 +7,12 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.20 - 2026-12-29
+
+- Every word on a board has an explanation now: over a thousand more, some of them the game's own,
+  with a link to the DWDS or the Duden. Words that no source explains don't count any more, from
+  2026-12-30 on.
+
 ## 2.19 - 2026-12-28
 
 - "So geht's" explains the emojis in the shared text, and that the flash compares with each player's

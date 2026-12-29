@@ -181,7 +181,9 @@ the sha256 of both files; `gloss.py --sha256` sets only the sums) from the Germa
 dump as wiktextract reads it: a word's own entry, else the base forms it is listed under; no
 names, no vulgar meanings, derogatory ones only when nothing else is left.
 A rare word or a word of known.txt that Wiktionary lacks gets the lead sentence of German Wikipedia's article, read offline
-from a Kiwix file (redirects followed, disambiguation pages out), the source named under it.
+from a Kiwix file (redirects followed, disambiguation pages out), the source named under it. gloss-more.txt has the rest, read
+by hand: another entry, a text shortened from Wiktionary, Wikipedia or OpenThesaurus, or one of our own. A word nothing explains
+is no word (nowords.txt): check.py fails when a board from rules-from.txt's date on has one without an explanation.
 gen.py reruns it for a new or changed batch, and check.py fails when the two drift apart.
 
 `gen.py --kopfnuss` gives every day of a batch its Kopfnuss: the rare words (kopfnuss-words.txt,

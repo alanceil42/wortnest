@@ -836,7 +836,7 @@ const userSelect = (page, sel) => page.evaluate(s => { const e = document.queryS
 async function glossGame(o = {}) {
 	// a route doesn't see what the service worker fetches: once it controls the page, the files would
 	// come anyway, depending on which is first. So no worker where a route takes files away
-	const r = await open({ ctx: { colorScheme: o.scheme || 'light', isMobile: !o.desktop, hasTouch: !o.desktop, ...(o.viewport && { viewport: o.viewport }), ...(o.route && { serviceWorkers: 'block' }) }, state: stateWith(), init: TOUCH, route: o.route });
+	const r = await open({ ctx: { colorScheme: o.scheme || 'light', isMobile: !o.desktop, hasTouch: !o.desktop, ...(o.viewport && { viewport: o.viewport }), ...(o.route && { serviceWorkers: 'block' }) }, state: stateWith(), init: TOUCH, route: o.route, root: o.root });
 	await r.page.click('#pausecard');
 	const st = await W(r.page);
 	const words = Object.entries(st.targets).sort((a, b) => a[0].length - b[0].length || (a[0] < b[0] ? -1 : 1));
@@ -970,6 +970,24 @@ if (part('gloss') && slice('main')) {
 		const src = await txt(o.page, '#sheet .gloss .src');
 		check(src.startsWith('Aus Wikipedia: Testartikel Ü · CC BY-SA 4.0') && !src.includes('Wiktionary') && await o.page.getAttribute('#sheet .gloss .src a', 'href') === wikipediaUrl('Testartikel Ü'), 'gloss: … "Aus Wikipedia" with the article\'s link', src);
 		check(!o.errors.length, 'gloss: Wikipedia, no errors', o.errors.join(' | '));
+		await o.ctx.close();
+	}
+	// a text of ours, its link to more; one after OpenThesaurus
+	for (const [entry, line, href] of [
+		[['Testwort', 'Substantiv', ['ein Text'], 'Wortnest', 'https://www.dwds.de/wb/Testwort'], 'Erklärt von Wortnest · mehr im DWDS: Testwort', 'https://www.dwds.de/wb/Testwort'],
+		[['Testwort', 'Substantiv', ['Synonyme: Wort'], 'OpenThesaurus', 'Testwort'], 'Aus OpenThesaurus: Testwort · CC BY-SA 4.0', 'https://www.openthesaurus.de/synonyme/Testwort'],
+	]) for (const width of [320, 402]) {
+		const own = async route => {
+			const r = await route.fetch(), j = await r.json();
+			for (const k of Object.keys(j.words)) j.words[k] = [entry];
+			await route.fulfill({ response: r, json: j });
+		};
+		const o = await glossGame({ route: [['**/puzzles/gloss-*.json', own]], viewport: { width, height: 700 }, ...(width === 320 && { root: 33 }) });
+		await glossDone(o.page);
+		await o.page.click(`#chips [data-gloss="${o.w1}"]`);
+		const src = await txt(o.page, '#sheet .gloss .src');
+		check(src === line && await o.page.getAttribute('#sheet .gloss .src a', 'href') === href && await sideways(o.page) <= 0 && !o.errors.length, `gloss: the source line of ${entry[3]}, ${width}`, src);
+		await shot(o.page, { path: `${SHOTS}/gloss-${entry[3]}-${width}.png` });
 		await o.ctx.close();
 	}
 }

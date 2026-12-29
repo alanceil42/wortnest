@@ -1,6 +1,7 @@
 # gloss-fix.txt: word explanations to replace or remove (gen/gloss.py reads it).
 # WORT<TAB>text  the meanings replaced by the text (under the first entry's Grundform)
 # WORT<TAB>-     no explanation (null)
+# WORT<TAB>=     its line of gloss-more.txt, though Wiktionary has the word too (GAME: gamen)
 # WORT<TAB>Grundform<TAB>Wortart<TAB>text   the same with a first entry of its own: Wiktionary has the word
 #                as a name only, or another word first (SUND: sunden)
 SCHÄCHER	[1] jemand, der einen Raub oder Mord begeht
@@ -19,3 +20,6 @@ JUNGFRAUEN	Jungfrau	Substantiv	[1] Person, besonders Frau, die noch keinen Gesch
 INDABA	Indaba	Substantiv	[1] Südafrika: Versammlung, Beratung, ursprünglich der Zulu und Xhosa
 TILL	tillen	Verb	[1] seine Haltung verlieren und ausrasten
 TILLEN	tillen	Verb	[1] seine Haltung verlieren und ausrasten
+GAME	=
+GATT	=
+KART	=

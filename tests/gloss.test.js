@@ -82,6 +82,26 @@ test('lookup: a Wikipedia lead names its article only when that is another word\
 	assert.equal(gl.lookup(st, 'ODD').entries[0].src, 'Wiktionary', 'an unknown source counts as Wiktionary');
 });
 
+test('lookup: a text after another entry names that page; ours links only to the DWDS or the Duden', () => {
+	const st = gl.store(1);
+	const ours = ref => [['nah', 'Adjektiv', ['Text'], 'Wortnest', ref]];
+	gl.add(st, file({
+		ASSET: [['Asset', 'Substantiv', ['Synonyme: Extra'], 'OpenThesaurus', 'Asset']],
+		ANKOS: [['Anko', 'Substantiv', ['Bohnenpaste'], 'Wikipedia', 'Anko (Paste)']],
+		WECKES: [['Weck', 'Substantiv', ['Brötchen'], 'Wiktionary', 'Wecken']],
+		NAH: ours('https://www.dwds.de/wb/nah%20dran'), NAHE: ours('https://www.duden.de/rechtschreibung/nah_Adjektiv'), NAHT: ours(''),
+		BADA: ours('javascript:alert(1)'), BADB: ours('https://www.dwds.de.example.org/wb/x'), BADC: ours('https://www.dwds.de/wb/x"y'), BADD: ours(5),
+	}));
+	const get = w => gl.lookup(st, w);
+	assert.deepEqual([get('ASSET').thesaurus, get('ASSET').sources, get('ASSET').ours], [['Asset'], [], []]);
+	assert.deepEqual([get('ANKOS').wikipedia, get('ANKOS').entries[0].head], [['Anko (Paste)'], 'Grundform: Anko (Substantiv)']);
+	assert.deepEqual(get('WECKES').sources, ['Wecken']);
+	assert.deepEqual(get('NAH').ours, [{ lemma: 'nah', name: 'DWDS', href: 'https://www.dwds.de/wb/nah%20dran' }]);
+	assert.equal(get('NAHE').ours[0].name, 'Duden');
+	for (const w of ['NAHT', 'BADA', 'BADB', 'BADC', 'BADD']) assert.deepEqual(get(w).ours, [{ lemma: 'nah', name: '', href: '' }], w);
+	assert.equal(gl.thesaurusUrl('Öl fein'), 'https://www.openthesaurus.de/synonyme/%C3%96l%20fein');
+});
+
 test('the Wikipedia link of an article', () => {
 	assert.equal(gl.wikipediaUrl('Zitteraal'), 'https://de.wikipedia.org/wiki/Zitteraal');
 	assert.equal(gl.wikipediaUrl('Grüne Welle'), 'https://de.wikipedia.org/wiki/Gr%C3%BCne_Welle');
