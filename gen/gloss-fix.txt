@@ -4,6 +4,9 @@
 # WORT<TAB>=     its line of gloss-more.txt, though Wiktionary has the word too (GAME: gamen)
 # WORT<TAB>Grundform<TAB>Wortart<TAB>text   the same with a first entry of its own: Wiktionary has the word
 #                as a name only, or another word first (SUND: sunden)
+# WORT<TAB>^Grundform     that base form's entry first, though the word has one of its own (ZACKEN: Zacke, then zacken)
+# WORT<TAB>~Grundform     that base form's entry left out; ^ and ~ also with a Wortart: ^dichten/Verb,
+#                or a number, the word's second entry of that Grundform: ^Bar/2; several: ^weiß ^wissen
 SCHÄCHER	[1] jemand, der einen Raub oder Mord begeht
 STATT	[1] anstelle von, als Ersatz für
 PROMPT	[1] ohne Verzögerung, sofort
@@ -23,3 +26,377 @@ TILLEN	tillen	Verb	[1] seine Haltung verlieren und ausrasten
 GAME	=
 GATT	=
 KART	=
+ADERN	^Ader
+ALBEN	^Album
+AREN	^Ar
+ARTEN	^Art
+ANBOT	^anbieten
+BASSE	^Bass
+BEILE	^Beil
+BETTEN	^Bett
+BEUTEN	^Beute
+BIRKEN	^Birke
+BLADE	^bladen
+BLICKE	^Blick
+BRAT	^braten
+DEICHEN	^deichen
+DEMOS	^Demo
+DENKE	^denken
+DIELEN	^Diele
+EHREN	^Ehre
+EIBEN	^Eibe
+ERDEN	^Erde
+ERLAG	^erliegen
+ERLEN	^Erle
+ESCHEN	^Esche
+EXEN	^exen
+FETTE	^Fett ^fett
+FLIESS	^fließen
+FLOCKEN	^Flocke
+FRISTEN	^Frist
+GALLEN	^Galle
+GEIGEN	^Geige
+GELEN	^gelen
+GELLE	^gellen
+GENÜGE	^genügen
+GRIPS	^Grips
+HALLEN	^Halle
+HASTE	^hasten
+HAUBEN	^Haube
+HAUE	^hauen
+HEILIGEN	^heilig/Adjektiv ^Heiliger
+HETZ	^hetzen
+HEUERT	^heuern
+HEXEN	^Hexe
+HOBEN	^heben
+HOCK	^hocken
+HUFE	^Huf
+IREN	^Ire
+KAPSELN	^Kapsel
+KERNEN	^kernen/1 ^Kern
+KETTEN	^Kette
+KEULEN	^Keule
+KLAU	^klauen
+KLEBE	^kleben
+KORALLEN	^Koralle
+KRANKEN	^krank ^Kranker ^Kranke
+KREIDEN	^Kreide
+LABE	^laben
+LAHMEN	^lahmen ^lahm ~Lahmer ~Lahme
+LASCHEN	^Lasche
+LASTEN	^Last
+LATSCH	^latschen
+LEITE	^leiten
+LIMONEN	^Limone
+LINSEN	^Linse
+LISTEN	^Liste
+LOCKEN	^Locke
+MACH	^machen
+MAPPEN	^Mappe
+METALLEN	^Metall
+MIME	^mimen
+MUREN	^Mure
+MUSEN	^Muse
+MÜHEN	^Mühe
+NAMEN	^Name
+NARBEN	^Narbe
+NETZEN	^Netz
+NUDELN	^Nudel
+NUTZ	^nutzen
+OBERS	^Obers
+OPALEN	^Opal
+ORTEN	~Ort
+PAUKEN	^Pauke
+PAUSEN	^Pause
+PERLEN	^Perle
+PFLÜCKE	^pflücken
+POLEN	^Pole
+PROBEN	^Probe
+PULLI	^Pulli
+PUMP	^pumpen
+RANKEN	^Ranke
+RECKE	^Recke
+REGENS	^Regen
+REIMEN	~Reim
+RILLEN	^Rille
+ROBBEN	^Robbe
+SALBEN	^Salbe
+SANG	^singen
+SAUEN	^Sau
+SAUSE	^sausen
+SCHMIER	^schmieren
+SCHUPP	^schuppen
+SEILEN	^seilen ^Seil
+SEREN	^Serum
+SODE	^Sode
+SONNEN	^Sonne
+SOWCHOSE	^Sowchose
+SPULEN	^Spule
+STIELEN	^stielen
+STRAFEN	^Strafe
+STRECKEN	^Strecke
+TAGEN	~Tag
+TANKE	^tanken
+TANNEN	^Tanne
+TOPS	^Top
+TRACHTEN	^Tracht
+TUCHEN	^Tuch
+WANNEN	^Wanne
+WECK	^wecken
+WEITEN	^Weite
+WELLEN	^Welle
+WIMMER	^wimmern
+WINDE	^Wind
+WISCH	^wischen
+ZACKEN	^Zacke
+ZELTE	^Zelt
+ZETAS	^Zeta
+ZIER	^zieren
+ZIMMERN	~Zimmer
+LAPPE	~Lappe
+PINTE	~Pint
+SONE	~son
+KARNIESE	^Karniese
+ZYKLAMEN	^Zyklamen
+ALLE	^all
+ALLEM	all	Indefinitpronomen	[1] drückt aus, dass die Gesamtheit, die Allgemeinheit gemeint ist
+EINER	^ein/Artikel
+INNER	^inner/Adjektiv
+LASS	^lassen
+MUSS	^müssen
+RUSSEN	^Russe
+ACHTE	^achte
+AKUTE	^akut
+AKUTEN	^akut
+AKUTES	^akut
+ALTE	^alt
+ALTES	^alt
+ARGE	^arg
+ARGEN	^arg
+ARME	^Arm ^arm
+ASSE	^Ass
+ASSES	^Ass
+ESSE	^essen
+BARS	^Bar/2
+BESTE	^gut
+BETE	^beten
+SEINE	^sein/Possessivpronomen
+BRACH	^brechen
+BUCHEN	^Buche
+CAMP	^Camp
+CHATTE	^chatten
+DERBE	^derb
+DEREN	die	Pronomen	[1] Genitiv von „die“: von dieser, von diesen (die Frau, deren Hut; die Leute, deren Haus)
+DRALLE	^drall
+DRALLES	^drall
+DUALE	^dual
+EICHEN	^Eiche
+ENGEN	^eng
+FEINST	^fein
+FREIE	^frei
+FUTTERN	^futtern
+GEFALLEN	^gefallen/Verb
+GLÄUBIGE	~Gläubiger ^gläubig
+GNOME	^Gnom
+GUTER	^gut
+HALIT	Halit	Substantiv	[1] Steinsalz: das Mineral, aus dem unser Kochsalz besteht
+HALLO	^hallo
+HARTE	^hart
+HARTEN	^hart
+HEBE	^heben
+HOLE	^holen
+HABE	^haben
+KAUE	^kauen
+KAUTE	^kauen
+LESE	^lesen
+PASSE	^passen
+SPARE	^sparen
+TRUG	^tragen
+WARTE	^warten
+MACHE	^machen
+DREHE	^drehen
+FUMMEL	Fummel	Substantiv	[1] umgangssprachlich: billiges, leichtes Kleid
+KLEINE	^klein
+NEUE	^neu
+NEUES	^neu
+HELLE	^hell
+SATTE	^satt
+LAUTE	^laut/Adjektiv
+LANGEN	^lang
+RECHTE	^recht/Adjektiv
+REINE	^rein/Adjektiv
+TOLLE	^toll/Adjektiv
+FETTER	^fett
+KLARER	^klar/Adjektiv
+SCHLIEF	^schlafen
+WUSCH	^waschen
+SCHNELLE	^schnell
+HASEL	^Hasel/2
+HAST	^haben
+HOPSE	^hopsen
+ITEM	^Item
+KARGE	^karg
+KIFF	^kiffen
+KOSTE	^kosten
+KOTZEN	^Kotzen
+KRANKE	^krank
+KRIEGEN	^kriegen
+KULAN	kulan	Adjektiv	[1] entgegenkommend, großzügig, besonders gegenüber Kunden
+KUMME	^Kumme
+LABEN	^laben
+LATEX	^Latex
+LEIT	^leiten
+LINKE	^link
+GELTE	^gelten
+MAGRE	^mager
+MALES	^Mal/2
+MATTEN	^Matte/1 ^matt ~Matta
+MAUSTE	^mausen
+MAUERE	^mauern
+MIESE	^mies
+MORES	Mores	Substantiv	[1] Anstand, gutes Benehmen: jemanden Mores lehren
+OBERE	^ober-/Adjektiv
+OBEREN	^ober-/Adjektiv
+OBERER	^ober-/Adjektiv
+OCHS	^Ochse
+OSTS	^Ost
+PACK	^Pack/3
+POSE	^Pose/2
+POSTE	^posten
+PROS	^Pro/2
+MATER	Mater	Substantiv	[1] Druckerei: Form aus Pappe, in die eine Druckseite geprägt ist und mit der man Druckplatten gießt
+RAIN	^Rain
+RINGE	^Ring
+RASTE	^rasen
+RAUCHE	^rauchen
+RAUEN	^rau
+REGE	^rege
+REISER	~Reis/1
+ROSTE	^Rost
+SCHALTE	^schalten
+SCHAUE	^schauen
+STAG	^Stag
+SECH	^Sech
+SCHLIEFE	^schlafen
+SCHMÄLER	^schmal
+SCHRAK	^schrecken/2
+SEINER	^sein/Possessivpronomen
+SPALTER	^Spalter/Substantiv
+TAKE	Take	Substantiv	[1] beim Film und in der Musik: einzelne Aufnahme einer Szene oder eines Stücks
+TAKES	Take	Substantiv	[1] beim Film und in der Musik: einzelne Aufnahme einer Szene oder eines Stücks
+TAUBER	^taub
+TAUBES	~Taube
+TRAMPEL	Trampel	Substantiv	[1] umgangssprachlich, abwertend: plumper, ungeschickter Mensch
+TRASSES	~Trasse
+TRAUT	^trauen
+TRAUTE	^trauen
+TRAUTEN	^trauen
+TREFF	^Treff/2
+TRILLER	Triller	Substantiv	[1] Musik: schneller, mehrmaliger Wechsel zweier benachbarter Töne
+VERMESSE	^vermessen/Verb
+WART	^sein/Hilfsverb
+WEHKLAGE	Wehklage	Substantiv	[1] gehoben: laute Klage über ein Leid oder einen Verlust
+WEISS	^weiß ^wissen
+WICH	~weichen/2
+ZIEH	^ziehen
+PUTZE	^putzen
+BUBEN	^Bube ~buben
+DIES	~Die
+MUSE	~Mus/2
+PACKEN	~Pack
+POSEN	~Pose
+SEKTE	^Sekte
+ÄSER	^Aas
+BUSSE	^Bus
+HEIDE	^Heide/2
+IRREN	~Irrer
+RECHTEN	^recht/Adjektiv
+REFF	^Reff/3
+SOLL	^sollen
+WUST	~Wust/Abkürzung
+ZANI	~Zane
+REFFE	^Reff/3
+REICH	^reich
+REICHE	^reich
+REICHEN	^reichen ^reich
+REICHER	^reich
+HEISSE	^heißen/1 ^heiß
+HEISSEN	^heißen/1 ^heiß
+HEISSES	^heiß
+LAHME	~Lahme ^lahm
+BLINDE	^blind
+BLINDER	^blind
+ALTER	^Alter/Substantiv ^alt ~Alter/1
+BANGE	^bange
+BEIGEN	^beige
+DICHTE	^Dichte ^dicht
+DICHTER	^Dichter ^dicht
+DOLLE	^doll
+FIXEN	^fixen ^fix
+FIXER	^Fixer ^fix
+GLEICHE	^gleich/Adjektiv
+GLEICHEN	^gleich/Adjektiv
+GRAUEN	^Grauen ^grau
+HEILIGE	^heilig/Adjektiv
+HELLES	^hell
+HIPPE	^hip
+IRRE	~Irre/2
+LANGE	^lange ^lang
+LAUT	^laut/Adjektiv
+LAUTER	^laut/Adjektiv ^lauter/Adverb
+LIEBE	^Liebe ^lieb
+LIEBEN	^lieben ^Liebe ^lieb
+LIEBER	^lieber ^lieb
+LINKER	^link/Adjektiv
+LOSEN	^losen/1 ^lose
+MATTE	^Matte/1 ^matt
+NAHEN	^nahe/Adjektiv
+PINKE	^pink
+REIF	^reif
+REIFE	^Reife ^reif
+RUNDE	^Runde ^rund/Adjektiv
+SCHEUER	^Scheuer ^scheu
+STILLE	^Stille ^still
+STILLEN	^stillen ^Stillen ^still
+TAUBE	^Taube/1 ^taub
+TAUBEN	^Taube/1 ^taub
+TOLLEN	^toll/Adjektiv
+TOTE	^tot
+TOTEN	^tot
+TOTER	^tot
+WEISEN	^weisen ^Weise/1 ^weise
+WIRREN	^Wirren ^wirr
+BAUTE	^bauen
+LADE	^Lade ^laden
+LADEN	^Laden
+MACHT	^Macht ^machen
+SCHAU	^Schau ^schauen
+STAND	^Stand ^stehen
+TATEN	^Tat ^tun/Verb ~Tate
+BÄRE	^Bär
+DACKELN	^Dackel
+GONGE	gongen	Verb	den Gong schlagen; als Gong ertönen
+HEITRE	^heiter/Adjektiv
+TRIKOT	^Trikot/2
+TUNEN	~Tun/1
+TUNE	^tunen
+RUSSET	~russen
+MARSCH	^Marsch/2
+MARSCHE	^Marsch/2
+BLECHEN	~Blech
+BRÜSTEN	~Brust
+EIDEN	^eiden
+ERZEN	^erzen/Adjektiv ^erzen/Verb
+GEREN	^geren
+KELLERN	^kellern
+LATZEN	~Latz
+LÜSTEN	^lüsten
+MALERN	~Maler
+ROHREN	^rohren
+SOLDEN	^solden
+STERNEN	^sternen
+WINTERN	^wintern
+SPANEN	^spanen
+WERKEN	^werken ~Werk
+RINGEN	^ringen ~Ring
+HORTEN	^horten ~Hort

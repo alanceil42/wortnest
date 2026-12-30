@@ -160,6 +160,16 @@ class Days(unittest.TestCase):
 		_, targets, bonus, _ = gen.evaluate(letters, line, (), gen.DAYOUT)
 		self.assertNotIn(w, targets)
 
+	def test_names_for_people(self):
+		# what one calls people is a bonus word only: no target, no theme word, no rare word; a special day's
+		# own list still wins on its day
+		for w in ('NARR', 'KETZER', 'SCHELM', 'FANTAST', 'SOZIOPATH'):
+			self.assertIn(w, gen.STOP); self.assertIn(w, gen.LEX); self.assertNotIn(w, gen.TARGET); self.assertFalse(gen.rare_ok(w), w)
+		self.assertEqual(gen.STOP & (gen.KN_WORDS | gen.DAYOUT | gen.THEME | set(gen.POOL)), set())
+		with gen.day_words({'NARR'}): self.assertIn('NARR', gen.TARGET)
+		# a bonus word through its other meaning: sie luden ein
+		self.assertIn('LUDEN', gen.LEX); self.assertNotIn('LUDEN', gen.TARGET)
+
 	def test_busiest(self):
 		self.assertEqual(gen.busiest({(0, 1), (1, 2), (1, 5)}), 3)
 
@@ -620,14 +630,14 @@ class Gloss(unittest.TestCase):
 			with open(fn, 'w', encoding='utf-8') as f: f.write('# x\nEINS\t[1] neu\nZWEI\t-\nDREI\tDrei\tSubstantiv\t[1] Zahl\n')
 			fx = self.gloss.fixes(fn)
 			res = {w: [['alt', 'Verb', ['[1] alt']], ['zweites', 'Verb', ['[1] x']]] for w in ('EINS', 'ZWEI', 'DREI')}
-			self.gloss.apply_fixes(res, fx)
+			self.gloss.apply_fixes(res, fx, DATA)
 			self.assertEqual(res, {'EINS': [['alt', 'Verb', ['[1] neu']]], 'ZWEI': None, 'DREI': [['Drei', 'Substantiv', ['[1] Zahl']]]})
 			with open(fn, 'w', encoding='utf-8') as f: f.write('EINS\tEins\t[1] zwei Felder\n')
 			self.assertRaises(SystemExit, self.gloss.fixes, fn)
 
 	def test_fix_takes_the_line_of_gloss_more(self):
 		res = {'GAME': [['gamen', 'Verb', ['x']]]}
-		self.gloss.apply_fixes(res, {'GAME': '='})
+		self.gloss.apply_fixes(res, {'GAME': '='}, DATA)
 		self.assertEqual(res['GAME'][0][0], 'gamen')          # apply_fixes leaves it to batch_gloss()
 		r, kind = self.gloss.batch_gloss([{'days': [{'targets': ['GAME', 'KART'], 'bonus': ['HAUS']}]}], DATA)
 		self.assertEqual([(r[w][0][0], kind[w]) for w in ('GAME', 'KART')], [('Game', 'more'), ('Kart', 'more')])
@@ -682,6 +692,8 @@ class Gloss(unittest.TestCase):
 			'[1] Frucht der Pflanze, die wie unter [2] gilt')
 		for t in ('vulgar', 'impolite', 'no-gloss'): self.assertIsNone(m(self.sense('x', tags=[t])), t)
 		self.assertIsNone(m(self.sense('x', raw=['beleidigend'])))
+		self.assertIsNone(m(self.sense('x', raw=['derb'])))
+		self.assertEqual(m(self.sense('x', raw=['Lederbearbeitung'])), '[1] x')
 		self.assertIsNone(m(self.sense('x', tags=['derogatory'])))
 		self.assertEqual(m(self.sense('x', tags=['derogatory']), last=True), '[1] abwertend: x')
 		# derogatory by the text alone: out too, and no second label when it is the last
@@ -705,9 +717,94 @@ class Gloss(unittest.TestCase):
 		mies = {'word': 'mies', 'pos_title': 'Adjektiv', 'senses': [self.sense('schlecht', tags=['derogatory'])]}
 		self.assertEqual(ex([mies], {})[0], [['mies', 'Adjektiv', ['[1] abwertend: schlecht']]])
 		both = dict(mies, senses=mies['senses'] + [self.sense('gut', '2')])
-		self.assertEqual(ex([both], {})[0], [['mies', 'Adjektiv', ['[2] gut']]])
+		self.assertEqual(ex([both], {})[0], [['mies', 'Adjektiv', ['[1] abwertend: schlecht', '[2] gut']]])   # the entry's first
+		late = dict(mies, senses=[self.sense('gut'), self.sense('schlecht', '2', ['derogatory'])])
+		self.assertEqual(ex([late], {})[0], [['mies', 'Adjektiv', ['[1] gut']]])
 		self.assertEqual(ex([dict(mies, senses=[self.sense('x', tags=['vulgar'])])], {}), (None, 'none'))
 		self.assertEqual(len(ex([haus] * 5, {})[0]), self.gloss.MAX_ENTRIES)
+
+	def test_explain_hidden_noun(self):
+		ex = self.gloss.explain
+		e = lambda w, pos, title, *ss: {'word': w, 'pos': pos, 'pos_title': title, 'senses': list(ss)}
+		form = e('Gurken', 'noun', 'Deklinierte Form', self.sense('Plural', '', form='Gurke'))
+		gurke = e('Gurke', 'noun', 'Substantiv', self.sense('Gemüse'))
+		slow, plain = (e('gurken', 'verb', 'Verb', self.sense('langsam fahren', tags=t)) for t in (['colloquial'], []))
+		names = lambda es, base: [x[0] for x in ex(es, base)[0]]
+		self.assertEqual(names([slow, form], {'Gurke': [gurke]}), ['Gurke', 'gurken'])      # every own meaning labelled
+		self.assertEqual(names([plain, form], {'Gurke': [gurke]}), ['gurken', 'Gurke'])
+		# a verb stays hidden behind an own entry, and a noun with derogatory meanings only
+		self.assertEqual(names([plain, form], {'Gurke': [dict(gurke, pos='verb')]}), ['gurken'])
+		low = e('Gurke', 'noun', 'Substantiv', self.sense('Person', tags=['derogatory']))
+		self.assertEqual(names([plain, form], {'Gurke': [low]}), ['gurken'])
+
+	def test_explain_same_kind(self):
+		# a verb's form is explained by the verb, not by the adjective of the same letters (BEFIEL: befallen)
+		e = lambda w, pos, *ss: {'word': w, 'pos': pos, 'pos_title': pos, 'senses': list(ss)}
+		base = {'befallen': [e('befallen', 'adj', self.sense('betroffen')), e('befallen', 'verb', self.sense('treffen'))]}
+		kinds = lambda pos, base=base: [x[1] for x in self.gloss.explain([e('befiel', pos, self.sense('Form', '', form='befallen'))], base)[0]]
+		self.assertEqual(kinds('verb'), ['verb'])
+		self.assertEqual(kinds('unknown'), ['adj', 'verb'])
+		self.assertEqual(kinds('noun'), ['adj', 'verb'])      # none of its kind: all
+
+	def test_headings_and_marks(self):
+		own = lambda *ss: self.gloss.own({'word': 'x', 'senses': list(ss)})
+		self.assertEqual(own(self.sense('Namibia:', ''), self.sense('Hund'), self.sense('Tier', '2')), ['[1] Namibia: Hund', '[2] Tier'])
+		# another part of the page is no meaning
+		self.assertEqual(own(self.sense('Hund'), self.sense('Verzeichnis:Deutsch/Tiere', '')), ['[1] Hund'])
+		self.assertEqual(own(self.sense('Ähnliche Wörter (Deutsch): :Anagramme: Sirs', '')), [])
+		self.assertEqual(own(self.sense('Plural 1:', ''), self.sense('Hund'), self.sense('österreichisch:', '2')), ['[1] Hund'])
+		self.assertEqual(own(self.sense('Plural »Bänder«:', ''), self.sense('Streifen'), self.sense('Plural »Bande«:', ''), self.sense('Bindung', '2')), ['[1] Streifen', '[2] Bindung'])
+		for a, b in (('allgemein, : Gift', 'allgemein: Gift'), ('Pflanzen, , oft', 'Pflanzen, oft'), ('Barsch , ein Fisch', 'Barsch, ein Fisch'),
+			(', an', 'an'), ('ausrasten_([1])', 'ausrasten'), ('( Bart-) Haar', '(Bart-) Haar'), ('Gegenteil einer )', 'Gegenteil einer)'), ('gemäß 8601;; Tag', 'gemäß 8601; Tag'), ('14:30, 3:2', '14:30, 3:2')): self.assertEqual(self.gloss.clean(a), b)
+
+	def test_typos(self):
+		import tempfile
+		g = self.gloss
+		def rows(text):
+			with tempfile.TemporaryDirectory() as d:
+				fn = os.path.join(d, 't.txt')
+				with open(fn, 'w', encoding='utf-8') as f: f.write(text)
+				return g.typos(fn)
+		def mended(text, *es):
+			g.mend(list(es), rows(text)['x'])
+			return [m for e in es for m in g.own(e)]
+		e = lambda *ss, title='Substantiv': {'word': 'x', 'pos_title': title, 'senses': list(ss)}
+		self.assertEqual(mended('# c\nx\tdass ma\tdass man\n', e(self.sense('dass ma wettet', tags=['rare']))), ['[1] selten: dass man wettet'])
+		empty = {'sense_index': '1', 'tags': ['no-gloss']}      # the dump has them last
+		self.assertEqual(mended('x\t[1]\tdünne Schnur\nx\t[4]\t-\n', e(self.sense('Maß', '3'), self.sense('c', '4'), empty)), ['[1] dünne Schnur', '[3] Maß'])
+		# a heading further down stays over its own meaning, not over the first
+		heads = e(self.sense('Namibia:', ''), self.sense('a'), self.sense('Schweiz:', ''), self.sense('b', '2'))
+		self.assertEqual(mended('x\t[1]\tc\n', heads), ['[1] Namibia: c', '[2] Schweiz: b'])
+		# a line that is one meaning's whole text means that one, not the longer one it also stands in
+		self.assertEqual(mended('x\tmit haben\t-\n', e(self.sense('mit haben'), self.sense('mit haben oder sein', '2'))), ['[2] mit haben oder sein'])
+		two = lambda: (e(self.sense('a')), e(self.sense('b'), title='Verb'))
+		self.assertEqual(mended('x/Verb\t[1]\tc\n', *two()), ['[1] a', '[1] c'])
+		self.assertEqual(mended('x/1\t[1]\tc\n', *two()), ['[1] c', '[1] b'])
+		self.assertEqual(mended('x\t[1]\tc\n', e(self.sense('a'), self.sense('Gebrauch'), self.sense('b', '2'))), ['[1] c', '[2] b'])
+		# the kind of word
+		es = two(); g.mend(list(es), rows('x/Verb\t=\tAdjektiv\n')['x'])
+		self.assertEqual([x['pos_title'] for x in es], ['Substantiv', 'Adjektiv'])
+		with self.assertRaises(SystemExit): g.mend(list(two()), rows('x\t=\tAdjektiv\n')['x'])
+		# a line that fits no meaning, or two, stops the run
+		for bad in ('x\tfehlt\tda\n', 'x\t[1]\tc\n', 'x/Adjektiv\ta\tc\n'):
+			with self.assertRaises(SystemExit, msg=bad): mended(bad, *two())
+		for bad in ('x\ta\n', 'x\ta\t\n', 'x\t[1]\t' + 'c' * 201 + '\n'):
+			with self.assertRaises(SystemExit, msg=bad): rows(bad)
+
+	def test_fixes_order(self):
+		res = lambda: {'ZACKEN': [['zacken', 'Verb', ['x']], ['Zacke', 'Substantiv', ['y']]]}
+		a = res(); self.gloss.apply_fixes(a, {'ZACKEN': '^Zacke'}, DATA)
+		self.assertEqual([e[0] for e in a['ZACKEN']], ['Zacke', 'zacken'])
+		a = res(); self.gloss.apply_fixes(a, {'ZACKEN': '~Zacke/Substantiv'}, DATA)
+		self.assertEqual([e[0] for e in a['ZACKEN']], ['zacken'])
+		with self.assertRaises(SystemExit): self.gloss.apply_fixes(res(), {'ZACKEN': '~Haus'}, DATA)
+		three = {'ZACKEN': [['a', 'Verb', ['x']], ['b', 'Verb', ['y']], ['c', 'Verb', ['z']]]}
+		self.gloss.apply_fixes(three, {'ZACKEN': '^b ^c'}, DATA)
+		self.assertEqual([e[0] for e in three['ZACKEN']], ['b', 'c', 'a'])
+		bars = lambda: {'BARS': [['Bar', 'Substantiv', ['Druck']], ['Bar', 'Substantiv', ['Lokal']]]}
+		a = bars(); self.gloss.apply_fixes(a, {'BARS': '^Bar/2'}, DATA)
+		self.assertEqual([e[2][0] for e in a['BARS']], ['Lokal', 'Druck'])
+		with self.assertRaises(SystemExit): self.gloss.apply_fixes(bars(), {'BARS': '^Bar/3'}, DATA)
 
 	def test_index(self):
 		# the dump's German lines by key, in the dump's order; made anew when the dump changes
@@ -1112,9 +1209,10 @@ class Check(unittest.TestCase):
 		self.broken(r'theme group Keine solche Gruppe not in themes.txt', b, idx, g)
 		b, idx, g = self.copy(); th = b['days'][k]['theme']; th['words'] = th['words'][:1]
 		self.broken(r'not 2-3 of its words as targets', b, idx, g)
-		three = [k for k in plain if len(self.batch['days'][k]['theme']['words']) == 3]
-		self.assertTrue(three, 'a day with three theme words in the copy')
-		b, idx, g = self.copy(); th = b['days'][three[0]]['theme']; th['words'] = th['words'][:2]
+		# a third word of its group among the targets, not recorded (no day of the copy need have three)
+		b, idx, g = self.copy(); d = b['days'][k]; d['theme']['words'] = d['theme']['words'][:2]
+		more = next(w for n, _, ws in gen.THEMES if n == d['theme']['group'] for w in ws if w not in d['targets'])
+		d['targets'][more] = dict(next(iter(d['targets'].values())))
 		self.broken(r'recorded .*, the board has more of its words', b, idx, g)
 		# an easy day's headline needs its two parts as targets
 		b, idx, g = self.copy(); d = b['days'][k]
@@ -1277,6 +1375,12 @@ class Check(unittest.TestCase):
 		g['words'].setdefault(min(gen.STOP), None)
 		code, out = self.run_check(b, idx, g)
 		self.assertEqual(code, 0, out)
+		# a word the disallow lists got later: it stays on a Kopfnuss as played, and fails from the rules date on
+		b, idx, g = self.copy(); b['days'][p]['kn']['bonus'].append('NAZIS'); g['words'].setdefault('NAZIS', None)
+		code, out = self.run_check(b, idx, g)
+		self.assertEqual(code, 0, out)
+		b, idx, g = self.copy(); b['days'][k]['kn']['bonus'].append('NAZIS'); g['words'].setdefault('NAZIS', None)
+		self.broken(rf'{tag}: a word matches disallow.txt', b, idx, g)
 		# not hard by its words: the first day's Kopfnuss, made before that rule
 		# (one whose other targets are all targets still: a bonus word among them skips this check)
 		b, idx, g = self.copy(); easy = next(d['kn'] for d in self.old if gen.kn_words_off(d['kn']['targets'], d['kn']['rare'])

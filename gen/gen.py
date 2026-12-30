@@ -1157,7 +1157,7 @@ def rare_meanings(words, data):
 	expl, _ = gloss.build(set(words), data)
 	for w, e in gloss.wiki({w for w in words if not expl[w]}, data).items():
 		if e: expl[w] = e
-	gloss.apply_fixes(expl, gloss.fixes(os.path.join(HERE, 'gloss-fix.txt')))
+	gloss.apply_fixes(expl, gloss.fixes(os.path.join(HERE, 'gloss-fix.txt')), data)
 	return {w: expl[w] for w in words if rare_gloss_ok(w, expl[w])}
 
 

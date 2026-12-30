@@ -1,15 +1,16 @@
 // tools/public-check.sh on texts: the generic patterns, a terms file with made-up terms, the
 // blanking of SVG path data and timestamps, and dictionary text exempt from terms only.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'public-check.sh');
 const dir = mkdtempSync(join(tmpdir(), 'wn-public-'));
+after(() => rmSync(dir, { recursive: true, force: true }));
 writeFileSync(join(dir, 'person.txt'), 'Erika Mustermann\nMusterweg 1\n');
 writeFileSync(join(dir, 'terms.txt'), '# made up\nfile: person.txt\n\\bZwergpudel\\b\n');
 const run = (lines, name = 'text.txt', env = { PUBLIC_TERMS: join(dir, 'terms.txt') }) => {

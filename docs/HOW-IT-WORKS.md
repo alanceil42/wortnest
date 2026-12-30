@@ -178,8 +178,9 @@ day's rare word where one gives a board, with KN_SPECIAL of the day's words on i
 
 gloss.py writes each batch's explanations (puzzles/gloss-<start>.json, named in index.json with
 the sha256 of both files; `gloss.py --sha256` sets only the sums) from the German Wiktionary's
-dump as wiktextract reads it: a word's own entry, else the base forms it is listed under; no
-names, no vulgar meanings, derogatory ones only when nothing else is left.
+dump as wiktextract reads it: a word's own entry, the base forms it is listed under when it has none, and a
+noun it is a form of in any case; no names, no vulgar meanings, a derogatory one only as an entry's first or when nothing else is
+left. gloss-fix.txt sets a word's entries and their order by hand, gloss-typos.txt mends the dictionary's texts.
 A rare word or a word of known.txt that Wiktionary lacks gets the lead sentence of German Wikipedia's article, read offline
 from a Kiwix file (redirects followed, disambiguation pages out), the source named under it. gloss-more.txt has the rest, read
 by hand: another entry, a text shortened from Wiktionary, Wikipedia or OpenThesaurus, or one of our own. A word nothing explains

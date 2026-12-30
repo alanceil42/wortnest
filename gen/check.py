@@ -259,7 +259,7 @@ for i in sorted(idx, key=lambda i: i['start']):
 			odd = [w for w in k['targets'] if w != r and w not in gen.TARGET] if ruled else []
 			if odd: fail(f'{tag}: {len(odd)} targets beside the rare word are no targets now')
 			for w in list(k['targets']) + list(k['bonus']):
-				if gen.bad(w): fail(f'{tag}: a word matches disallow.txt or disallow-exact.txt')
+				if ruled and gen.bad(w): fail(f'{tag}: a word matches disallow.txt or disallow-exact.txt')
 				if w not in gloss: fail(f"{tag}: {w} has no key in the gloss file (gen/gloss.py)")
 			if ruled and any(w in gen.STOP and not (sp and w in sp['words']) for w in k['targets']): fail(f'{tag}: a target is on bonusonly.txt')
 			if ruled and not odd:
