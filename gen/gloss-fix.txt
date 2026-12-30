@@ -157,3 +157,10 @@ PINTE	~Pint
 SONE	~son
 KARNIESE	^Karniese
 ZYKLAMEN	^Zyklamen
+ALLE	^all
+ALLEM	^all
+EINER	^ein/Artikel
+INNER	^inner/Adjektiv
+LASS	^lassen
+MUSS	^müssen
+RUSSEN	^Russe

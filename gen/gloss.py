@@ -54,7 +54,7 @@ MAX_CHARS = 200
 NAMES = {'name', 'proper noun'}
 DROP_TAGS = {'vulgar', 'impolite'}               # vulgär, derb: always out
 LAST_TAGS = {'derogatory', 'pejorative'}          # abwertend: only when a word has nothing else
-DROP_RAW = re.compile(r'vulgär|beleidigend|derb|Schimpfwort|obszön|Vulgärsprache', re.I)
+DROP_RAW = re.compile(r'vulgär|beleidigend|\bderb|Schimpfwort|obszön|Vulgärsprache', re.I)
 LAST_RAW = re.compile(r'abwertend|pejorativ', re.I)
 LAST_TEXT = re.compile(r'\(?(abwertend|pejorativ)', re.I)   # at a meaning's start
 # the common usage tags (the top ones by count among the dump's German meanings), as Wiktionary
@@ -176,13 +176,14 @@ def clean(s):
 	"""wiktextract's superscripts: '^([1])' after a word points at that word's meaning (dropped),
 	'unter ^([1])' at one of this word's (kept as [1]); other marks (^☆) dropped"""
 	s = re.sub(r'(^|\s)\^\((\[[^\]]+\])\)', r'\1\2', s)
-	s = re.sub(r'\^\([^)]*\)', '', s)
+	s = re.sub(r'\^\([^)]*\)|\s*_\(\[[^\]]*\]\)', '', s)
 	s = re.sub(r'\^\S', '', s)
 	s = ' '.join(s.split())
 	# marks a template left without its text: "allgemein, : x", "Gefäßpflanzen, , oft", ": , an"
 	s = re.sub(r' ([,;:])(?= |$)', r'\1', s)
 	s = re.sub(r'[,;]+([,;:])(?= |$)', r'\1', s)
 	s = re.sub(r':[,;](?= )', ':', s)
+	s = re.sub(r'\( +', '(', re.sub(r' +\)', ')', s))
 	return s.lstrip(' ;,:').rstrip(' ;,')
 
 
@@ -227,9 +228,13 @@ def mend(entries, rows):
 				es[0]['senses'].append({'sense_index': n[1]})
 				hit = [(es[0], es[0]['senses'][-1])]
 		else: hit = [(e, s) for e, s in ss if old in text_of(s)]
+		if n and new != '-' and len({id(e) for e, _ in hit}) == 1:      # one meaning over several lines (wegen)
+			rest = {id(x) for _, x in hit[1:]}
+			hit[0][0]['senses'] = [x for x in hit[0][0]['senses'] if id(x) not in rest]
+			hit = hit[:1]
 		if len(hit) != 1: off(f'{len(hit)} meanings, not one' if hit or es else f'no entry {which}')
 		e, s = hit[0]
-		if new == '-': e['senses'].remove(s)
+		if new == '-': e['senses'] = [x for x in e['senses'] if x is not s]
 		elif n:
 			s.clear()
 			s.update(sense_index=n[1], glosses=[new])
@@ -241,7 +246,7 @@ def mend(entries, rows):
 def text_of(s):
 	"""a sense's text; a sub-sense (2a) carries its parent's gloss first: its own is the last"""
 	gl = [g for g in s.get('glosses') or [] if g and g.strip()]
-	return clean(gl[-1]) if gl else ''
+	return clean(gl[-1]) if gl and not JUNK.match(gl[-1].strip()) else ''
 
 
 def meaning(s, last=False, head=''):
@@ -282,6 +287,8 @@ def own(e, last=False, first=False):
 	return out
 
 
+# the page's other parts, taken for a meaning by the extraction
+JUNK = re.compile(r'Ähnliche Wörter|Verzeichnis:|=== *|Alle weiteren Informationen zu diesem Begriff')
 HEADING, PLURAL = re.compile(r':$'), re.compile(r'Plural \d')
 
 

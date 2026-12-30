@@ -682,6 +682,8 @@ class Gloss(unittest.TestCase):
 			'[1] Frucht der Pflanze, die wie unter [2] gilt')
 		for t in ('vulgar', 'impolite', 'no-gloss'): self.assertIsNone(m(self.sense('x', tags=[t])), t)
 		self.assertIsNone(m(self.sense('x', raw=['beleidigend'])))
+		self.assertIsNone(m(self.sense('x', raw=['derb'])))
+		self.assertEqual(m(self.sense('x', raw=['Lederbearbeitung'])), '[1] x')
 		self.assertIsNone(m(self.sense('x', tags=['derogatory'])))
 		self.assertEqual(m(self.sense('x', tags=['derogatory']), last=True), '[1] abwertend: x')
 		# derogatory by the text alone: out too, and no second label when it is the last
@@ -728,9 +730,12 @@ class Gloss(unittest.TestCase):
 	def test_headings_and_marks(self):
 		own = lambda *ss: self.gloss.own({'word': 'x', 'senses': list(ss)})
 		self.assertEqual(own(self.sense('Namibia:', ''), self.sense('Hund'), self.sense('Tier', '2')), ['[1] Namibia: Hund', '[2] Tier'])
+		# another part of the page is no meaning
+		self.assertEqual(own(self.sense('Hund'), self.sense('Verzeichnis:Deutsch/Tiere', '')), ['[1] Hund'])
+		self.assertEqual(own(self.sense('Ähnliche Wörter (Deutsch): :Anagramme: Sirs', '')), [])
 		self.assertEqual(own(self.sense('Plural 1:', ''), self.sense('Hund'), self.sense('österreichisch:', '2')), ['[1] Hund'])
 		for a, b in (('allgemein, : Gift', 'allgemein: Gift'), ('Pflanzen, , oft', 'Pflanzen, oft'), ('Barsch , ein Fisch', 'Barsch, ein Fisch'),
-			(', an', 'an'), ('gemäß 8601;; Tag', 'gemäß 8601; Tag'), ('14:30, 3:2', '14:30, 3:2')): self.assertEqual(self.gloss.clean(a), b)
+			(', an', 'an'), ('ausrasten_([1])', 'ausrasten'), ('( Bart-) Haar', '(Bart-) Haar'), ('Gegenteil einer )', 'Gegenteil einer)'), ('gemäß 8601;; Tag', 'gemäß 8601; Tag'), ('14:30, 3:2', '14:30, 3:2')): self.assertEqual(self.gloss.clean(a), b)
 
 	def test_typos(self):
 		import tempfile
@@ -750,6 +755,7 @@ class Gloss(unittest.TestCase):
 		two = lambda: (e(self.sense('a')), e(self.sense('b'), title='Verb'))
 		self.assertEqual(mended('x/Verb\t[1]\tc\n', *two()), ['[1] a', '[1] c'])
 		self.assertEqual(mended('x/1\t[1]\tc\n', *two()), ['[1] c', '[1] b'])
+		self.assertEqual(mended('x\t[1]\tc\n', e(self.sense('a'), self.sense('Gebrauch'), self.sense('b', '2'))), ['[1] c', '[2] b'])
 		# a line that fits no meaning, or two, stops the run
 		for bad in ('x\tfehlt\tda\n', 'x\t[1]\tc\n', 'x/Adjektiv\ta\tc\n'):
 			with self.assertRaises(SystemExit, msg=bad): mended(bad, *two())

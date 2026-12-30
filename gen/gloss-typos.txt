@@ -1,8 +1,131 @@
 # gloss-typos.txt: slips in Wiktionary's own texts (gen/gloss.py reads it, mend()), by base form, so that
 # every form of a word is mended at once. A line that fits no meaning or several stops the run.
 # Grundform<TAB>old<TAB>new     a piece of a meaning's text and what stands there instead
-# Grundform<TAB>[n]<TAB>text    meaning n, its usage labels too; also for one the dump has without a text
+# Grundform<TAB>[n]<TAB>text    meaning n, its usage labels too; also for one the dump has without a text or in several lines
 # Grundform<TAB>[n]<TAB>-       meaning n left out (a piece of its text instead of [n]: the same)
 # A word with several entries: Grundform/Wortart, or Grundform/2 for the second one with meanings.
+acht	mit mit	mit
+Adel	[1]	durch Abstammung oder besondere Leistungen privilegierte Schicht
+alle	umgangssprachlich:' leer	umgangssprachlich: leer
+ambulant	kurzweiligen	kurzzeitigen
+anfangen	[3]	beginnen, seinen Ausgangspunkt haben
+As/2	422 Hz	rund 415 Hz
+Backe	[1]	Wange: die Seite des Gesichts neben Nase und Mund, außen wie innen
+Backe	Gewehrkolben, an dem	Gewehrkolben, an der
+Belang	[1a]	-
+Belang	[1b]	-
+Belang	[1c]	-
+Belang	[1d]	-
+Belang	[2]	meist Plural: Angelegenheiten, Interessen
+Beleg	meist im ein	meist ein
+Bran	[1]	Physik, Stringtheorie: gedachtes Grundobjekt mit einer oder mehreren Dimensionen; das Wort kommt von Membran
+Busch	im Verbund Wald	im Verbund: Wald
+daher	hier her	hierher
+Dart/1	[2]	-
+dicht	[2]	nahe bei
+dies	[1]	dieses; weist auf etwas hin, das nahe liegt oder gerade genannt wurde
 Domestik	[1]	veraltet: Dienstbote, Hausdiener
+Dose	Autos von Fahrrad- und Motorradfahrern	Auto, in der Sprache der Rad- und Motorradfahrer
+Druck/2	Reproduktionsverfahrens [2]	Reproduktionsverfahrens [1]
+ein/Artikel	[1]	unbestimmter Artikel: steht vor einem Substantiv, das noch nicht näher bestimmt ist
+El	Palästinas), Bezeichnung	Palästinas) Bezeichnung
+Faden	[1]	langes, dünnes, aus Fasern gedrehtes Gebilde, etwa zum Nähen oder Weben
+Faden	[2]	etwas Dünnes, Langgezogenes, das einem Faden [1] gleicht
+Fennek	[1]	kleiner Fuchs der nordafrikanischen Wüsten mit sehr großen Ohren, der Wüstenfuchs
+Firn	körnig gewordenen	körnig gewordenem
+Fittich	Körperteil, das	Körperteil, der
+flehen	emotional, stark untersetzt, bei jemandem um etwas bitten	jemanden inständig und voller Gefühl um etwas bitten
+Frosch	hervor bringt	hervorbringt
+Furie	eine der drei Megären	eine der drei Rachegöttinnen der römischen Mythologie
+Gans	Anser anserf.domestica	Anser anser f. domestica
+gaumen	auf jemandem	auf jemanden
+Giebel	Fisch, der der Gattung der Karpfenfische, carassius gibelio angehört	Fisch aus der Familie der Karpfenfische (Carassius gibelio)
+Gips	fester, und	fester und
+gram	[1]	gehoben: jemandem böse, feindlich gesinnt
+Halt	[3]	etwas, das stützt oder woran man sich festhalten kann
+Halt	[4]	übertragen: Stütze, innere Festigkeit
+hexen	zuschreibt Zauberkunststücke	zuschreibt; Zauberkunststücke
+Hort	Einrichtung, in dem	Einrichtung, in der
+Huhn	wissenschaftlich:Gallus	wissenschaftlich: Gallus
+inner/Adjektiv	[1]	innen liegend, im Inneren befindlich
+intern	[1]	nur innerhalb einer Gruppe oder Einrichtung, nicht für Außenstehende bestimmt
+Iris/1	Schwertlilien (Iris)	Schwertlilien)
+Isch	der einer Frau oder einem Mann befreundet	der eine Frau oder ein Mann befreundet
+Isch	[3]	umgangssprachlich: Geliebter einer Frau oder eines Mannes
+Januar	[1]	erster, 31-tägiger Monat im Kalenderjahr
+Karotte	carotassp.sativus	carota ssp. sativus
+Klee	Futterpflanze, der	Futterpflanze der
+Knie	Strumpf, die	Strumpf die
+Kniff	[1]	geschickte Vorgehensweise, mit der etwas leicht gelingt; Trick
+kommen	[1]	einen Ort erreichen, sich von einem Ort hierher begeben
+kommen	[1a]	an etwas teilnehmen; zu jemandem oder einem Ereignis gehen
+kommen	[1b]	einen Bestimmungsort haben
+Kranz	[1]	ringförmiges Gebinde aus Blumen, Zweigen oder Stroh
+Kreis	[1]	gleichmäßig runde Linie, auf der jeder Punkt gleich weit vom Mittelpunkt entfernt ist; auch die Fläche darin
+Kreis	[1a]	-
+Kreis	[1b]	-
+Lader	Programm, dass	Programm, das
+laut/Adjektiv	[3]	erzgebirgisch: schnell
+Lee/1	[1]	Seefahrt: die dem Wind abgewandte Seite
+link	[3]	einer politischen Ideologie angehörend, die von der Gleichheit der Menschen ausgeht
+Lust	Gefühl sexuellen	Gefühl sexueller
+Lüster	glänzendes, aus	glänzender, aus
+malen	langsamen, behutsamen	langsamem, behutsamem
+Matur	Reifeprüfung Matura);	Reifeprüfung (Matura);
+Mauke	der Fesselbeugen	der Fesselbeuge
+meist/Adjektiv	Superlativs (siehe Beispiele)	Superlativs, etwa in „das am meisten gelesene Buch“
+Meister	gewerblich-technische Meister	gewerblich-technischer Meister
+Meister	[1a]	-
+Meister	[2a]	solche Person, die Schüler ausbildet; ehrende Anrede durch diese Schüler
+mich/Deklinierte Form	[1]	Akkusativ von „ich“
+mies	auf verdrießlicher, ärgerlicher, ablehnender Art	auf verdrießliche, ärgerliche, ablehnende Art
+milde/Adjektiv	[1]	Nebenform von mild: sanft, nicht streng, nicht scharf
+Namen	[1]	-
+narben	mit eine Narbe	mit einer Narbe
+Naris	[1]	eine der zwei Öffnungen der Nase, die in das Innere der Nase, die Nasenhöhle, führen
+Neige	wie, Glas	wie Glas
+offline	[1]	nicht mit dem Internet oder einem Netzwerk verbunden
+Orange/1	[1]	süßliche, orangefarbene Zitrusfrucht (Citrus sinensis)
+Past	São José do Inhacorá als	São José do Inhacorá): als
+peilen	[3]	umgangssprachlich, übertragen: eine Situation oder einen Sachverhalt verstehen
+Petzer	die eine anderen	die einen anderen
+Pose/1	um dem beköderten	um den beköderten
+reiten	[1]	sich auf dem Rücken eines Reittieres (besonders eines Pferdes) befinden und sich mit dessen Hilfe fortbewegen
+Rinne	usw. in der	usw., in dem
+Ronde	Kontrollgang, in der	Kontrollgang, bei dem
+rot	mahagony	mahagoni
+Ruhe	keinen Unfriede	keinen Unfrieden
+Schläger	[1]	ein Gegenstand zum Schlagen
+Schläger	mit dem schlagen	mit dem man schlagen
+Senke	das Gegenteil einer)	das Gegenteil einer Quelle)
+Ska	Musikgenre, die	Musikgenre, das
+Soll/1	die ein Guthaben ausweist	auf der Belastungen und Schulden stehen
+Spinat	[1]	Gemüsepflanze (Spinacia oleracea) mit langgestielten grünen Blättern, die gekocht oder roh gegessen werden
+Stake	Abstoßen von	Abstoßen vom
+Stall/1	[2]	Aerodynamik: Abriss der Strömung an einer Tragfläche
+Stigma	[1]	auffälliges, meist negativ bewertetes Merkmal, durch das jemand ausgegrenzt wird
 Suada	[1]	langatmige Rede, Redeschwall
+Tag/2	als so genannten	als so genannter
+Talje	ein aus	eine aus
+Terz/2	zum Ochse	zum Ochsen
+Teufe	von der der	von der
+Tops	[1]	beim Darts: das Doppelfeld der 20
+Tor/1	markierten Durchgang	markierter Durchgang
+Uhr	Zeitpunkt; Übersicht der Uhrzeiten im Deutschen	Zeitpunkt
+Unke	die gelbbauchige Tiefland- und die rotbauchige Berglandkröte	die rotbauchige Tiefland- und die gelbbauchige Berglandunke
+visavis/Adverb	[1]	gegenüber
+Wanst	[1]	abwertend: dicker Bauch
+Wart	[1]	Person, die im Auftrag anderer für eine Anlage, eine Einrichtung, einen Gegenstand oder eine Personengruppe verantwortlich ist
+wegen/Präposition	[1]	auf Grund, verursacht durch, auf Veranlassung von, mit Rücksicht auf
+werben	[3]	jemanden für sich zu gewinnen suchen, besonders als Partner
+werben	versuchen, jemand zu	versuchen, jemanden zu
+werden/Hilfsverb	zur Futurbildung	-
+werden/Hilfsverb	[3]	als Hilfsverb: bildet das Futur (es wird regnen) und das Passiv (es wurde gebaut)
+werden/Hilfsverb	einer Änderung unterlaufen	einer Änderung unterliegen
+wetten	dass ma auf	dass man auf
+Zero	[1]	Null, beim Roulette das Feld mit der Null
+Zero	[2]	Spitzname der Mitsubishi A6M, eines japanischen Jagdflugzeugs aus dem Zweiten Weltkrieg
+Ziseleur	(= ziselieren)	(ziselieren)
+Zopf	[6]	-
+Zopf	[2]	geflochtenes Gebäck, meist aus Hefeteig
+zweit	mit mit	mit
