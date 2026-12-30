@@ -159,7 +159,6 @@ function loadGlosses() {
 }
 /** the puzzle of an id among the days and their Kopfnüsse, for the ratios (the factor leaves Kopfnüsse out) */
 const puzzleOf = id => BYID.get(id) || KNBYID.get(id);
-const puzzleNo = date => [...DAYS.keys()].indexOf(date) + 1;
 /** config.json, then the site's own local/config.json (the Impressum link): later wins */
 async function loadConfig() {
 	for (const url of ['config.json', 'local/config.json']) {
@@ -940,8 +939,6 @@ function openSheet(kind, word = '') {
 	if (kind === 'gloss') {
 		h = `<div class="top"><h2 id="sheetTitle">${esc(word)}</h2>${close}</div>${glossHtml(word)}`;
 	} else if (kind === 'settings') {
-		const last = ST.lastExport ? new Date(ST.lastExport) : null;
-		const lastTxt = last ? `Zuletzt gesichert: ${localDate(last)}, ${last.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}.` : 'Noch nicht gesichert.';
 		h = `<div class="top"><h2 id="sheetTitle">Einstellungen</h2>${close}</div>
 		<div class="group"><h3>Spiel</h3>
 			<label class="sw" for="sHide">Zeit ausblenden<input type="checkbox" id="sHide" ${ST.settings.hideTime ? 'checked' : ''}></label>
@@ -949,7 +946,7 @@ function openSheet(kind, word = '') {
 		</div>
 		<div class="group"><h3>Backup</h3>
 			<div class="two"><button class="btn" type="button" data-act="export"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Exportieren</button><button class="btn" type="button" data-act="import"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Importieren</button></div>
-			<p class="note" id="sLast">${esc(lastTxt)} Sichert deine Lösungen als Datei, zum Aufheben oder für ein anderes Gerät.</p>
+			<p class="note" id="sLast">${esc(backupNote())}</p>
 			<label class="f" for="sFile">Dateiname<input type="text" id="sFile" placeholder="${rec.DEFAULT_FILE_NAME}" value="${esc(ST.settings.fileName)}" autocomplete="off" spellcheck="false" maxlength="100"></label>
 			<p class="note">{date} wird zum Datum. Ohne {date} jedes Mal derselbe Name, die alte Datei wird ersetzt. Nächste Datei: <b id="sFileOut"></b></p>
 		</div>
@@ -1071,13 +1068,19 @@ function shutSheet() {
 $('scrim').addEventListener('click', e => { if (e.target === $('scrim')) shutSheet(); });
 
 // ---------- Backup (in Settings since 0.2, without a dot) ----------
+/** the line under Exportieren: when the last file was saved, and what it is for */
+function backupNote() {
+	const d = ST.lastExport ? new Date(ST.lastExport) : null;
+	const last = d ? `Zuletzt gesichert: ${localDate(d)}, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}.` : 'Noch nicht gesichert.';
+	return `${last} Sichert deine Lösungen als Datei, zum Aufheben oder für ein anderes Gerät.`;
+}
 async function doExport() {
 	const name = backupFileName(ST.settings.fileName);
 	const file = new File([JSON.stringify(rec.backupJson(ST), null, '\t')], name, { type: 'application/json' });
 	const ok = await saveFile(file);
 	if (!ok) return;
 	rec.markExported(ST); save();
-	if ($('sLast')) { const d = new Date(ST.lastExport); $('sLast').textContent = `Zuletzt gesichert: ${localDate(d)}, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}. Sichert deine Lösungen als Datei, zum Aufheben oder für ein anderes Gerät.`; }
+	if ($('sLast')) $('sLast').textContent = backupNote();
 	toast(`Gesichert: ${name}`);
 }
 $('fImport').addEventListener('change', async e => {
@@ -1234,8 +1237,6 @@ function openPlace() {
 /** a moment after an action's toast went, not under the finger that ended it; a toast that followed keeps its time */
 const updateSoon = () => setTimeout(() => { if ($('toast').hidden) loadUpdate(); }, 600);
 
-/** the release changed since the last start (a toast, as any other): "Neue Version geladen."
- * Storage from before this key counts as an older release when something was played on it. */
 // ---------- word explanations ----------
 let glossSheet = '';	// the word the sheet explains, '' when it shows something else or is shut
 /** a word's explanation: base forms, numbered meanings, the source; or why there is none */
@@ -1269,6 +1270,8 @@ function refreshGloss() {
 }
 
 const RELEASE = 'wortnest.release';
+/** the release changed since the last start (a toast, as any other): "Neue Version geladen."
+ * Storage from before this key counts as an older release when something was played on it. */
 function announceRelease() {
 	const b = buildInfo();
 	const cur = `${b.version} ${b.commit || 'dev'}`;
