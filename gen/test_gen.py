@@ -727,6 +727,15 @@ class Gloss(unittest.TestCase):
 		low = e('Gurke', 'noun', 'Substantiv', self.sense('Person', tags=['derogatory']))
 		self.assertEqual(names([plain, form], {'Gurke': [low]}), ['gurken'])
 
+	def test_explain_same_kind(self):
+		# a verb's form is explained by the verb, not by the adjective of the same letters (BEFIEL: befallen)
+		e = lambda w, pos, *ss: {'word': w, 'pos': pos, 'pos_title': pos, 'senses': list(ss)}
+		base = {'befallen': [e('befallen', 'adj', self.sense('betroffen')), e('befallen', 'verb', self.sense('treffen'))]}
+		kinds = lambda pos, base=base: [x[1] for x in self.gloss.explain([e('befiel', pos, self.sense('Form', '', form='befallen'))], base)[0]]
+		self.assertEqual(kinds('verb'), ['verb'])
+		self.assertEqual(kinds('unknown'), ['adj', 'verb'])
+		self.assertEqual(kinds('noun'), ['adj', 'verb'])      # none of its kind: all
+
 	def test_headings_and_marks(self):
 		own = lambda *ss: self.gloss.own({'word': 'x', 'senses': list(ss)})
 		self.assertEqual(own(self.sense('Namibia:', ''), self.sense('Hund'), self.sense('Tier', '2')), ['[1] Namibia: Hund', '[2] Tier'])
@@ -752,6 +761,8 @@ class Gloss(unittest.TestCase):
 		self.assertEqual(mended('# c\nx\tdass ma\tdass man\n', e(self.sense('dass ma wettet', tags=['rare']))), ['[1] selten: dass man wettet'])
 		empty = {'sense_index': '1', 'tags': ['no-gloss']}      # the dump has them last
 		self.assertEqual(mended('x\t[1]\tdünne Schnur\nx\t[4]\t-\n', e(self.sense('Maß', '3'), self.sense('c', '4'), empty)), ['[1] dünne Schnur', '[3] Maß'])
+		# a line that is one meaning's whole text means that one, not the longer one it also stands in
+		self.assertEqual(mended('x\tmit haben\t-\n', e(self.sense('mit haben'), self.sense('mit haben oder sein', '2'))), ['[2] mit haben oder sein'])
 		two = lambda: (e(self.sense('a')), e(self.sense('b'), title='Verb'))
 		self.assertEqual(mended('x/Verb\t[1]\tc\n', *two()), ['[1] a', '[1] c'])
 		self.assertEqual(mended('x/1\t[1]\tc\n', *two()), ['[1] c', '[1] b'])
@@ -769,6 +780,10 @@ class Gloss(unittest.TestCase):
 		a = res(); self.gloss.apply_fixes(a, {'ZACKEN': '~Zacke/Substantiv'}, DATA)
 		self.assertEqual([e[0] for e in a['ZACKEN']], ['zacken'])
 		with self.assertRaises(SystemExit): self.gloss.apply_fixes(res(), {'ZACKEN': '~Haus'}, DATA)
+		bars = lambda: {'BARS': [['Bar', 'Substantiv', ['Druck']], ['Bar', 'Substantiv', ['Lokal']]]}
+		a = bars(); self.gloss.apply_fixes(a, {'BARS': '^Bar/2'}, DATA)
+		self.assertEqual([e[2][0] for e in a['BARS']], ['Lokal', 'Druck'])
+		with self.assertRaises(SystemExit): self.gloss.apply_fixes(bars(), {'BARS': '^Bar/3'}, DATA)
 
 	def test_index(self):
 		# the dump's German lines by key, in the dump's order; made anew when the dump changes

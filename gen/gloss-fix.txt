@@ -5,7 +5,8 @@
 # WORT<TAB>Grundform<TAB>Wortart<TAB>text   the same with a first entry of its own: Wiktionary has the word
 #                as a name only, or another word first (SUND: sunden)
 # WORT<TAB>^Grundform     that base form's entry first, though the word has one of its own (ZACKEN: Zacke, then zacken)
-# WORT<TAB>~Grundform     that base form's entry left out; ^ and ~ also with a Wortart: ^dichten/Verb
+# WORT<TAB>~Grundform     that base form's entry left out; ^ and ~ also with a Wortart: ^dichten/Verb,
+#                or a number, the word's second entry of that Grundform: ^Bar/2
 SCHÄCHER	[1] jemand, der einen Raub oder Mord begeht
 STATT	[1] anstelle von, als Ersatz für
 PROMPT	[1] ohne Verzögerung, sofort
@@ -62,7 +63,7 @@ GRIPS	^Grips
 HALLEN	^Halle
 HASTE	^hasten
 HAUBEN	^Haube
-HAUE	^Haue
+HAUE	^hauen
 HEILIGEN	^Heiliger
 HETZ	^hetzen
 HEUERT	^heuern
@@ -158,9 +159,92 @@ SONE	~son
 KARNIESE	^Karniese
 ZYKLAMEN	^Zyklamen
 ALLE	^all
-ALLEM	^all
+ALLEM	all	Indefinitpronomen	[1] drückt aus, dass die Gesamtheit, die Allgemeinheit gemeint ist
 EINER	^ein/Artikel
 INNER	^inner/Adjektiv
 LASS	^lassen
 MUSS	^müssen
 RUSSEN	^Russe
+ACHTE	^achte
+AKUTE	^akut
+AKUTEN	^akut
+AKUTES	^akut
+ALTE	^alt
+ALTES	^alt
+ARGE	^arg
+ARGEN	^arg
+ARME	^Arm
+ASSE	^Ass
+ASSES	^Ass
+ESSE	^essen
+BARS	^Bar/2
+BESTE	^gut
+BETE	^beten
+SEINE	^sein/Possessivpronomen
+BRACH	^brechen
+BUCHEN	^Buche
+CAMP	^Camp
+CHATTE	^chatten
+DERBE	^derb
+DEREN	die	Pronomen	[1] Genitiv von „die“: von dieser, von diesen (die Frau, deren Hut; die Leute, deren Haus)
+DRALLE	^drall
+DRALLES	^drall
+DUALE	^dual
+EICHEN	^Eiche
+ENGEN	^eng
+FEINST	^fein
+FREIE	^frei
+FUTTERN	^futtern
+GEFALLEN	^gefallen/Verb
+GLÄUBIGE	~Gläubiger
+GNOME	^Gnom
+GUTER	^gut
+HALIT	Halit	Substantiv	[1] Steinsalz: das Mineral, aus dem unser Kochsalz besteht
+HALLO	^hallo
+HARTE	^hart
+HARTEN	^hart
+HEBE	^heben
+HOLE	^holen
+HABE	^haben
+KAUE	^kauen
+KAUTE	^kauen
+LESE	^lesen
+PASSE	^passen
+SPARE	^sparen
+TRUG	^tragen
+WARTE	^warten
+MACHE	^machen
+DREHE	^drehen
+FUMMEL	Fummel	Substantiv	[1] umgangssprachlich: billiges, leichtes Kleid
+KLEINE	^klein
+NEUE	^neu
+NEUES	^neu
+HELLE	^hell
+SATTE	^satt
+LAUTE	^laut/Adjektiv
+LANGEN	^lang
+RECHTE	^recht/Adjektiv
+REINE	^rein/Adjektiv
+TOLLE	^toll/Adjektiv
+FETTER	^fett
+KLARER	^klar/Adjektiv
+SCHLIEF	^schlafen
+WUSCH	^waschen
+SCHNELLE	^schnell
+HASEL	^Hasel/2
+HAST	^haben
+HOPSE	^hopsen
+ITEM	^Item
+KARGE	^karg
+KIFF	^kiffen
+KOSTE	^kosten
+KOTZEN	^Kotzen
+KRANKE	^krank
+KRIEGEN	^kriegen
+KULAN	kulan	Adjektiv	[1] entgegenkommend, großzügig, besonders gegenüber Kunden
+KUMME	^Kumme
+LABEN	^laben
+LATEX	^Latex
+LEIT	^leiten
+LINKE	^link
+GELTE	^gelten

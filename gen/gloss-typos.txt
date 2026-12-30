@@ -4,70 +4,319 @@
 # Grundform<TAB>[n]<TAB>text    meaning n, its usage labels too; also for one the dump has without a text or in several lines
 # Grundform<TAB>[n]<TAB>-       meaning n left out (a piece of its text instead of [n]: the same)
 # A word with several entries: Grundform/Wortart, or Grundform/2 for the second one with meanings.
+abbauen	zeitweilig errichteten	zeitweilig errichtete
+abbremsen	[4]	-
+abbremsen	[5]	-
+Abend	und Ähnlichem	und Ähnliches
+Abfrage	fragende Prüfung in Deutschland	mündliche Prüfung des Gelernten
 acht	mit mit	mit
 Adel	[1]	durch Abstammung oder besondere Leistungen privilegierte Schicht
+Adler	Wappentier, und	Wappentier und
+Agent	[1]	Person, die Verträge und Engagements vermittelt, besonders für Künstler, Schriftsteller, Sportler; Vermittler, Handelsvertreter
+aktiv	[1]	in einer bestimmten Hinsicht tätig, engagiert
+alabastern	attributiv	-
+Alaun	Kalium oder Aluminium	Kalium und Aluminium
+Alba/1	provinzalisches	provenzalisches
+Alias	Kriminalistik, Pseudonym	Pseudonym
 alle	umgangssprachlich:' leer	umgangssprachlich: leer
+alpin	[2]	Skisport: die Abfahrt und den Slalom betreffend
+ALTE	[1]	-
 ambulant	kurzweiligen	kurzzeitigen
+anders/Indefinitpronomen	[1]	-
+anders/Indefinitpronomen	[2]	-
+anders/Indefinitpronomen	[3]	-
 anfangen	[3]	beginnen, seinen Ausgangspunkt haben
+Anhalter	Gartenbau, eine Apfelsorte	eine Apfelsorte
+anliegen	[3]	bald erledigt werden müssen
+anzeigen	Ähnlichem, eine	Ähnlichem eine
+Anzug	Heranziehen, Heranziehen,	Heranziehen,
+Apéro	schweizerisch, ein	schweizerisch: ein
+arbeiten	verbundender	verbundener
+arg	[1]	böse, schlimm
 As/2	422 Hz	rund 415 Hz
+Asi	[1]	abwertend, umgangssprachlich: jemand, der sich rücksichtslos und ungehobelt benimmt
+aufdecken	[1]	eine Decke zurückschlagen (zum Beispiel auf einem Bett)
+ausfallen	[2]	sich lösen und verloren gehen: Haare, Zähne, Federn
+ausschlagen	Hilfsverb haben	-
+ausschlagen	[3]	etwas nicht annehmen, ablehnen
+ausschlagen	Hilfsverb haben oder sein, intransitiv	-
+ausschlagen	Hilfsverb sein, intransitiv	-
+Auto/1	[1]	Automobil, meist Personenkraftwagen; selbst angetriebenes Straßenfahrzeug oder auch Geländefahrzeug
 Backe	[1]	Wange: die Seite des Gesichts neben Nase und Mund, außen wie innen
 Backe	Gewehrkolben, an dem	Gewehrkolben, an der
+baden/Verb	in etwas überflutet, in etwas überströmt	von etwas überströmt sein, etwa von Licht oder Schweiß
+Bailli	in der Verwaltung und des Gerichtswesen	der Verwaltung und des Gerichtswesens
+Bait	[1]	Vers aus zwei Hälften in der arabischen und persischen Dichtung, etwa im Ghasel
+Band/1	[3]	-
+Band/1	Zentimetern und Millimetern	Zentimeter und Millimeter
+Banner/2	[1]	jemand, der Geister oder Dämonen bannt; Beschwörer
+basten/Adjektiv	Bast¹	Bast
+Bastion	[1]	vorgezogener Verteidigungspunkt einer Festung
+baumen	auf einem Baum begeben	auf einen Baum begeben
+Behelf	anderem, Besseren	anderem, Besserem
 Belang	[1a]	-
 Belang	[1b]	-
 Belang	[1c]	-
 Belang	[1d]	-
 Belang	[2]	meist Plural: Angelegenheiten, Interessen
+Belang	[4]	-
 Beleg	meist im ein	meist ein
+Belegung	[2]	das Belegen oder Belegtsein von Betten, Zimmern, Plätzen oder Kursen
+Benzin	[1]	flüssiges Gemisch aus Kohlenwasserstoffen, meist aus Erdöl; Kraftstoff, auch Lösungs- und Reinigungsmittel
+betteln	jemanden anflehen ihm	jemanden anflehen, ihm
+betteln	zum Überleben) braucht	zum Überleben braucht)
+beuten	wechseln schanghaien	wechseln, schanghaien
+Biathlon	Biathlon besteht aus dem Präfix	-
+Billet	[1]	Fahrkarte oder Eintrittskarte; andere Schreibweise von Billett
+Billeteur	[3]	österreichisch: Person, die bei Veranstaltungen die Eintrittskarten prüft; Platzanweiser
+Birk	Schleßwig	Schleswig
+Birke	[1]	Laubbaum mit meist weißer Rinde und dünnen, hängenden Zweigen (Gattung Betula)
+blenden	beeindrucken, Schein	beeindrucken, einen falschen Schein erwecken
+blind	nicht Sehen wollend	nicht sehen wollend
+blocken	verhindern, oder den	verhindern oder den
+blocken	[3]	Jägersprache, von Greifvögeln: auf einem Baum oder Pfahl sitzen
+blocken	vorübergehend, preliminär	vorläufig
+Bohne	[3]	im engeren Sinn: Pflanze oder Same der Gattung Phaseolus, etwa die Gartenbohne
+Bohrung	[3]	Innendurchmesser der Zylinder eines Motors
+Bonze	[1]	umgangssprachlich, abwertend: Person mit viel Macht oder Geld, besonders ein hoher Funktionär
+Bonze	[2]	buddhistischer Mönch oder Priester in Ostasien
+Bowler	[2]	jemand, der Bowling spielt
+Bowler	[3]	runder, steifer Herrenhut; Melone
+Box	[3]	-
 Bran	[1]	Physik, Stringtheorie: gedachtes Grundobjekt mit einer oder mehreren Dimensionen; das Wort kommt von Membran
+brav	[1]	gehorsam, artig
+brennend	mit Feuer in Kontakt sein, in	in
+Buße	einer Übertretungen	einer Übertretung
+Bug/1	[4]	-
+Bug/1	[5]	-
+Bus/2	[1]	-
+Bus/2	[2]	-
 Busch	im Verbund Wald	im Verbund: Wald
+Büsi	[1]	schweizerisch: Katze
+Chakra	Spiritualismus, Bezeichnung	Spiritualismus: Bezeichnung
+checken	neudeutsch, überprüfen	überprüfen
+Culotte	[1]	im 17. und 18. Jahrhundert von der französischen Aristokratie getragene Kniehose
 daher	hier her	hierher
 Dart/1	[2]	-
+Dauereinsatz	eines Sache	einer Sache
+dauern	über bestimmten Zeitraum erstrecken, für eine bestimmt	sich über einen bestimmten Zeitraum erstrecken, für eine bestimmte
+Demut	Zurückzunehmen	Zurücknehmen
+Deut	[1]	umgangssprachlich, meist „keinen Deut“: das Geringste, eine Kleinigkeit
 dicht	[2]	nahe bei
+dick	einer Personen	einer Person
 dies	[1]	dieses; weist auf etwas hin, das nahe liegt oder gerade genannt wurde
 Domestik	[1]	veraltet: Dienstbote, Hausdiener
 Dose	Autos von Fahrrad- und Motorradfahrern	Auto, in der Sprache der Rad- und Motorradfahrer
+Dragee	[3]	zusammengerollte Papierstreifen mit aufgedruckten Versen zum Werfen im Karneval
+drauf/Pronominaladverb	[2]	-
+drillen	monothones	monotones
+Driss	[2]	umgangssprachlich, regional: Mist, Dreck
 Druck/2	Reproduktionsverfahrens [2]	Reproduktionsverfahrens [1]
+dulden	[1]	einen Zustand oder ein Verhalten hinnehmen, obwohl man es unterbinden könnte
+Dussel	[2]	-
+Ebbe	[1]	Sinken des Meeresspiegels durch die Gezeiten, meist zweimal am Tag; auch der niedrige Wasserstand danach
+eben/Fokuspartikel	[2]	-
+eichen/Verb	[1]	ein Messgerät amtlich prüfen und auf das richtige Maß bringen
+eilen	von Nöten	vonnöten
 ein/Artikel	[1]	unbestimmter Artikel: steht vor einem Substantiv, das noch nicht näher bestimmt ist
+Ekossaise	einen in Hofgesellschaften	ein in Hofgesellschaften
 El	Palästinas), Bezeichnung	Palästinas) Bezeichnung
+Elch	[2]	-
+Elend	[1]	-
+Elul	Kalender, zwölfter	Kalender zwölfter
+ergeben/Verb	[4]	-
+exen	[1]	umgangssprachlich: ein Glas oder eine Flasche in einem Zug austrinken
 Faden	[1]	langes, dünnes, aus Fasern gedrehtes Gebilde, etwa zum Nähen oder Weben
 Faden	[2]	etwas Dünnes, Langgezogenes, das einem Faden [1] gleicht
+Fall/1	[3]	Grammatik: Kasus, zum Beispiel Nominativ oder Dativ
+Falter	[1]	Schmetterling
+Fasan	[3]	-
+Faser	[2]	Mathematik: Urbild eines Elements
+federn	verformen, (Federn), und	verformen (Federn), und
+fein	psychisch / einfühlsam	einfühlsam
+Fels	Gesteins (Singular 1)	Gesteins
+Fels	Gestein (Singular 2)	Gestein
 Fennek	[1]	kleiner Fuchs der nordafrikanischen Wüsten mit sehr großen Ohren, der Wüstenfuchs
+Fes/2	vermindertes C	vermindertes F
+Fessel	bei Bein	am Bein
+Fibel	bestimmtem Thema	bestimmten Thema
+Fiedel	[3]	-
 Firn	körnig gewordenen	körnig gewordenem
 Fittich	Körperteil, das	Körperteil, der
+flach	von Gewässern oder von	von Gewässern: von
 flehen	emotional, stark untersetzt, bei jemandem um etwas bitten	jemanden inständig und voller Gefühl um etwas bitten
+fließen	[1]	von Flüssigkeiten: sich gleichmäßig und ohne Unterbrechung fortbewegen
+fließen	[2]	von elektrischem Strom: sich durch einen Leiter bewegen
+fließen	[3]	von Geld: gezahlt, überwiesen werden
+Florin	verschieden Staaten	verschiedenen Staaten
+Folie	einem durchsichtigen	einen durchsichtigen
+Frisör	und der Gestaltung	und die Gestaltung
 Frosch	hervor bringt	hervorbringt
 Furie	eine der drei Megären	eine der drei Rachegöttinnen der römischen Mythologie
 Gans	Anser anserf.domestica	Anser anser f. domestica
+Gärung	Abbauprozesse	Abbauprozess
+Gastarbeiter	für ihn fremden	für sie fremden
 gaumen	auf jemandem	auf jemanden
+geben	[4]	„sich geben“: schwächer werden, nachlassen, bis es verschwunden ist
+Geburt	[1]	der Vorgang und Zeitpunkt, in dem ein Kind zur Welt kommt
+gehören	etwas gehört zu etwas²:	etwas gehört zu etwas:
+Gei	zum geien	zum Geien
+Geist	[2]	-
+Geist	[3]	-
+gelt/Partikel	[1]	umgangssprachlich, süddeutsch: nicht wahr?, stimmt es?
+Geste	Schultern, Fingern	Schultern, Finger
 Giebel	Fisch, der der Gattung der Karpfenfische, carassius gibelio angehört	Fisch aus der Familie der Karpfenfische (Carassius gibelio)
+Gilde	mittelalterliche, (selbstnützige ist korrekter, genossenschaftlich ist falsch) Vereinigung	mittelalterliche Vereinigung
 Gips	fester, und	fester und
+Gips	auch Gestein das	auch Gestein, das
+Glimpf	[1]	veraltet: Nachsicht, Schonung, Milde
+Gnitze	aus der Familie Zweiflügler	aus der Ordnung der Zweiflügler
+Gotik	Jahrhunderts der	Jahrhunderts, der
+Gott	Daseins übernatürliches	Daseins, übernatürliches
 gram	[1]	gehoben: jemandem böse, feindlich gesinnt
+Granat	künstlich hergestellten Mineralien	Mineralien
+grienen	[1]	umgangssprachlich, norddeutsch: spöttisch, höhnisch, feixend lächeln
+Grip	im Bezug	in Bezug
+Griss	[1]	umgangssprachlich, österreichisch, bayrisch: Wetteifern, Andrang
+Grün	Genitiv: Grün oder Grüns	-
+Grün	Genitiv: Grüns, kein	-
+Grün	ohne Artikel	-
+gut/Adjektiv	[1a]	-
+gut/Adjektiv	[1b]	-
+gut/Adjektiv	[2a]	-
+gut/Adjektiv	[2b]	-
+Häckse	Hackers, siehe Haeckse	Hackers
+Hader/2	[2]	umgangssprachlich, ostmitteldeutsch, meist Plural: Putzlappen, Wischlappen
+Halm	biegsame (hohler)	biegsame, hohle
 Halt	[3]	etwas, das stützt oder woran man sich festhalten kann
 Halt	[4]	übertragen: Stütze, innere Festigkeit
+hapern	in Regel	in der Regel
+Hauer	Plural 3 Bergmann	Bergmann
+hausen/Verb	[1]	unter schlechten Bedingungen wohnen
+hausen/Verb	[1c]	-
+Hemi	[1]	Kurzwort für einen Kolbenmotor mit halbkugelförmigem Brennraum
+Hemmung	erschwert oder verhindert	erschweren oder verhindern
+Henna	einem in Afrika und Asien wachsenden Strauch	ein in Afrika und Asien wachsender Strauch
 hexen	zuschreibt Zauberkunststücke	zuschreibt; Zauberkunststücke
+Hit	plötzliches eintreffendes	plötzlich eintreffendes
+Hitze	im Körper¹	im Körper
+Hopi	[2]	Angehöriger oder Angehörige eines indigenen Volkes im Südwesten der USA
+hören/Verb	[1]	-
 Hort	Einrichtung, in dem	Einrichtung, in der
+huch	[1]	Ausruf der Überraschung oder des leichten Erschreckens
 Huhn	wissenschaftlich:Gallus	wissenschaftlich: Gallus
+hupen	[2]	-
+huren	[1]	abwertend: mit vielen verschiedenen Partnern schlafen
+huren	[3]	-
+Hütte	"kleines	kleines
+Hütte	losen zusammengefügten	lose zusammengefügten
+Hymen	[1]	Jungfernhäutchen: dünne Hautfalte am Eingang der Scheide
+iahen	[1]	vom Esel: schreien, die Stimme erklingen lassen
+Ich	Plural selten	-
+Imme/2	Bienenvolk, der Immen	Bienenvolk
+Indikator	oder Ähnlichem	oder Ähnliches
 inner/Adjektiv	[1]	innen liegend, im Inneren befindlich
+Inro	das reich verziert	der reich verziert
 intern	[1]	nur innerhalb einer Gruppe oder Einrichtung, nicht für Außenstehende bestimmt
+irden	Ton¹	Ton
 Iris/1	Schwertlilien (Iris)	Schwertlilien)
 Isch	der einer Frau oder einem Mann befreundet	der eine Frau oder ein Mann befreundet
 Isch	[3]	umgangssprachlich: Geliebter einer Frau oder eines Mannes
+Isochrone	[3]	-
+Jahr	periodischer wiederkehrender	periodisch wiederkehrender
 Januar	[1]	erster, 31-tägiger Monat im Kalenderjahr
+Joch	[1]	schweres Geschirr, das man Ochsen und anderen Zugtieren auflegt, damit sie eine Last ziehen
+Joch	[3]	-
+Joch	[4]	-
+Joch	[6]	-
+justieren	gesetzlich vorgeschriebene	das gesetzlich vorgeschriebene
+Kadi	[2]	umgangssprachlich: Richter, Gericht
+Kaffee	Kaffee¹	Kaffee
+Kalorie	[1]	Maßeinheit für den Energiegehalt von Nahrung; genau: die Wärme, die ein Gramm Wasser um ein Grad Celsius erwärmt (etwa 4,2 Joule)
+Kalorie	[2]	Kilokalorie (1000 Kalorien), im Alltag meist einfach Kalorie genannt
+Karok	im Nordamerika	in Nordamerika
 Karotte	carotassp.sativus	carota ssp. sativus
+Karte	mit dem Schieds-	mit der Schieds-
+Käscher	befindlichen Fische	befindlichen Fisch
+Kasse	[4]	kurz für Krankenkasse oder Sparkasse
+Kasten	[1]	verschließbarer, quaderförmiger Behälter
+katschen	[1]	hörbar kauen, schmatzen
+kein	[1b]	-
+Kenem	[1]	Sprachwissenschaft: kleinste Einheit der Ausdrucksseite der Sprache, etwa ein Laut
+keulen	[3]	-
 Klee	Futterpflanze, der	Futterpflanze der
+Klei	norddeutsch, auch Bodenkunde: der	der
+Klemme	Vorrichtung um etwas	Vorrichtung, um etwas
+Klischee	[1]	Druckstock aus Metall oder Kunststoff für die Bildwiedergabe im Buchdruck
+Klump	[1]	in der Wendung „in Klump“: kaputt, in Trümmer
+knapp	kleinst möglichem	kleinstmöglichem
 Knie	Strumpf, die	Strumpf die
 Kniff	[1]	geschickte Vorgehensweise, mit der etwas leicht gelingt; Trick
+Knüppel	[2]	längliches Brötchen, mit Milch gebacken
+Knute	[1]	Peitsche mit kurzem Griff und angehängten Lederriemen
+Kober/2	[2]	-
+Kober/2	[3]	-
+kobern	[6]	-
+kobern	[7]	-
+kobern	[8]	-
+kochen	[3]	eine Flüssigkeit bis zum Siedepunkt erhitzen; sieden
+Kolik	Schmerz, die von	Schmerz, der von
+Komi/2	[1]	Angehöriger eines finno-ugrischen Volkes in Nordwestrussland
+Komma	[1]	Satzzeichen, das Teile eines Satzes voneinander trennt
+Komma	[2]	Trennzeichen in Dezimalzahlen
+Komma	[3]	Musik: kleinere rhythmische Unterteilung der Periode
 kommen	[1]	einen Ort erreichen, sich von einem Ort hierher begeben
 kommen	[1a]	an etwas teilnehmen; zu jemandem oder einem Ereignis gehen
 kommen	[1b]	einen Bestimmungsort haben
 Kranz	[1]	ringförmiges Gebinde aus Blumen, Zweigen oder Stroh
+Kraut/1	[4]	-
+Kraut/1	[5]	-
+Kraut/2	[1]	-
+Kreide	145 bis 62	145 bis 66
 Kreis	[1]	gleichmäßig runde Linie, auf der jeder Punkt gleich weit vom Mittelpunkt entfernt ist; auch die Fläche darin
 Kreis	[1a]	-
 Kreis	[1b]	-
+Kreuz/1	[1]	Zeichen oder Gebilde aus zwei Linien oder Balken, die sich schneiden; Symbol des Christentums
+Kreuz/1	[2]	-
+Kreuz/1	[3]	-
+Kreuz/1	[4]	-
+Kreuz/1	[7]	-
+Kreuz/1	[8]	-
+Krummet	[1]	regional: Grummet, das Heu vom zweiten Schnitt einer Wiese
+kumme	[1]	mundartlich: kommen
+Kürassier	Reiterei der einen	Reiterei, der einen
+Kuss	[1]	Berührung mit den Lippen, als Zeichen der Liebe, Freundschaft, Verehrung oder zum Gruß
 Lader	Programm, dass	Programm, das
+lasch	[2]	übertragen: unklar, unpräzise, nachlässig
+laschen	[3]	einen Baum zum Fällen kennzeichnen, indem ein Stück Rinde entfernt wird
+Laser	den Lichtstrahl ausgesandt von [1]	der von [1] ausgesandte Lichtstrahl
+Last	was sich durch	was durch
+Latsch	den locker sitzenden Schuh	locker sitzender Schuh
+Latte/1	[4]	-
+Laub	[1a]	-
+Laub	[1b]	-
+Lauch	[1]	Gemüse mit weißem Schaft und langen grünen Blättern; Porree
+Lauch	[2]	Pflanzengattung, zu der auch Zwiebel, Knoblauch und Schnittlauch gehören
+Lauch	[3]	-
+laufen	[4]	-
 laut/Adjektiv	[3]	erzgebirgisch: schnell
+Leck	hereinströmen können	hereinströmen kann
+lecken/Verb	[1]	mit der Zunge über etwas fahren, auch um etwas aufzunehmen oder zu befeuchten
+Lecker	Dam- Reh-	Dam-, Reh-
+lecker/Adjektiv	nett anzusehend	nett anzusehen
+ledig	[2]	gehoben: „einer Sache ledig“: frei von ihr
 Lee/1	[1]	Seefahrt: die dem Wind abgewandte Seite
+leihen	[2]	gehoben: jemandem etwas gewähren, etwa sein Ohr oder seine Stimme
+Leiter	von elektrischen Strom	von elektrischem Strom
+Leiter	Deutschland Masche an	Laufmasche: Masche an
+Leitton	fuhrt	führt
+Lilie	[3]	-
 link	[3]	einer politischen Ideologie angehörend, die von der Gleichheit der Menschen ausgeht
+Linker/2	[1]	-
+Loch/1	[1a]	-
+Loch/1	[5]	-
+Loch/1	[6]	-
+lose	vor vornherein	von vornherein
 Lust	Gefühl sexuellen	Gefühl sexueller
 Lüster	glänzendes, aus	glänzender, aus
 malen	langsamen, behutsamen	langsamem, behutsamem
@@ -84,9 +333,12 @@ Namen	[1]	-
 narben	mit eine Narbe	mit einer Narbe
 Naris	[1]	eine der zwei Öffnungen der Nase, die in das Innere der Nase, die Nasenhöhle, führen
 Neige	wie, Glas	wie Glas
+Oder	in der Logik	-
 offline	[1]	nicht mit dem Internet oder einem Netzwerk verbunden
 Orange/1	[1]	süßliche, orangefarbene Zitrusfrucht (Citrus sinensis)
+Pampel	thüringisch-obersächsisch	-
 Past	São José do Inhacorá als	São José do Inhacorá): als
+Patte	rheinisch, Geld	Geld
 peilen	[3]	umgangssprachlich, übertragen: eine Situation oder einen Sachverhalt verstehen
 Petzer	die eine anderen	die einen anderen
 Pose/1	um dem beköderten	um den beköderten
@@ -94,6 +346,7 @@ reiten	[1]	sich auf dem Rücken eines Reittieres (besonders eines Pferdes) befin
 Rinne	usw. in der	usw., in dem
 Ronde	Kontrollgang, in der	Kontrollgang, bei dem
 rot	mahagony	mahagoni
+Rotte	[1]	-
 Ruhe	keinen Unfriede	keinen Unfrieden
 Schläger	[1]	ein Gegenstand zum Schlagen
 Schläger	mit dem schlagen	mit dem man schlagen
@@ -111,9 +364,12 @@ Terz/2	zum Ochse	zum Ochsen
 Teufe	von der der	von der
 Tops	[1]	beim Darts: das Doppelfeld der 20
 Tor/1	markierten Durchgang	markierter Durchgang
+Traktion	bei Gelenkpartnern	-
+Traktion	bei Halswirbeln und Lendenwirbeln	-
 Uhr	Zeitpunkt; Übersicht der Uhrzeiten im Deutschen	Zeitpunkt
 Unke	die gelbbauchige Tiefland- und die rotbauchige Berglandkröte	die rotbauchige Tiefland- und die gelbbauchige Berglandunke
 visavis/Adverb	[1]	gegenüber
+wachsen/1	Wachsens¹	Wachsens
 Wanst	[1]	abwertend: dicker Bauch
 Wart	[1]	Person, die im Auftrag anderer für eine Anlage, eine Einrichtung, einen Gegenstand oder eine Personengruppe verantwortlich ist
 wegen/Präposition	[1]	auf Grund, verursacht durch, auf Veranlassung von, mit Rücksicht auf
@@ -123,6 +379,7 @@ werden/Hilfsverb	zur Futurbildung	-
 werden/Hilfsverb	[3]	als Hilfsverb: bildet das Futur (es wird regnen) und das Passiv (es wurde gebaut)
 werden/Hilfsverb	einer Änderung unterlaufen	einer Änderung unterliegen
 wetten	dass ma auf	dass man auf
+Yoga	mentaler und körperlichen	mentaler und körperlicher
 Zero	[1]	Null, beim Roulette das Feld mit der Null
 Zero	[2]	Spitzname der Mitsubishi A6M, eines japanischen Jagdflugzeugs aus dem Zweiten Weltkrieg
 Ziseleur	(= ziselieren)	(ziselieren)

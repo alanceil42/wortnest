@@ -19,7 +19,8 @@
 # - key: upper case, ß and ẞ as SS (the board's letters); Ä Ö Ü stay
 # - a word's own German entries (senses that are no "form-of" line), then the nouns its form-of
 #   senses point to (GURKEN: gurken and Gurke); other base forms (HÄNGT -> hängen) only when it has no
-#   own entry with a meaning. The nouns come first where every own meaning carries a usage label, for
+#   own entry with a meaning; of a base form with entries of several kinds only the form's own kind
+#   (BEFIEL: the verb befallen, not the adjective). The nouns come first where every own meaning carries a usage label, for
 #   then the word is known as the noun's form
 # - left out: names (pos "name"), meanings tagged vulgar or impolite (vulgär, derb; or marked so in
 #   their raw labels), meanings without text; derogatory meanings (tagged abwertend, or a text
@@ -31,7 +32,7 @@
 # - gen/gloss-fix.txt: WORT<TAB>text replaces the word's meanings by the text (under its first
 #   entry's Grundform), WORT<TAB>- removes the word's explanation (null), WORT<TAB>= takes the word's
 #   line of gloss-more.txt although Wiktionary explains it, WORT<TAB>^Grundform puts that base form's
-#   entry first, WORT<TAB>~Grundform leaves its entry out (Grundform/Wortart: only that one)
+#   entry first, WORT<TAB>~Grundform leaves its entry out (Grundform/Wortart or Grundform/2, the word's second of that name: only that one)
 # - gen/gloss-typos.txt: slips in Wiktionary's own texts, by base form (class Index, mend())
 # - a Kopfnuss's rare word that Wiktionary lacks: German Wikipedia's lead sentence (wiki()), read
 #   offline from a Kiwix ZIM file by libzim, as [Titel, "Substantiv", [sentence], "Wikipedia"]
@@ -227,7 +228,7 @@ def mend(entries, rows):
 			if not hit and new != '-' and len(es) == 1:      # a number the dump lacks altogether
 				es[0]['senses'].append({'sense_index': n[1]})
 				hit = [(es[0], es[0]['senses'][-1])]
-		else: hit = [(e, s) for e, s in ss if old in text_of(s)]
+		else: hit = [(e, s) for e, s in ss if old == text_of(s)] or [(e, s) for e, s in ss if old in text_of(s)]      # a whole one first
 		if n and new != '-' and len({id(e) for e, _ in hit}) == 1:      # one meaning over several lines (wegen)
 			rest = {id(x) for _, x in hit[1:]}
 			hit[0][0]['senses'] = [x for x in hit[0][0]['senses'] if id(x) not in rest]
@@ -298,17 +299,20 @@ LABELLED = re.compile(r'(?:\[[^\]]*\] )?(?:L)(?:, (?:L))*: '.replace('L', '|'.jo
 def explain(entries, lemmas):
 	"""entries: the word's German entries; lemmas: base form -> its entries.
 	-> (list or None, 'own' | 'base' | 'none')"""
-	seen = []
+	seen = {}      # base form -> the kinds of word it is a form of
 	for e in entries:
 		for s in e.get('senses') or []:
 			if not form_of(s): continue
 			for f in s.get('form_of') or []:
-				w = f.get('word')
-				if w and w not in seen: seen.append(w)
+				if f.get('word'): seen.setdefault(f['word'], set()).add(e.get('pos'))
+	def of(w):
+		"""a base form's entries of the form's own kind (BEFIEL: the verb befallen, not the adjective), or all"""
+		same = [le for le in lemmas.get(w, []) if le.get('pos') in seen[w] and own(le, last=True)]
+		return same if same and 'unknown' not in seen[w] else lemmas.get(w, [])
 	def rows(es, **how):
 		return [[e['word'], e.get('pos_title') or '', ms[:MAX_SENSES]] for e in es for ms in [own(e, **how)] if ms]
 	has = {e['word'] for e in entries if own(e, last=True)}
-	base = [le for w in seen if w not in has for le in lemmas.get(w, [])]
+	base = [le for w in seen if w not in has for le in of(w)]
 	if any(own(e) for e in entries): base = [le for le in base if le.get('pos') == 'noun' and own(le)]
 	elif not any(own(le) for le in base):      # nothing but derogatory meanings
 		mine = rows(entries, last=True)
@@ -527,12 +531,13 @@ def apply_fixes(res, fx, data):
 		if text is None: res[w] = None
 		elif isinstance(text, str) and text[:1] in ('^', '~'):
 			lemma, _, pos = text[1:].partition('/')
-			it = lambda r: r[0] == lemma and pos in ('', r[1]) and not r[3:]
-			top = [r for r in res[w] or [] if it(r)]
+			nth = int(pos) if pos.isdigit() else 0
+			it = lambda r: r[0] == lemma and (nth or pos in ('', r[1])) and not r[3:]
+			top = [r for r in res[w] or [] if it(r)][nth and nth - 1:nth or None]
 			if text[0] == '~':
 				if not top or len(top) == len(res[w]): sys.exit(f'gloss-fix.txt: {w}: {text[1:]} is not one of its entries')
 				res[w] = [r for r in res[w] if r not in top]; continue
-			if not top:
+			if not top and not nth:
 				ix = ix or Index(os.path.join(data, DUMP))
 				top = [r for r in explain(ix.entries(key(lemma), lemma), {})[0] or [] if it(r)]
 			if not top: sys.exit(f'gloss-fix.txt: {w}: nothing found under {text[1:]}')
