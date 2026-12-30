@@ -368,6 +368,7 @@ WEISEN	^weisen ^Weise/1 ^weise
 WIRREN	^Wirren ^wirr
 BAUTE	^bauen
 LADE	^Lade ^laden
+LADEN	^Laden
 MACHT	^Macht ^machen
 SCHAU	^Schau ^schauen
 STAND	^Stand ^stehen
