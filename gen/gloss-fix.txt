@@ -248,3 +248,57 @@ LATEX	^Latex
 LEIT	^leiten
 LINKE	^link
 GELTE	^gelten
+MAGRE	^mager
+MALES	^Mal/2
+MATTEN	^Matte/1
+MAUSTE	^mausen
+MAUERE	^mauern
+MIESE	^mies
+MORES	Mores	Substantiv	[1] Anstand, gutes Benehmen: jemanden Mores lehren
+OBERE	^ober-/Adjektiv
+OBEREN	^ober-/Adjektiv
+OBERER	^ober-/Adjektiv
+OCHS	^Ochse
+OSTS	^Ost
+PACK	^Pack/3
+POSE	^Pose/2
+POSTE	^posten
+PROS	^Pro/2
+MATER	Mater	Substantiv	[1] Druckerei: Form aus Pappe, in die eine Druckseite geprägt ist und mit der man Druckplatten gießt
+RAIN	^Rain
+RINGE	^Ring
+RASTE	^rasen
+RAUCHE	^rauchen
+RAUEN	^rau
+REGE	^rege
+REISER	^Reis/2
+ROSTE	^Rost
+SCHALTE	^schalten
+SCHAUE	^schauen
+STAG	^Stag
+SECH	^Sech
+SCHALER	schal	Adjektiv	[1] nicht frisch, ohne Geschmack; ohne Geist
+SCHALES	schal	Adjektiv	[1] nicht frisch, ohne Geschmack; ohne Geist
+SCHLIEFE	^schlafen
+SCHMÄLER	^schmal
+SCHRAK	^schrecken/2
+SEINER	^sein/Possessivpronomen
+SPALTER	^Spalter/Substantiv
+TAKE	Take	Substantiv	[1] beim Film und in der Musik: einzelne Aufnahme einer Szene oder eines Stücks
+TAKES	Take	Substantiv	[1] beim Film und in der Musik: einzelne Aufnahme einer Szene oder eines Stücks
+TAUBER	^taub
+TAUBES	~Taube
+TRAMPEL	Trampel	Substantiv	[1] umgangssprachlich, abwertend: plumper, ungeschickter Mensch
+TRASSES	~Trasse
+TRAUT	^trauen
+TRAUTE	^trauen
+TRAUTEN	^trauen
+TREFF	^Treff/2
+TRILLER	Triller	Substantiv	[1] Musik: schneller, mehrmaliger Wechsel zweier benachbarter Töne
+VERMESSE	^vermessen/Verb
+WART	^sein/Hilfsverb
+WEHKLAGE	Wehklage	Substantiv	[1] gehoben: laute Klage über ein Leid oder einen Verlust
+WEISS	^wissen
+WICH	~weichen/2
+ZIEH	^ziehen
+PUTZE	^putzen

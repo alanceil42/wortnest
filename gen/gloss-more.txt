@@ -750,7 +750,7 @@ MANATI	Manati	Substantiv	Synonyme: Rundschwanzseekuh	OpenThesaurus:Manati
 MANILLE	Manille	Substantiv	zweithöchster Trumpf in einigen Kartenspielen	https://www.dwds.de/wb/Manille
 MANTILLE	=Wikipedia:Mantilla
 MANUS	Manus	Substantiv	Medizin, lateinisch: die Hand	Wikipedia:Manus
-MARBEL	Murmel	Substantiv	kleine Kugel zum Spielen, Murmel	Wiktionary:Murmel
+MARBEL	Marbel	Substantiv	landschaftlich: Murmel, kleine Kugel aus Glas oder Ton zum Spielen	Wiktionary:Murmel
 MARISKE	=Wikipedia:Mariske
 MARIST	Marist	Substantiv	Angehöriger eines katholischen Ordens zur Verehrung Marias	https://www.dwds.de/wb/Marist
 MATERNE	=Wiktionary:matern
@@ -963,8 +963,8 @@ PILLER	Piller	Substantiv	landschaftlich: Schnuller	Wiktionary:Schnuller
 PINOLE	=Wikipedia:Pinole
 PINOLEN	=PINOLE
 PINOT	Pinot	Substantiv	Rebsorte aus Burgund, etwa Pinot noir (Spätburgunder)	https://www.duden.de/rechtschreibung/Pinot
-PION	=Wikipedia:Pion
-PIONEN	Pion	Substantiv	Physik: Elementarteilchen aus der Gruppe der Mesonen	https://www.dwds.de/wb/Pion
+PION	Pion	Substantiv	Physik: Elementarteilchen aus der Gruppe der Mesonen	https://www.dwds.de/wb/Pion
+PIONEN	=PION
 PIPES	=Wiktionary:Pipe
 PITTA	=Wiktionary:Pita
 PIZE	Piz	Substantiv	Bergspitze, vor allem in Namen von Bergen	https://www.dwds.de/wb/Piz
@@ -1002,8 +1002,8 @@ PRUDLE	prudeln	Verb	landschaftlich: pfuschen	https://www.duden.de/rechtschreibun
 PRÄS	Prä	Substantiv	Vorrang, in „das Prä haben“	https://www.dwds.de/wb/Pr%C3%A4
 PULP	Pulp	Substantiv	Synonyme: Fruchtmark, Fruchtfleisch	OpenThesaurus:Pulp
 PULPE	Pulpe	Substantiv	Synonyme: Fruchtmark, Fruchtfleisch	OpenThesaurus:Pulpe
-PURIN	=Wikipedia:Purin
-PURINE	Purin	Substantiv	Chemie: Stickstoffverbindung, aus der im Körper Harnsäure entsteht	https://www.dwds.de/wb/Purin
+PURIN	Purin	Substantiv	Chemie: Stickstoffverbindung, aus der im Körper Harnsäure entsteht	https://www.dwds.de/wb/Purin
+PURINE	=PURIN
 PURINS	=PURIN
 PUSHER	Pusher	Substantiv	Synonyme: Drogenhändler (umgangssprachlich)	OpenThesaurus:Pusher
 QUALI	=Wiktionary:Qualifikation

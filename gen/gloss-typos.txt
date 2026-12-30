@@ -10,6 +10,8 @@ abbremsen	[5]	-
 Abend	und Ähnlichem	und Ähnliches
 Abfrage	fragende Prüfung in Deutschland	mündliche Prüfung des Gelernten
 acht	mit mit	mit
+acht	„acht Jahre alt“	acht Jahre alt
+acht	mit einer Gruppe aus acht Individuen etwas machen	zu acht: als Gruppe aus acht Personen
 Adel	[1]	durch Abstammung oder besondere Leistungen privilegierte Schicht
 Adler	Wappentier, und	Wappentier und
 Agent	[1]	Person, die Verträge und Engagements vermittelt, besonders für Künstler, Schriftsteller, Sportler; Vermittler, Handelsvertreter
@@ -54,6 +56,7 @@ basten/Adjektiv	Bast¹	Bast
 Bastion	[1]	vorgezogener Verteidigungspunkt einer Festung
 baumen	auf einem Baum begeben	auf einen Baum begeben
 Behelf	anderem, Besseren	anderem, Besserem
+beiliegen	[2]	-
 Belang	[1a]	-
 Belang	[1b]	-
 Belang	[1c]	-
@@ -95,11 +98,14 @@ Busch	im Verbund Wald	im Verbund: Wald
 Büsi	[1]	schweizerisch: Katze
 Chakra	Spiritualismus, Bezeichnung	Spiritualismus: Bezeichnung
 checken	neudeutsch, überprüfen	überprüfen
+Chintz	[1]	bunt bedrucktes Gewebe aus Baumwolle oder Chemiefasern mit spiegelglatter, glänzender Oberfläche
 Culotte	[1]	im 17. und 18. Jahrhundert von der französischen Aristokratie getragene Kniehose
 daher	hier her	hierher
 Dart/1	[2]	-
 Dauereinsatz	eines Sache	einer Sache
 dauern	über bestimmten Zeitraum erstrecken, für eine bestimmt	sich über einen bestimmten Zeitraum erstrecken, für eine bestimmte
+Deckel	[4]	-
+Dekan	Alkane (→Decan)	Alkane, auch Decan geschrieben
 Demut	Zurückzunehmen	Zurücknehmen
 Deut	[1]	umgangssprachlich, meist „keinen Deut“: das Geringste, eine Kleinigkeit
 dicht	[2]	nahe bei
@@ -109,6 +115,7 @@ Domestik	[1]	veraltet: Dienstbote, Hausdiener
 Dose	Autos von Fahrrad- und Motorradfahrern	Auto, in der Sprache der Rad- und Motorradfahrer
 Dragee	[3]	zusammengerollte Papierstreifen mit aufgedruckten Versen zum Werfen im Karneval
 drauf/Pronominaladverb	[2]	-
+drei	„drei Jahre (alt)“	drei Jahre alt
 drillen	monothones	monotones
 Driss	[2]	umgangssprachlich, regional: Mist, Dreck
 Druck/2	Reproduktionsverfahrens [2]	Reproduktionsverfahrens [1]
@@ -124,6 +131,7 @@ El	Palästinas), Bezeichnung	Palästinas) Bezeichnung
 Elch	[2]	-
 Elend	[1]	-
 Elul	Kalender, zwölfter	Kalender zwölfter
+er/Personalpronomen	Person Neutrum Singular	Person Maskulinum Singular
 ergeben/Verb	[4]	-
 exen	[1]	umgangssprachlich: ein Glas oder eine Flasche in einem Zug austrinken
 Faden	[1]	langes, dünnes, aus Fasern gedrehtes Gebilde, etwa zum Nähen oder Weben
@@ -152,6 +160,7 @@ Florin	verschieden Staaten	verschiedenen Staaten
 Folie	einem durchsichtigen	einen durchsichtigen
 Frisör	und der Gestaltung	und die Gestaltung
 Frosch	hervor bringt	hervorbringt
+fummeln	[2]	-
 Furie	eine der drei Megären	eine der drei Rachegöttinnen der römischen Mythologie
 Gans	Anser anserf.domestica	Anser anser f. domestica
 Gärung	Abbauprozesse	Abbauprozess
@@ -194,6 +203,7 @@ hapern	in Regel	in der Regel
 Hauer	Plural 3 Bergmann	Bergmann
 hausen/Verb	[1]	unter schlechten Bedingungen wohnen
 hausen/Verb	[1c]	-
+heiß	[3]	-
 Hemi	[1]	Kurzwort für einen Kolbenmotor mit halbkugelförmigem Brennraum
 Hemmung	erschwert oder verhindert	erschweren oder verhindern
 Henna	einem in Afrika und Asien wachsenden Strauch	ein in Afrika und Asien wachsender Strauch
@@ -244,12 +254,14 @@ katschen	[1]	hörbar kauen, schmatzen
 kein	[1b]	-
 Kenem	[1]	Sprachwissenschaft: kleinste Einheit der Ausdrucksseite der Sprache, etwa ein Laut
 keulen	[3]	-
+Kippah	[1]	kleine, flache Kopfbedeckung jüdischer Männer; auch Kippa geschrieben
 Klee	Futterpflanze, der	Futterpflanze der
 Klei	norddeutsch, auch Bodenkunde: der	der
 Klemme	Vorrichtung um etwas	Vorrichtung, um etwas
 Klischee	[1]	Druckstock aus Metall oder Kunststoff für die Bildwiedergabe im Buchdruck
 Klump	[1]	in der Wendung „in Klump“: kaputt, in Trümmer
 knapp	kleinst möglichem	kleinstmöglichem
+knapsen	„an etwas (schwer) zu kauen haben“	an etwas (schwer) zu kauen haben
 Knie	Strumpf, die	Strumpf die
 Kniff	[1]	geschickte Vorgehensweise, mit der etwas leicht gelingt; Trick
 Knüppel	[2]	längliches Brötchen, mit Milch gebacken
@@ -260,6 +272,7 @@ kobern	[6]	-
 kobern	[7]	-
 kobern	[8]	-
 kochen	[3]	eine Flüssigkeit bis zum Siedepunkt erhitzen; sieden
+Kode	[1]	System von Zeichen, mit dem Informationen verschlüsselt werden; meist Code geschrieben
 Kolik	Schmerz, die von	Schmerz, der von
 Komi/2	[1]	Angehöriger eines finno-ugrischen Volkes in Nordwestrussland
 Komma	[1]	Satzzeichen, das Teile eines Satzes voneinander trennt
@@ -310,6 +323,7 @@ leihen	[2]	gehoben: jemandem etwas gewähren, etwa sein Ohr oder seine Stimme
 Leiter	von elektrischen Strom	von elektrischem Strom
 Leiter	Deutschland Masche an	Laufmasche: Masche an
 Leitton	fuhrt	führt
+lieben	[2]	-
 Lilie	[3]	-
 link	[3]	einer politischen Ideologie angehörend, die von der Gleichheit der Menschen ausgeht
 Linker/2	[1]	-
@@ -317,62 +331,310 @@ Loch/1	[1a]	-
 Loch/1	[5]	-
 Loch/1	[6]	-
 lose	vor vornherein	von vornherein
+Löwe	[1]	Raubtier aus Afrika und dem westlichen Indien, eine Großkatze mit langem Schwanz und kurzem, graugelbem bis ockerfarbenem Fell; das Männchen trägt eine lange Mähne
+Luder	[3]	-
+Lumme	Meeresvogel, bei denen	Meeresvogel, bei dem
+Luser/2	der trotz	der sich trotz
 Lust	Gefühl sexuellen	Gefühl sexueller
 Lüster	glänzendes, aus	glänzender, aus
+Mahr	Mahr lässt sich auf das feminine	-
+Makro	einen Modus	ein Modus
+Mal/1	[1]	-
 malen	langsamen, behutsamen	langsamem, behutsamem
+mallen/1	[1]	Seemannssprache: mit einem Mall (einer Schablone im Schiffbau) arbeiten; messen
+mallen/2	[1]	Seemannssprache, vom Wind: umspringen, die Richtung wechseln
+Marmelade	[3]	-
+Marone	nur Plural 1, Maronenröhrling	Maronenröhrling
+Matte/1	[4]	-
 Matur	Reifeprüfung Matura);	Reifeprüfung (Matura);
+Matz/1	[1]	-
+Matz/1	[2]	-
+Matz/1	[3]	-
+Matz/1	[4]	-
+Matz/1	[5]	-
+Matz/1	[7]	-
 Mauke	der Fesselbeugen	der Fesselbeuge
 meist/Adjektiv	Superlativs (siehe Beispiele)	Superlativs, etwa in „das am meisten gelesene Buch“
 Meister	gewerblich-technische Meister	gewerblich-technischer Meister
 Meister	[1a]	-
 Meister	[2a]	solche Person, die Schüler ausbildet; ehrende Anrede durch diese Schüler
+melden	aktiv zu kontaktieren	aktiv kontaktieren
+Mezie	[1]	ostösterreichisch: günstiges Angebot, Schnäppchen; auch Mezzie geschrieben
 mich/Deklinierte Form	[1]	Akkusativ von „ich“
+Micker	landschaftlich:	-
+Miene	[1a]	-
+Miene	[1b]	-
+Miene	[2b]	-
 mies	auf verdrießlicher, ärgerlicher, ablehnender Art	auf verdrießliche, ärgerliche, ablehnende Art
 milde/Adjektiv	[1]	Nebenform von mild: sanft, nicht streng, nicht scharf
+Milz	Blutkörperchen, sowie	Blutkörperchen sowie
+Minna	Person, zur	Person zur
+mischen	etwas bestimmtes	etwas Bestimmtes
+Mitra	[2]	haubenförmiger Kopfverband
+modal	betreffend, oder	betreffend oder
+Mol	[1]	SI-Basiseinheit der Stoffmenge; 1 Mol sind rund 6,022•10²³ Teilchen, so viele Atome wie in 12 g Kohlenstoff
+Mola/2	[1]	-
+Molly	kleiner, Fisch	kleiner Fisch
+Monade	[2]	-
+Monade	[3]	in der Programmiersprache APL: eine Funktion mit einem Argument
+monogen	aus ein und der selben	aus ein und derselben
+Nabel	von Etwas	von etwas
+nach	[3]	später als: nach dem Essen, nach drei Uhr; in einer Reihenfolge hinter
 Namen	[1]	-
 narben	mit eine Narbe	mit einer Narbe
+Narde	aus einer wohlriechende	aus einer wohlriechenden
 Naris	[1]	eine der zwei Öffnungen der Nase, die in das Innere der Nase, die Nasenhöhle, führen
+necken	reizen, beziehungsweise	reizen beziehungsweise
+Neffe/2	[1]	-
+Neffe/3	[1]	-
+Neffe/3	[2]	-
+Neffe/4	[1]	-
+Neffe/4	[2]	-
+nehmen	[4]	-
 Neige	wie, Glas	wie Glas
+neigen	[3]	-
+nieder/Lokaladverb	[1]	-
+nieder/Lokaladverb	auszutilgen, oder	auszutilgen oder
+Nordost	[3]	-
+Nordost	[4]	-
+Nudel	[3]	-
+Nudel	[4]	in der Uckermark: Kartoffel
+Oase	Wüste, in der es	Wüste, in dem es
 Oder	in der Logik	-
+oder	[2]	sonst, andernfalls: Beeil dich, oder wir kommen zu spät
 offline	[1]	nicht mit dem Internet oder einem Netzwerk verbunden
+Onkel	1. Grades: Bruder	Bruder
+Onkel	irgendeinen Grades	irgendeines Grades
 Orange/1	[1]	süßliche, orangefarbene Zitrusfrucht (Citrus sinensis)
+Orgel	findendes, Musikinstrument	findendes Musikinstrument
+Orient	Gebiet, dass	Gebiet, das
+Ost	[4]	-
+Ost	[5]	-
+Ostern	[2]	-
+Pack/1	heruntergekommene, (teils	heruntergekommene (teils
+Packer/2	[1]	-
+Page/1	[2]	junger Adliger als Diener am Hof eines Fürsten
+PAK	[1]	polycyclische aromatische Kohlenwasserstoffe: Schadstoffe, die etwa beim Verbrennen entstehen
+PaK	[1]	-
+palmar	zu hohlen Hand	zur hohlen Hand
 Pampel	thüringisch-obersächsisch	-
+pampern	[1]	umgangssprachlich: verwöhnen, verhätscheln; auch jemanden mit besonderen Vorteilen umwerben
+Panda/1	Kleinbärenart	Bärenart
+Panda/1	in Himalaja heimische	im Himalaja heimische
+Panther	[1]	Leopard, vor allem ein schwarzer
+Panther	[2]	umgangssprachlich: schwarzer Jaguar
+Panther	[3]	Wappentier: drachenähnliches Wesen mit Löwenbeinen
+Papagei	in den Tropen beheimatete,	in den Tropen beheimateter,
+Parabel	festgelegtem Punkt	festgelegten Punkt
+Pardon	Militärjargon, die	Militärjargon: die
+Passe	[2]	vorderer, das Gesicht schützender Rand am Damenhut
+passen	jemandem passen recht	jemandem passen: recht
+passen	Konstruktion: jemandem passen: recht	recht
+Passer/1	[1]	das Übereinanderpassen der einzelnen Farben beim Mehrfarbendruck
 Past	São José do Inhacorá als	São José do Inhacorá): als
+Past	[4]	-
+Pater	[1]	Ordenspriester; auch die Anrede für ihn: Pater Martin
+Pater	[2]	-
 Patte	rheinisch, Geld	Geld
+Patte	[4]	rheinisch, umgangssprachlich: Geld
+Pauke	metallenem Kessel	metallenen Kessel
 peilen	[3]	umgangssprachlich, übertragen: eine Situation oder einen Sachverhalt verstehen
+Penne/1	[3]	-
+Pest	Pestepidemie, in	Pestepidemie in
 Petzer	die eine anderen	die einen anderen
+Pfalz	[3]	Gegend in Südwestdeutschland, Teil von Rheinland-Pfalz
+Pfeiler	[1]	frei oder an der Wand stehende Stütze aus Stein, Holz, Beton oder Metall, die trägt, was darüber gebaut ist
+Pflaume	[3]	-
+pieken	[1]	umgangssprachlich: stechen, besonders leicht und mit etwas Spitzem
+Pille	bequemen, Einnahme	bequemen Einnahme
+Pint/1	[1]	-
+Pips	[1]	krankhafter Belag auf der Zunge beim Geflügel
+Planer	[2]	Computerprogramm, das beim Planen hilft
+Planer	[3]	Buch, in das man Termine nach Tagen und Stunden einträgt
+Plaste	Kunststoff der	Kunststoff, der
+Platz/1	Erholungs- Veranstaltungs-	Erholungs-, Veranstaltungs-
+Podest	Wettkampfes mit	Wettkampf mit
+Pol/1	[1]	einer der beiden Endpunkte der Erdachse, Nordpol oder Südpol; auch bei anderen Himmelskörpern
+polar	und einer geometrischen Anordnung	und eine geometrische Anordnung
+poltern	etwas zu lärmen	etwas lärmen
+posaunen	[2]	lautstark verkünden
 Pose/1	um dem beköderten	um den beköderten
+Pricke	Flussneunauge (→Wikipedia)	Flussneunauge
+prickeln	auslösen, dass	auslösen, das
+Prima	[1]	früher in Deutschland: die beiden letzten Klassen des Gymnasiums; in Österreich: seine erste Klasse
+prima	[2]	umgangssprachlich: sehr gut, hervorragend; auch als Ausruf der Zustimmung
+Primas	in einer Zigeunerkapelle	in einer ungarischen Roma-Kapelle
+Pro/1	[1]	-
+Pro/2	[1]	-
+Pro/3	[1]	-
+Pro/4	[1]	jemand, der einen Sport beruflich betreibt, besonders Golf
+Propan	Gas, deren	Gas, dessen
+Pudel/1	[3]	die Woll-Rindeneule, ein Nachtfalter aus der Familie der Eulenfalter
+Putze	„verschmutzte Punze“	verschmutzte Punze
+Quantum	[1]	eine bestimmte Menge oder Anzahl von etwas
+Quelle	etwas Bestimmten	etwas Bestimmtem
+Rabbi	[2]	Träger dieses Ehrentitels
+Radi	der Rettichs	des Rettichs
+Ramme/1	[1]	Werkzeug oder Maschine zum Feststampfen von Erde und Steinen oder zum Einschlagen von Pfählen
+Ramme/1	[2]	landschaftlich: weibliches Schaf
+Ramme/2	[1]	in Namibia: männliches Zuchttier der Schafe oder seltener der Ziegen
+rammeln	[4]	-
+rammeln	[3]	von Hasen und Kaninchen: sich paaren
+Raphia/1	vor allen	vor allem
+rau	ungenehmen	unangenehmen
+Raufe	Heu gelegt	Heu, gelegt
+reihen/3	[1]	Jägersprache, von mehreren Erpeln: einer Ente folgen
+Reis/1	Süssgräser	Süßgräser
 reiten	[1]	sich auf dem Rücken eines Reittieres (besonders eines Pferdes) befinden und sich mit dessen Hilfe fortbewegen
+Relief	Gestaltungsart der Bildhauerkunst, bei dem	Gestaltungsart der Bildhauerkunst, bei der
+Riese/1	[4]	-
+Riese/1	[5]	umgangssprachlich: tausend Euro, Mark oder Franken
+Riesenslalom	von einander	voneinander
+ringen	mit sich selbst auseinandersetzen	sich mit sich selbst auseinandersetzen
 Rinne	usw. in der	usw., in dem
+Robot/1	bäuerlicher Nachbarschaftshilfe	bäuerlichen Nachbarschaftshilfe
+Robot/2	[1]	in Namibia und Südafrika: Verkehrsampel
+Rodel/3	[1]	-
+Rodel/3	Lasten, (wie	Lasten (wie
+Roggen	Süssgräser	Süßgräser
+rohren	einsammeln mit Rohr benageln/decken	einsammeln; mit Rohr benageln oder decken
 Ronde	Kontrollgang, in der	Kontrollgang, bei dem
 rot	mahagony	mahagoni
+rot	[4]	-
 Rotte	[1]	-
+Rotte	[3]	kleiner Verband: zwei gemeinsam eingesetzte Flugzeuge oder Schiffe; früher mehrere hintereinanderstehende Soldaten
+Rückgabe	[2]	Geldbetrag, Datensatz, Ware oder sonstige Sache, die zurückgegeben wird
+Rückgabe	Ort an dem	Ort, an dem
 Ruhe	keinen Unfriede	keinen Unfrieden
+ruhen	[2]	auf etwas liegen oder sich darauf stützen: Die Hand ruht auf dem Tisch
+Rumpf	Schiffes, Flugzeugs oder Ähnlichem	Schiffes oder Flugzeugs
+Saite	[2]	solcher Strang auf einem Musikinstrument, der beim Zupfen, Streichen oder Schlagen einen Ton erzeugt, oder in einem Tennis- oder Badmintonschläger
+Salpe	[1]	glasig durchsichtiges Meerestier, das frei im Wasser schwimmt und Plankton herausfiltert
+Sambar/2	[2]	in Indien verbreitetes Eintopfgericht
+Sappe	Militär gegen	Militär: gegen
+Sauce	[1]	flüssig bis sämig gebundene, würzende Brühe; auch Soße geschrieben
+sauer	[1]	mit dem Geschmack von Zitronen, Essig oder unreifem Obst
+Schauer/1	[1]	Regenschauer, Schneeschauer: kurzer, heftiger Niederschlag
+Schenk	inne hatte	innehatte
+Schere	anderer dünner Materialien	anderen dünnen Materialien
+Schiet	[1]	norddeutsch, salopp: Dreck, Mist
+schlafen	[3]	-
 Schläger	[1]	ein Gegenstand zum Schlagen
 Schläger	mit dem schlagen	mit dem man schlagen
+Schlumpe	[1]	abwertend: unordentliche, nachlässige Frau
+schmal	[3]	Jägersprache: im zweiten Lebensjahr
+Schmok	den nötigten Rauch	den nötigen Rauch
+Schola	Schülern, zur	Schülern zur
+schräg	[5]	-
+Schwabe	auch f, das	das
+Schwan	Trägspanner	Trägspinner
+sein/Hilfsverb	[1]	eine Eigenschaft haben oder etwas darstellen: Das Wasser ist kalt, sie ist Lehrerin
 Senke	das Gegenteil einer)	das Gegenteil einer Quelle)
 Ska	Musikgenre, die	Musikgenre, das
 Soll/1	die ein Guthaben ausweist	auf der Belastungen und Schulden stehen
+Spa	[3]	-
+Spanisch	[4]	-
+spanisch	[4]	-
+Speck	Plural selten, Fettgewebe zwischen	Fettgewebe zwischen
+Speck	Plural selten, Fettgewebe vom	Fettgewebe vom
+Speck	[4]	-
+Speigat	durch den Wasser	durch die Wasser
+Speigatt	durch den Wasser	durch die Wasser
+Speil	[1]	dünnes Holzstäbchen, mit dem ein Wurstende verschlossen wird
+Spiegel	Wasserstand, eines	Wasserstand eines
+Spiegel	beim Wild (siehe auch Fellzeichnung, Unterbegriffe)	beim Wild
 Spinat	[1]	Gemüsepflanze (Spinacia oleracea) mit langgestielten grünen Blättern, die gekocht oder roh gegessen werden
+Spion	auszukunden	auszukundschaften
+spitz	[2]	-
+Spülung	in dem Abfluss	in den Abfluss
+Staat	[1]	Gemeinwesen mit eigenem Gebiet, eigener Regierung und eigenen Gesetzen
+Staffel/1	[1]	Einheit der Feuerwehr oder der Luftwaffe
 Stake	Abstoßen von	Abstoßen vom
 Stall/1	[2]	Aerodynamik: Abriss der Strömung an einer Tragfläche
+steigend	nach Richtung oben	nach oben
+Steno/1	Stenografie (weitere Informationen siehe dort)	Stenografie
+Steno/2	Stenogramm (weitere Informationen siehe dort)	Stenogramm
+Stetl	[1]	früher: Ort in Osteuropa mit vorwiegend jüdischer Bevölkerung; auch Schtetl geschrieben
+Stich	den Rundengewinn im Kartenspiel	Gewinn einer Runde im Kartenspiel
+Stiege	[3]	altes Zählmaß: 20 Stück
+stier	(bezüglich Geschäftliches)	(geschäftlich)
+stier	sonder Geld	ohne Geld
+Stift/1	[1]	Schreibgerät: Bleistift, Buntstift, Filzstift
+Stift/2	[1]	-
+Stift/2	[2]	-
+Stift/2	[4]	-
+Stift/3	als "kirchliche Einrichtung, geistliche Stiftung") eine	eine
 Stigma	[1]	auffälliges, meist negativ bewertetes Merkmal, durch das jemand ausgegrenzt wird
+stinken	übel schlecht riechen	schlecht riechen
+Storch	[4]	-
+Storch	[5]	-
+Storch	[6]	-
+Storch	[7]	-
+Strebe	nach Oben	nach oben
+streuen	[2]	einen Teil einer (gebündelten) Strahlung aus der ursprünglichen Richtung ablenken
+Strich	den linienförmigen Abrieb	der linienförmige Abrieb
+Stunde	zu meist	zumeist
+Stutz	schweizerisch Einfrankenstück	schweizerisch: Einfrankenstück
+Stutz	schweizerisch Franken	schweizerisch: Franken
+Stutz	schweizerisch Geld	schweizerisch: Geld
+Stutz	schweizerisch steiler	schweizerisch: steiler
 Suada	[1]	langatmige Rede, Redeschwall
 Tag/2	als so genannten	als so genannter
+Tagung	(meist eintägiges) Treffen	Treffen
 Talje	ein aus	eine aus
+Taufe	zu Aufnahme	zur Aufnahme
+taugen	[3]	-
+Team	[2]	-
+Teelöffel	Mengenangabe, von	Mengenangabe von
 Terz/2	zum Ochse	zum Ochsen
 Teufe	von der der	von der
+tippen	es kurz	etwas kurz
+Tisch	mittigen Standfuß	mittigem Standfuß
+tonen	Farbe ersetzt	Farbe ersetzen
 Tops	[1]	beim Darts: das Doppelfeld der 20
 Tor/1	markierten Durchgang	markierter Durchgang
+Tora	[1]	die fünf Bücher Mose, der wichtigste Teil der hebräischen Bibel; auch Thora geschrieben
+Torah	[1]	die fünf Bücher Mose, der wichtigste Teil der hebräischen Bibel; auch Thora geschrieben
+Toto	bei einem Sportveranstaltung	bei einer Sportveranstaltung
 Traktion	bei Gelenkpartnern	-
 Traktion	bei Halswirbeln und Lendenwirbeln	-
+Treber	alkoholische Destillat	alkoholisches Destillat
+Treiben	gescheucht werden	gescheucht wird
+treif	[1]	nach den jüdischen Speisegesetzen unrein, nicht koscher; auch treife geschrieben
+trollen	[4]	in Foren oder Blogs andere mit aufhetzenden Beiträgen zu einer heftigen Reaktion provozieren
+trudeln	mit Hilfsverb haben, würfeln	würfeln
+Turko	[1]	früher: algerischer Fußsoldat des französischen Kolonialheeres
+Turnus	regelmäßigem Wechsel	regelmäßigen Wechsel
+üben	[2]	in festen Wendungen: etwas tun oder zeigen, etwa Kritik, Geduld oder Nachsicht üben
 Uhr	Zeitpunkt; Übersicht der Uhrzeiten im Deutschen	Zeitpunkt
 Unke	die gelbbauchige Tiefland- und die rotbauchige Berglandkröte	die rotbauchige Tiefland- und die gelbbauchige Berglandunke
+unten	an einer tief gelegener Stelle/Ort	an einer tief gelegenen Stelle
+Unze	Apothekerpfundes 31.1 Gramm	Apothekerpfundes, 31,1 Gramm
+Unze	Handelspfundes 28.35 Gramm	Handelspfundes, 28,35 Gramm
+vegan	[1]	ohne alles, was vom Tier kommt: ohne Fleisch, Fisch, Milch, Eier, Honig
+Vektor	[1]	in Mathematik und Physik: Größe mit einer Länge und einer Richtung, gezeichnet als Pfeil
+Vektor	[2]	-
+verlegen/Adjektiv	[2]	um etwas verlegen: ohne etwas, das man gerade braucht, etwa um eine Antwort
+vertagen	[1a]	-
+vertagen	[1b]	-
+vier	„vier Jahre (alt)“	vier Jahre alt
 visavis/Adverb	[1]	gegenüber
+Vokabular	[1]	Wortschatz: die Wörter, die jemand benutzt oder die zu einem Fachgebiet gehören
+Wachs	[1]	weicher, leicht schmelzender Stoff, aus dem Bienen ihre Waben bauen und aus dem man Kerzen macht
 wachsen/1	Wachsens¹	Wachsens
+Walze	der oft aus drei Patronenkammern besteht	in dem die Patronen stecken
+Wandel	[2]	Art, wie jemand lebt: ein untadeliger Lebenswandel
 Wanst	[1]	abwertend: dicker Bauch
+Want	[1]	Seil oder Stange zur seitlichen Verspannung eines Masts
 Wart	[1]	Person, die im Auftrag anderer für eine Anlage, eine Einrichtung, einen Gegenstand oder eine Personengruppe verantwortlich ist
 wegen/Präposition	[1]	auf Grund, verursacht durch, auf Veranlassung von, mit Rücksicht auf
+weh/Interjektion	Schlimmen, Unheilvollen	Schlimmem, Unheilvollem
+wehe	Schlimmen, Unheilvollen	Schlimmem, Unheilvollem
+Wehe/1	[1]	-
+Wehe/1	[2]	-
+weiß	[3]	von Menschen: mit heller Haut
+Weise/1	abläuft besondere Methode	abläuft; besondere Methode
+weisen	(jemandem etwas | sich) zeigen	jemandem etwas zeigen; sich zeigen
 werben	[3]	jemanden für sich zu gewinnen suchen, besonders als Partner
 werben	versuchen, jemand zu	versuchen, jemanden zu
 werden/Hilfsverb	zur Futurbildung	-
@@ -380,9 +642,19 @@ werden/Hilfsverb	[3]	als Hilfsverb: bildet das Futur (es wird regnen) und das Pa
 werden/Hilfsverb	einer Änderung unterlaufen	einer Änderung unterliegen
 wetten	dass ma auf	dass man auf
 Yoga	mentaler und körperlichen	mentaler und körperlicher
+Zebra/1	[2]	-
+Zebra/1	[3]	-
+Zebra/1	[4]	-
+Zeile	links-Rechts-Richtung	Links-rechts-Richtung
+zeit	[1]	in „zeit meines Lebens“: solange ich lebe
 Zero	[1]	Null, beim Roulette das Feld mit der Null
 Zero	[2]	Spitzname der Mitsubishi A6M, eines japanischen Jagdflugzeugs aus dem Zweiten Weltkrieg
 Ziseleur	(= ziselieren)	(ziselieren)
+Zoll/1	[1]	Abgabe auf Waren, die in ein Land eingeführt oder aus ihm ausgeführt werden
 Zopf	[6]	-
 Zopf	[2]	geflochtenes Gebäck, meist aus Hefeteig
+Zwanzig	mit der Zahl/Nummer	mit der Zahl/Nummer 20
+zwei	„zwei Jahre (alt)“	zwei Jahre alt
 zweit	mit mit	mit
+zweit	[1]	in „zu zweit“: als Gruppe aus zwei Personen
+Zyan	[1]	Farbton zwischen Blau und Grün, eine der Grundfarben beim Drucken
