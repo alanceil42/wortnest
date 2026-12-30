@@ -160,6 +160,16 @@ class Days(unittest.TestCase):
 		_, targets, bonus, _ = gen.evaluate(letters, line, (), gen.DAYOUT)
 		self.assertNotIn(w, targets)
 
+	def test_names_for_people(self):
+		# what one calls people is a bonus word only: no target, no theme word, no rare word; a special day's
+		# own list still wins on its day
+		for w in ('NARR', 'KETZER', 'SCHELM', 'FANTAST', 'SOZIOPATH'):
+			self.assertIn(w, gen.STOP); self.assertIn(w, gen.LEX); self.assertNotIn(w, gen.TARGET); self.assertFalse(gen.rare_ok(w), w)
+		self.assertEqual(gen.STOP & (gen.KN_WORDS | gen.DAYOUT | gen.THEME | set(gen.POOL)), set())
+		with gen.day_words({'NARR'}): self.assertIn('NARR', gen.TARGET)
+		# a bonus word through its other meaning: sie luden ein
+		self.assertIn('LUDEN', gen.LEX); self.assertNotIn('LUDEN', gen.TARGET)
+
 	def test_busiest(self):
 		self.assertEqual(gen.busiest({(0, 1), (1, 2), (1, 5)}), 3)
 
@@ -1198,9 +1208,10 @@ class Check(unittest.TestCase):
 		self.broken(r'theme group Keine solche Gruppe not in themes.txt', b, idx, g)
 		b, idx, g = self.copy(); th = b['days'][k]['theme']; th['words'] = th['words'][:1]
 		self.broken(r'not 2-3 of its words as targets', b, idx, g)
-		three = [k for k in plain if len(self.batch['days'][k]['theme']['words']) == 3]
-		self.assertTrue(three, 'a day with three theme words in the copy')
-		b, idx, g = self.copy(); th = b['days'][three[0]]['theme']; th['words'] = th['words'][:2]
+		# a third word of its group among the targets, not recorded (no day of the copy need have three)
+		b, idx, g = self.copy(); d = b['days'][k]; d['theme']['words'] = d['theme']['words'][:2]
+		more = next(w for n, _, ws in gen.THEMES if n == d['theme']['group'] for w in ws if w not in d['targets'])
+		d['targets'][more] = dict(next(iter(d['targets'].values())))
 		self.broken(r'recorded .*, the board has more of its words', b, idx, g)
 		# an easy day's headline needs its two parts as targets
 		b, idx, g = self.copy(); d = b['days'][k]
@@ -1363,6 +1374,12 @@ class Check(unittest.TestCase):
 		g['words'].setdefault(min(gen.STOP), None)
 		code, out = self.run_check(b, idx, g)
 		self.assertEqual(code, 0, out)
+		# a word the disallow lists got later: it stays on a Kopfnuss as played, and fails from the rules date on
+		b, idx, g = self.copy(); b['days'][p]['kn']['bonus'].append('NAZIS'); g['words'].setdefault('NAZIS', None)
+		code, out = self.run_check(b, idx, g)
+		self.assertEqual(code, 0, out)
+		b, idx, g = self.copy(); b['days'][k]['kn']['bonus'].append('NAZIS'); g['words'].setdefault('NAZIS', None)
+		self.broken(rf'{tag}: a word matches disallow.txt', b, idx, g)
 		# not hard by its words: the first day's Kopfnuss, made before that rule
 		# (one whose other targets are all targets still: a bonus word among them skips this check)
 		b, idx, g = self.copy(); easy = next(d['kn'] for d in self.old if gen.kn_words_off(d['kn']['targets'], d['kn']['rare'])
