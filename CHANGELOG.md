@@ -7,8 +7,10 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.21 - 2026-12-30
+
 - The Kopfnüsse repeat their words much less, above all within a week or two: every one from
-  2027-01-02 on, the special days' aside, has a new board. The words new on them have an explanation,
+  2027-01-02 on, the special days aside, has a new board. The words new on them have an explanation,
   or don't count any more.
 
 ## 2.20 - 2026-12-29
