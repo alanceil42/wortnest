@@ -290,7 +290,7 @@ def own(e, last=False, first=False):
 	out, head = [], ''
 	for s in ss:
 		# a place or a usage alone in its line ("Namibia:", "transitiv:") stands over the next meanings: put
-		# before the next one; which plural an entry's numbers mean ("Plural 1:") tells a reader nothing
+		# before the next one; which plural an entry's numbers mean ("Plural 1:", "Plural »Bänder«:") tells a reader nothing
 		if HEADING.search(text_of(s)): head = '' if PLURAL.match(text_of(s)) else text_of(s) + ' '; continue
 		m = meaning(s, last or first and s is top, head)
 		if m: out.append(m); head = ''
@@ -299,7 +299,7 @@ def own(e, last=False, first=False):
 
 # the page's other parts, taken for a meaning by the extraction
 JUNK = re.compile(r'Ähnliche Wörter|Verzeichnis:|=== *|Alle weiteren Informationen zu diesem Begriff')
-HEADING, PLURAL = re.compile(r':$'), re.compile(r'Plural \d')
+HEADING, PLURAL = re.compile(r':$'), re.compile(r'Plural [\d»]')
 
 
 LABELLED = re.compile(r'(?:\[[^\]]*\] )?(?:L)(?:, (?:L))*: '.replace('L', '|'.join(['abwertend', *sorted({de for _, de in LABELS})])))

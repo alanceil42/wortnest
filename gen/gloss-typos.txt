@@ -330,7 +330,8 @@ inner/Adjektiv	[1]	innen liegend, im Inneren befindlich
 Inro	das reich verziert	der reich verziert
 intern	[1]	nur innerhalb einer Gruppe oder Einrichtung, nicht für Außenstehende bestimmt
 irden	Ton¹	Ton
-Iris/1	Schwertlilien (Iris)	Schwertlilien)
+Iris/1	[1]	Regenbogenhaut des Auges
+Iris/1	[2]	Schwertlilie, eine Blume
 irre	[1]	umgangssprachlich: sehr gut und beeindruckend
 irre	[2]	nicht mehr so gut konzentriert, verwirrt
 irre	[4]	-
@@ -655,6 +656,7 @@ Polster	[2b]	-
 poltern	etwas zu lärmen	etwas lärmen
 posaunen	[2]	lautstark verkünden
 Pose/1	um dem beköderten	um den beköderten
+Pricke	(meist Plural:) ins Watt	ins Watt
 Pricke	Flussneunauge (→Wikipedia)	Flussneunauge
 prickeln	auslösen, dass	auslösen, das
 Prima	[1]	früher in Deutschland: die beiden letzten Klassen des Gymnasiums; in Österreich: seine erste Klasse
@@ -781,6 +783,7 @@ Spion	auszukunden	auszukundschaften
 Spiritus	[1]	gut brennbare Flüssigkeit, (vergällter) Alkohol; Weingeist
 Spiritus	[2]	Hauch, Atem; Lebenshauch, Geist
 spitz	[2]	-
+Sporn	eingesetzt wird (fachsprachlich nur Plural 2, umgangssprachlich auch Plural 1)	eingesetzt wird
 Spülung	in dem Abfluss	in den Abfluss
 Staat	[1]	Gemeinwesen mit eigenem Gebiet, eigener Regierung und eigenen Gesetzen
 Staffel/1	[1]	Einheit der Feuerwehr oder der Luftwaffe
@@ -881,6 +884,7 @@ wacheln	[3]	österreichisch, bayrisch, umgangssprachlich: von Stoff: im Wind fla
 wacheln	[4]	österreichisch, bayrisch, umgangssprachlich: heftig stürmen oder schneien
 Wachs	[1]	weicher, leicht schmelzender Stoff, aus dem Bienen ihre Waben bauen und aus dem man Kerzen macht
 wachsen/1	Wachsens¹	Wachsens
+Waffe	nur Plural in der Jägersprache:	Jägersprache, nur Plural:
 Walze	der oft aus drei Patronenkammern besteht	in dem die Patronen stecken
 Wandel	[2]	Art, wie jemand lebt: ein untadeliger Lebenswandel
 Wanst	[1]	abwertend: dicker Bauch

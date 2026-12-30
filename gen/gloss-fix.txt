@@ -39,7 +39,7 @@ BIRKEN	^Birke
 BLADE	^bladen
 BLICKE	^Blick
 BRAT	^braten
-DEICHEN	^Deich
+DEICHEN	^deichen
 DEMOS	^Demo
 DENKE	^denken
 DIELEN	^Diele
@@ -56,7 +56,7 @@ FLOCKEN	^Flocke
 FRISTEN	^Frist
 GALLEN	^Galle
 GEIGEN	^Geige
-GELEN	^Gel
+GELEN	^gelen
 GELLE	^gellen
 GENÜGE	^genügen
 GRIPS	^Grips
@@ -73,7 +73,7 @@ HOCK	^hocken
 HUFE	^Huf
 IREN	^Ire
 KAPSELN	^Kapsel
-KERNEN	^Kern
+KERNEN	^kernen/1 ^Kern
 KETTEN	^Kette
 KEULEN	^Keule
 KLAU	^klauen
@@ -105,7 +105,7 @@ NUDELN	^Nudel
 NUTZ	^nutzen
 OBERS	^Obers
 OPALEN	^Opal
-ORTEN	^Ort
+ORTEN	~Ort
 PAUKEN	^Pauke
 PAUSEN	^Pause
 PERLEN	^Perle
@@ -117,7 +117,7 @@ PUMP	^pumpen
 RANKEN	^Ranke
 RECKE	^Recke
 REGENS	^Regen
-REIMEN	^Reim
+REIMEN	~Reim
 RILLEN	^Rille
 ROBBEN	^Robbe
 SALBEN	^Salbe
@@ -126,16 +126,16 @@ SAUEN	^Sau
 SAUSE	^sausen
 SCHMIER	^schmieren
 SCHUPP	^schuppen
-SEILEN	^Seil
+SEILEN	^seilen ^Seil
 SEREN	^Serum
 SODE	^Sode
 SONNEN	^Sonne
 SOWCHOSE	^Sowchose
 SPULEN	^Spule
-STIELEN	^Stiel
+STIELEN	^stielen
 STRAFEN	^Strafe
 STRECKEN	^Strecke
-TAGEN	^Tag
+TAGEN	~Tag
 TANKE	^tanken
 TANNEN	^Tanne
 TOPS	^Top
@@ -152,7 +152,7 @@ ZACKEN	^Zacke
 ZELTE	^Zelt
 ZETAS	^Zeta
 ZIER	^zieren
-ZIMMERN	^Zimmer
+ZIMMERN	~Zimmer
 LAPPE	~Lappe
 PINTE	~Pint
 SONE	~son
@@ -383,3 +383,20 @@ TUNE	^tunen
 RUSSET	~russen
 MARSCH	^Marsch/2
 MARSCHE	^Marsch/2
+BLECHEN	~Blech
+BRÜSTEN	~Brust
+EIDEN	^eiden
+ERZEN	^erzen/Adjektiv ^erzen/Verb
+GEREN	^geren
+KELLERN	^kellern
+LATZEN	~Latz
+LÜSTEN	^lüsten
+MALERN	~Maler
+ROHREN	^rohren
+SOLDEN	^solden
+STERNEN	^sternen
+WINTERN	^wintern
+SPANEN	^spanen
+WERKEN	^werken ~Werk
+RINGEN	^ringen ~Ring
+HORTEN	^horten ~Hort

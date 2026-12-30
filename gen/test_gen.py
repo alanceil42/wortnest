@@ -753,6 +753,7 @@ class Gloss(unittest.TestCase):
 		self.assertEqual(own(self.sense('Hund'), self.sense('Verzeichnis:Deutsch/Tiere', '')), ['[1] Hund'])
 		self.assertEqual(own(self.sense('Ähnliche Wörter (Deutsch): :Anagramme: Sirs', '')), [])
 		self.assertEqual(own(self.sense('Plural 1:', ''), self.sense('Hund'), self.sense('österreichisch:', '2')), ['[1] Hund'])
+		self.assertEqual(own(self.sense('Plural »Bänder«:', ''), self.sense('Streifen'), self.sense('Plural »Bande«:', ''), self.sense('Bindung', '2')), ['[1] Streifen', '[2] Bindung'])
 		for a, b in (('allgemein, : Gift', 'allgemein: Gift'), ('Pflanzen, , oft', 'Pflanzen, oft'), ('Barsch , ein Fisch', 'Barsch, ein Fisch'),
 			(', an', 'an'), ('ausrasten_([1])', 'ausrasten'), ('( Bart-) Haar', '(Bart-) Haar'), ('Gegenteil einer )', 'Gegenteil einer)'), ('gemäß 8601;; Tag', 'gemäß 8601; Tag'), ('14:30, 3:2', '14:30, 3:2')): self.assertEqual(self.gloss.clean(a), b)
 
@@ -772,8 +773,8 @@ class Gloss(unittest.TestCase):
 		empty = {'sense_index': '1', 'tags': ['no-gloss']}      # the dump has them last
 		self.assertEqual(mended('x\t[1]\tdünne Schnur\nx\t[4]\t-\n', e(self.sense('Maß', '3'), self.sense('c', '4'), empty)), ['[1] dünne Schnur', '[3] Maß'])
 		# a heading further down stays over its own meaning, not over the first
-		heads = e(self.sense('Plural »Bänder«:', ''), self.sense('a'), self.sense('Plural »Bande«:', ''), self.sense('b', '2'))
-		self.assertEqual(mended('x\t[1]\tc\n', heads), ['[1] Plural »Bänder«: c', '[2] Plural »Bande«: b'])
+		heads = e(self.sense('Namibia:', ''), self.sense('a'), self.sense('Schweiz:', ''), self.sense('b', '2'))
+		self.assertEqual(mended('x\t[1]\tc\n', heads), ['[1] Namibia: c', '[2] Schweiz: b'])
 		# a line that is one meaning's whole text means that one, not the longer one it also stands in
 		self.assertEqual(mended('x\tmit haben\t-\n', e(self.sense('mit haben'), self.sense('mit haben oder sein', '2'))), ['[2] mit haben oder sein'])
 		two = lambda: (e(self.sense('a')), e(self.sense('b'), title='Verb'))
