@@ -7,6 +7,10 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.21.1 - 2026-12-30
+
+- Tidied up inside: code and icons nothing used are gone. The game looks and plays as before.
+
 ## 2.21 - 2026-12-30
 
 - The Kopfnüsse repeat their words much less, above all within a week or two: every one from
