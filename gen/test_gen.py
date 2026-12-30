@@ -767,6 +767,10 @@ class Gloss(unittest.TestCase):
 		self.assertEqual(mended('x/Verb\t[1]\tc\n', *two()), ['[1] a', '[1] c'])
 		self.assertEqual(mended('x/1\t[1]\tc\n', *two()), ['[1] c', '[1] b'])
 		self.assertEqual(mended('x\t[1]\tc\n', e(self.sense('a'), self.sense('Gebrauch'), self.sense('b', '2'))), ['[1] c', '[2] b'])
+		# the kind of word
+		es = two(); g.mend(list(es), rows('x/Verb\t=\tAdjektiv\n')['x'])
+		self.assertEqual([x['pos_title'] for x in es], ['Substantiv', 'Adjektiv'])
+		with self.assertRaises(SystemExit): g.mend(list(two()), rows('x\t=\tAdjektiv\n')['x'])
 		# a line that fits no meaning, or two, stops the run
 		for bad in ('x\tfehlt\tda\n', 'x\t[1]\tc\n', 'x/Adjektiv\ta\tc\n'):
 			with self.assertRaises(SystemExit, msg=bad): mended(bad, *two())
@@ -780,6 +784,9 @@ class Gloss(unittest.TestCase):
 		a = res(); self.gloss.apply_fixes(a, {'ZACKEN': '~Zacke/Substantiv'}, DATA)
 		self.assertEqual([e[0] for e in a['ZACKEN']], ['zacken'])
 		with self.assertRaises(SystemExit): self.gloss.apply_fixes(res(), {'ZACKEN': '~Haus'}, DATA)
+		three = {'ZACKEN': [['a', 'Verb', ['x']], ['b', 'Verb', ['y']], ['c', 'Verb', ['z']]]}
+		self.gloss.apply_fixes(three, {'ZACKEN': '^b ^c'}, DATA)
+		self.assertEqual([e[0] for e in three['ZACKEN']], ['b', 'c', 'a'])
 		bars = lambda: {'BARS': [['Bar', 'Substantiv', ['Druck']], ['Bar', 'Substantiv', ['Lokal']]]}
 		a = bars(); self.gloss.apply_fixes(a, {'BARS': '^Bar/2'}, DATA)
 		self.assertEqual([e[2][0] for e in a['BARS']], ['Lokal', 'Druck'])

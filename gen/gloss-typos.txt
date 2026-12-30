@@ -3,6 +3,7 @@
 # Grundform<TAB>old<TAB>new     a piece of a meaning's text and what stands there instead
 # Grundform<TAB>[n]<TAB>text    meaning n, its usage labels too; also for one the dump has without a text or in several lines
 # Grundform<TAB>[n]<TAB>-       meaning n left out (a piece of its text instead of [n]: the same)
+# Grundform<TAB>=<TAB>Wortart     the kind of word
 # A word with several entries: Grundform/Wortart, or Grundform/2 for the second one with meanings.
 abbauen	zeitweilig errichteten	zeitweilig errichtete
 abbremsen	[4]	-
@@ -52,10 +53,16 @@ Bait	[1]	Vers aus zwei Hälften in der arabischen und persischen Dichtung, etwa 
 Band/1	[3]	-
 Band/1	Zentimetern und Millimetern	Zentimeter und Millimeter
 Banner/2	[1]	jemand, der Geister oder Dämonen bannt; Beschwörer
+bar/Adjektiv	[1]	in Scheinen und Münzen: bares Geld, bar bezahlen
+bar/Adjektiv	[2]	rein, nichts als: barer Unsinn
+bar/Adjektiv	[3]	nackt, unbedeckt; ohne: bar jeder Vernunft
+barsch/Adjektiv	[1]	unfreundlich, kurz angebunden, rau
+barsch/Adjektiv	[2]	veraltet: mit einem rauen Charakter
 basten/Adjektiv	Bast¹	Bast
 Bastion	[1]	vorgezogener Verteidigungspunkt einer Festung
 baumen	auf einem Baum begeben	auf einen Baum begeben
 Behelf	anderem, Besseren	anderem, Besserem
+beige/Adjektiv	[1]	von der Farbe ungefärbter Wolle oder hellen Sandes; hell gelbbraun
 beiliegen	[2]	-
 Belang	[1a]	-
 Belang	[1b]	-
@@ -71,10 +78,14 @@ betteln	jemanden anflehen ihm	jemanden anflehen, ihm
 betteln	zum Überleben) braucht	zum Überleben braucht)
 beuten	wechseln schanghaien	wechseln, schanghaien
 Biathlon	Biathlon besteht aus dem Präfix	-
+bieder	[1]	sehr auf übliche Regeln und Anstand bedacht, dabei etwas engstirnig oder einfältig
+bieder	[2]	veraltet: anständig, ehrlich, ehrbar
+bieder	[3]	-
 Billet	[1]	Fahrkarte oder Eintrittskarte; andere Schreibweise von Billett
 Billeteur	[3]	österreichisch: Person, die bei Veranstaltungen die Eintrittskarten prüft; Platzanweiser
 Birk	Schleßwig	Schleswig
 Birke	[1]	Laubbaum mit meist weißer Rinde und dünnen, hängenden Zweigen (Gattung Betula)
+blau/Adjektiv	[1]	von der Farbe des wolkenlosen Himmels
 blenden	beeindrucken, Schein	beeindrucken, einen falschen Schein erwecken
 blind	nicht Sehen wollend	nicht sehen wollend
 blocken	verhindern, oder den	verhindern oder den
@@ -85,9 +96,11 @@ Bohrung	[3]	Innendurchmesser der Zylinder eines Motors
 Bonze	[1]	umgangssprachlich, abwertend: Person mit viel Macht oder Geld, besonders ein hoher Funktionär
 Bonze	[2]	buddhistischer Mönch oder Priester in Ostasien
 Bowler	[2]	jemand, der Bowling spielt
-Bowler	[3]	runder, steifer Herrenhut; Melone
+Bowler	[3]	Cricket: Spieler, der den Ball zum Schlagmann (Batter) wirft
+Bowler	[1]	runder, steifer Herrenhut; Melone
 Box	[3]	-
 Bran	[1]	Physik, Stringtheorie: gedachtes Grundobjekt mit einer oder mehreren Dimensionen; das Wort kommt von Membran
+braun/Adjektiv	[1]	von der Farbe feuchter Erde oder von Schokolade
 brav	[1]	gehorsam, artig
 Bremse/1	[4]	-
 brennend	mit Feuer in Kontakt sein, in	in
@@ -129,6 +142,8 @@ Ehre	[3]	-
 eichen/Verb	[1]	ein Messgerät amtlich prüfen und auf das richtige Maß bringen
 eilen	von Nöten	vonnöten
 ein/Artikel	[1]	unbestimmter Artikel: steht vor einem Substantiv, das noch nicht näher bestimmt ist
+Einhalt	[1]	in „Einhalt gebieten“: etwas Schlechtes stoppen, beenden
+Einhalt	[4]	veraltet: Inhalt
 Ekossaise	einen in Hofgesellschaften	ein in Hofgesellschaften
 El	Palästinas), Bezeichnung	Palästinas) Bezeichnung
 Elch	[2]	-
@@ -137,6 +152,8 @@ Elul	Kalender, zwölfter	Kalender zwölfter
 er/Personalpronomen	Person Neutrum Singular	Person Maskulinum Singular
 ergeben/Verb	[4]	-
 exen	[1]	umgangssprachlich: ein Glas oder eine Flasche in einem Zug austrinken
+fabelhaft	[1]	großartig, herrlich, schön, wunderbar
+fabelhaft	[2]	veraltet: wie eine Fabel anmutend
 Faden	[1]	langes, dünnes, aus Fasern gedrehtes Gebilde, etwa zum Nähen oder Weben
 Faden	[2]	etwas Dünnes, Langgezogenes, das einem Faden [1] gleicht
 Fall/1	[3]	Grammatik: Kasus, zum Beispiel Nominativ oder Dativ
@@ -144,6 +161,8 @@ Falter	[1]	Schmetterling
 Fasan	[3]	-
 Faser	[2]	Mathematik: Urbild eines Elements
 federn	verformen, (Federn), und	verformen (Federn), und
+federn	[1]	nachgeben, wenn etwas einem Druck ausgesetzt wird, und danach wieder in die ursprüngliche Form zurückkehren
+federn	[2]	historisch: (einen Verurteilten mit Teer einstreichen und danach) mit Vogelfedern bewerfen
 fein	psychisch / einfühlsam	einfühlsam
 Fels	Gesteins (Singular 1)	Gesteins
 Fels	Gestein (Singular 2)	Gestein
@@ -161,6 +180,8 @@ fließen	[2]	von elektrischem Strom: sich durch einen Leiter bewegen
 fließen	[3]	von Geld: gezahlt, überwiesen werden
 Florin	verschieden Staaten	verschiedenen Staaten
 Folie	einem durchsichtigen	einen durchsichtigen
+Frauchen	[1]	weibliche Person, die einen Hund hält
+Frauchen	[2]	veraltet: (alte) Frau von kleiner Statur
 Frisör	und der Gestaltung	und die Gestaltung
 Frosch	hervor bringt	hervorbringt
 fummeln	[2]	-
@@ -175,7 +196,10 @@ gehören	etwas gehört zu etwas²:	etwas gehört zu etwas:
 Gei	zum geien	zum Geien
 Geist	[2]	-
 Geist	[3]	-
+gelb/Adjektiv	[1]	von der Farbe einer reifen Zitrone
 gelt/Partikel	[1]	umgangssprachlich, süddeutsch: nicht wahr?, stimmt es?
+gemein/Adjektiv	[1]	dem anderen übelwollend, fies, schofel
+gemein/Adjektiv	[4]	veraltet: eine Eigenschaft habend, die mehreren gemeinsam ist
 Geste	Schultern, Fingern	Schultern, Finger
 Giebel	Fisch, der der Gattung der Karpfenfische, carassius gibelio angehört	Fisch aus der Familie der Karpfenfische (Carassius gibelio)
 Gilde	mittelalterliche, (selbstnützige ist korrekter, genossenschaftlich ist falsch) Vereinigung	mittelalterliche Vereinigung
@@ -193,6 +217,7 @@ Griss	[1]	umgangssprachlich, österreichisch, bayrisch: Wetteifern, Andrang
 Grün	Genitiv: Grün oder Grüns	-
 Grün	Genitiv: Grüns, kein	-
 Grün	ohne Artikel	-
+grün/Adjektiv	[1]	von der Farbe frischen Grases; im Spektrum zwischen Gelb und Blau
 gut/Adjektiv	[1a]	-
 gut/Adjektiv	[1b]	-
 gut/Adjektiv	[2a]	-
@@ -210,12 +235,15 @@ heiß	[3]	-
 Hemi	[1]	Kurzwort für einen Kolbenmotor mit halbkugelförmigem Brennraum
 Hemmung	erschwert oder verhindert	erschweren oder verhindern
 Henna	einem in Afrika und Asien wachsenden Strauch	ein in Afrika und Asien wachsender Strauch
+Herd	[1]	Gerät zum Kochen, Braten und Backen, mit Strom, Gas oder Holz; früher die Feuerstelle im Haus
+Herd	[2]	-
 hexen	zuschreibt Zauberkunststücke	zuschreibt; Zauberkunststücke
 Hit	plötzliches eintreffendes	plötzlich eintreffendes
 Hitze	im Körper¹	im Körper
 Hopi	[2]	Angehöriger oder Angehörige eines indigenen Volkes im Südwesten der USA
 hören/Verb	[1]	-
-Hort	Einrichtung, in dem	Einrichtung, in der
+Hort	[1]	Einrichtung, in der Schulkinder nach dem Unterricht betreut werden
+Hort	[4]	dichterisch: Schatz, vor allem aus Gold
 huch	[1]	Ausruf der Überraschung oder des leichten Erschreckens
 Huhn	wissenschaftlich:Gallus	wissenschaftlich: Gallus
 hupen	[2]	-
@@ -299,9 +327,16 @@ Kreuz/1	[3]	-
 Kreuz/1	[4]	-
 Kreuz/1	[7]	-
 Kreuz/1	[8]	-
+Kreuz/1	[9]	-
+Kreuz/1	[12]	-
+Kreuz/1	[13]	Farbe im französischen Kartenblatt, etwa beim Skat
 Krummet	[1]	regional: Grummet, das Heu vom zweiten Schnitt einer Wiese
 kumme	[1]	mundartlich: kommen
+Kür	[1]	im Sport: selbst zusammengestellte Übung, etwa im Eiskunstlauf oder Turnen
+Kür	[3]	veraltet: Wahl
 Kürassier	Reiterei der einen	Reiterei, der einen
+küren	[1]	jemandem einen Titel verleihen, ihn zum Sieger wählen
+küren	[2]	veraltet: auswählen, eine Entscheidung für etwas treffen
 Kuss	[1]	Berührung mit den Lippen, als Zeichen der Liebe, Freundschaft, Verehrung oder zum Gruß
 Lader	Programm, dass	Programm, das
 Lahme	Hinkefuss	Hinkefuß
@@ -325,10 +360,13 @@ Lecker	Dam- Reh-	Dam-, Reh-
 lecker/Adjektiv	nett anzusehend	nett anzusehen
 ledig	[2]	gehoben: „einer Sache ledig“: frei von ihr
 Lee/1	[1]	Seefahrt: die dem Wind abgewandte Seite
+leid	[1]	überdrüssig: Ich bin es leid
+leid	[2]	schweizerisch: hässlich, unangenehm
 leihen	[2]	gehoben: jemandem etwas gewähren, etwa sein Ohr oder seine Stimme
 Leiter	von elektrischen Strom	von elektrischem Strom
 Leiter	Deutschland Masche an	Laufmasche: Masche an
 Leitton	fuhrt	führt
+lenken	[1]	-
 Liebe	[3]	-
 lieben	[2]	-
 Lilie	[3]	-
@@ -362,10 +400,12 @@ Matz/1	[4]	-
 Matz/1	[5]	-
 Matz/1	[7]	-
 Mauke	der Fesselbeugen	der Fesselbeuge
+Maut	[1]	-
 meist/Adjektiv	Superlativs (siehe Beispiele)	Superlativs, etwa in „das am meisten gelesene Buch“
 Meister	gewerblich-technische Meister	gewerblich-technischer Meister
 Meister	[1a]	-
 Meister	[2a]	solche Person, die Schüler ausbildet; ehrende Anrede durch diese Schüler
+Melde	[1]	-
 melden	aktiv zu kontaktieren	aktiv kontaktieren
 Mezie	[1]	ostösterreichisch: günstiges Angebot, Schnäppchen; auch Mezzie geschrieben
 mich/Deklinierte Form	[1]	Akkusativ von „ich“
@@ -388,6 +428,8 @@ Monade	[3]	in der Programmiersprache APL: eine Funktion mit einem Argument
 monogen	aus ein und der selben	aus ein und derselben
 Nabel	von Etwas	von etwas
 nach	[3]	später als: nach dem Essen, nach drei Uhr; in einer Reihenfolge hinter
+nahen	[1]	näher kommen, zeitlich oder räumlich
+nahen	[2]	-
 Namen	[1]	-
 narben	mit eine Narbe	mit einer Narbe
 Narde	aus einer wohlriechende	aus einer wohlriechenden
@@ -408,6 +450,8 @@ Nordost	[3]	-
 Nordost	[4]	-
 Nudel	[3]	-
 Nudel	[4]	in der Uckermark: Kartoffel
+nützen	[1]	hilfreich sein
+nützen	[2]	österreichisch, süddeutsch: von etwas Gebrauch machen
 Oase	Wüste, in der es	Wüste, in dem es
 Oder	in der Logik	-
 oder	[2]	sonst, andernfalls: Beeil dich, oder wir kommen zu spät
@@ -465,6 +509,10 @@ Platz/1	Erholungs- Veranstaltungs-	Erholungs-, Veranstaltungs-
 Podest	Wettkampfes mit	Wettkampf mit
 Pol/1	[1]	einer der beiden Endpunkte der Erdachse, Nordpol oder Südpol; auch bei anderen Himmelskörpern
 polar	und einer geometrischen Anordnung	und eine geometrische Anordnung
+Polster	[1]	weiche, elastische Auflage, etwa auf Stühlen und Sofas oder in Kleidung
+Polster	[2]	österreichisch: Kissen im Bett
+Polster	[2a]	-
+Polster	[2b]	-
 poltern	etwas zu lärmen	etwas lärmen
 posaunen	[2]	lautstark verkünden
 Pose/1	um dem beköderten	um den beköderten
@@ -492,6 +540,9 @@ rammeln	[3]	von Hasen und Kaninchen: sich paaren
 Raphia/1	vor allen	vor allem
 rau	ungenehmen	unangenehmen
 Raufe	Heu gelegt	Heu, gelegt
+reichen	[1]	genügen, in ausreichender Menge vorhanden sein
+reichen	[2]	jemandem etwas geben oder hinhalten
+reichen	[5]	-
 reihen/3	[1]	Jägersprache, von mehreren Erpeln: einer Ente folgen
 Reis/1	Süssgräser	Süßgräser
 reiten	[1]	sich auf dem Rücken eines Reittieres (besonders eines Pferdes) befinden und sich mit dessen Hilfe fortbewegen
@@ -511,6 +562,7 @@ Ronde	Kontrollgang, in der	Kontrollgang, bei dem
 Ross	[4]	-
 rot	mahagony	mahagoni
 rot	[4]	-
+rot/Adjektiv	[1]	von der Farbe frischen Blutes
 Rotte	[1]	-
 Rotte	[3]	kleiner Verband: zwei gemeinsam eingesetzte Flugzeuge oder Schiffe; früher mehrere hintereinanderstehende Soldaten
 Rückgabe	[2]	Geldbetrag, Datensatz, Ware oder sonstige Sache, die zurückgegeben wird
@@ -524,6 +576,7 @@ Sambar/2	[2]	in Indien verbreitetes Eintopfgericht
 Sappe	Militär gegen	Militär: gegen
 Sauce	[1]	flüssig bis sämig gebundene, würzende Brühe; auch Soße geschrieben
 sauer	[1]	mit dem Geschmack von Zitronen, Essig oder unreifem Obst
+schal	=	Adjektiv
 Schauer/1	[1]	Regenschauer, Schneeschauer: kurzer, heftiger Niederschlag
 Schenk	inne hatte	innehatte
 Schere	anderer dünner Materialien	anderen dünnen Materialien
@@ -590,7 +643,10 @@ Stutz	schweizerisch Franken	schweizerisch: Franken
 Stutz	schweizerisch Geld	schweizerisch: Geld
 Stutz	schweizerisch steiler	schweizerisch: steiler
 Suada	[1]	langatmige Rede, Redeschwall
+sudeln	[1]	-
 Tag/2	als so genannten	als so genannter
+tagen	[1]	eine Versammlung abhalten, sich beratschlagen
+tagen	[2]	gehoben: Tag werden
 Tagung	(meist eintägiges) Treffen	Treffen
 Talje	ein aus	eine aus
 Taufe	zu Aufnahme	zur Aufnahme
@@ -599,8 +655,13 @@ Team	[2]	-
 Teelöffel	Mengenangabe, von	Mengenangabe von
 Terz/2	zum Ochse	zum Ochsen
 Teufe	von der der	von der
+Therme	[1]	Bad mit warmem Wasser aus einer Thermalquelle
+Therme	[3]	historisch: eine öffentliche römische Badeanlage
 tippen	es kurz	etwas kurz
 Tisch	mittigen Standfuß	mittigem Standfuß
+toll/Adjektiv	[1]	umgangssprachlich: großartig, sehr gut
+toll/Adjektiv	[2]	veraltet, regional: verrückt, einfältig
+toll/Adjektiv	[3]	an Tollwut erkrankt, tollwütig
 tonen	Farbe ersetzt	Farbe ersetzen
 Tops	[1]	beim Darts: das Doppelfeld der 20
 Tor/1	markierten Durchgang	markierter Durchgang
@@ -630,6 +691,8 @@ vertagen	[1a]	-
 vertagen	[1b]	-
 vier	„vier Jahre (alt)“	vier Jahre alt
 visavis/Adverb	[1]	gegenüber
+Vita	[1]	persönlicher Lebenslauf
+Vita	[2]	fachsprachlich: Lebensbeschreibung Heiliger und antiker oder mittelalterlicher Persönlichkeiten
 Vokabular	[1]	Wortschatz: die Wörter, die jemand benutzt oder die zu einem Fachgebiet gehören
 Wachs	[1]	weicher, leicht schmelzender Stoff, aus dem Bienen ihre Waben bauen und aus dem man Kerzen macht
 wachsen/1	Wachsens¹	Wachsens
@@ -644,6 +707,7 @@ wehe	Schlimmen, Unheilvollen	Schlimmem, Unheilvollem
 Wehe/1	[1]	-
 Wehe/1	[2]	-
 weiß	[3]	von Menschen: mit heller Haut
+weiß/Adjektiv	[1]	von der Farbe frisch gefallenen Schnees; die hellste aller Farben
 Weise/1	abläuft besondere Methode	abläuft; besondere Methode
 weisen	(jemandem etwas | sich) zeigen	jemandem etwas zeigen; sich zeigen
 werben	[3]	jemanden für sich zu gewinnen suchen, besonders als Partner
@@ -651,6 +715,8 @@ werben	versuchen, jemand zu	versuchen, jemanden zu
 werden/Hilfsverb	zur Futurbildung	-
 werden/Hilfsverb	[3]	als Hilfsverb: bildet das Futur (es wird regnen) und das Passiv (es wurde gebaut)
 werden/Hilfsverb	einer Änderung unterlaufen	einer Änderung unterliegen
+wert	[1]	einen gewissen Wert habend, materiell oder auch im übertragenen Sinne
+wert	[2]	veraltet: hochgeschätzt
 West/1	[3]	-
 wetten	dass ma auf	dass man auf
 Yoga	mentaler und körperlichen	mentaler und körperlicher

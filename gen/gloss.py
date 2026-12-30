@@ -32,7 +32,8 @@
 # - gen/gloss-fix.txt: WORT<TAB>text replaces the word's meanings by the text (under its first
 #   entry's Grundform), WORT<TAB>- removes the word's explanation (null), WORT<TAB>= takes the word's
 #   line of gloss-more.txt although Wiktionary explains it, WORT<TAB>^Grundform puts that base form's
-#   entry first, WORT<TAB>~Grundform leaves its entry out (Grundform/Wortart or Grundform/2, the word's second of that name: only that one)
+#   entry first (^Grundform ^Grundform2: in this order), WORT<TAB>~Grundform leaves its entry out (Grundform/Wortart or
+#   Grundform/2, the word's second of that name: only that one)
 # - gen/gloss-typos.txt: slips in Wiktionary's own texts, by base form (class Index, mend())
 # - a Kopfnuss's rare word that Wiktionary lacks: German Wikipedia's lead sentence (wiki()), read
 #   offline from a Kiwix ZIM file by libzim, as [Titel, "Substantiv", [sentence], "Wikipedia"]
@@ -222,6 +223,9 @@ def mend(entries, rows):
 		def off(why): sys.exit(f"gloss-typos.txt: {entries[0]['word']}: {old!r}: {why}")
 		es = real if not which else real[int(which) - 1:int(which)] if which.isdigit() else [e for e in real if e.get('pos_title') == which]
 		ss = [(e, s) for e in es for s in e['senses'] if not form_of(s)]
+		if old == '=':      # the kind of word (schal, an adverb in the dump)
+			if len(es) != 1: off(f'{len(es)} entries, not one')
+			es[0]['pos_title'] = new; continue
 		n = NUMBER.fullmatch(old)
 		if n:
 			hit = [(e, s) for e, s in ss if (s.get('sense_index') or '').strip() == n[1]]
@@ -324,7 +328,7 @@ def explain(entries, lemmas):
 
 def fixes(path):
 	"""gloss-fix.txt: {WORT: text, [Grundform, Wortart, text], None, '=' (its line of gloss-more.txt) or
-	'^Grundform' or '~Grundform' (that entry first, or left out)}"""
+	'^Grundform' or '~Grundform' (that entry first, or left out; several with a space between)}"""
 	res = {}
 	if not os.path.exists(path): return res
 	with open(path, encoding='utf-8') as f:
@@ -530,18 +534,19 @@ def apply_fixes(res, fx, data):
 		if w not in res or text == '=': continue
 		if text is None: res[w] = None
 		elif isinstance(text, str) and text[:1] in ('^', '~'):
-			lemma, _, pos = text[1:].partition('/')
-			nth = int(pos) if pos.isdigit() else 0
-			it = lambda r: r[0] == lemma and (nth or pos in ('', r[1])) and not r[3:]
-			top = [r for r in res[w] or [] if it(r)][nth and nth - 1:nth or None]
-			if text[0] == '~':
-				if not top or len(top) == len(res[w]): sys.exit(f'gloss-fix.txt: {w}: {text[1:]} is not one of its entries')
-				res[w] = [r for r in res[w] if r not in top]; continue
-			if not top and not nth:
-				ix = ix or Index(os.path.join(data, DUMP))
-				top = [r for r in explain(ix.entries(key(lemma), lemma), {})[0] or [] if it(r)]
-			if not top: sys.exit(f'gloss-fix.txt: {w}: nothing found under {text[1:]}')
-			res[w] = (top + [r for r in res[w] or [] if r not in top])[:MAX_ENTRIES]
+			for one in reversed(text.split(' ')):      # '^weiß ^wissen': weiß first, then wissen
+				lemma, _, pos = one[1:].partition('/')
+				nth = int(pos) if pos.isdigit() else 0
+				it = lambda r: r[0] == lemma and (nth or pos in ('', r[1])) and not r[3:]
+				top = [r for r in res[w] or [] if it(r)][nth and nth - 1:nth or None]
+				if one[0] == '~':
+					if not top or len(top) == len(res[w]): sys.exit(f'gloss-fix.txt: {w}: {one[1:]} is not one of its entries')
+					res[w] = [r for r in res[w] if r not in top]; continue
+				if not top and not nth:
+					ix = ix or Index(os.path.join(data, DUMP))
+					top = [r for r in explain(ix.entries(key(lemma), lemma), {})[0] or [] if it(r)]
+				if not top: sys.exit(f'gloss-fix.txt: {w}: nothing found under {one[1:]}')
+				res[w] = (top + [r for r in res[w] or [] if r not in top])[:MAX_ENTRIES]
 		elif isinstance(text, list): res[w] = [[text[0], text[1], [text[2]]]]
 		else:
 			first = res[w][0] if res[w] else [w.capitalize(), '', []]
