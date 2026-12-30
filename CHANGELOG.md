@@ -7,6 +7,8 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.22 - 2026-12-30
+
 - A word's explanation gives the meaning you know first: a plural its noun before a rare verb of the
   same letters, and a word's first meaning also where the dictionary marks it as derogatory.
 - All explanations read once more: slips of the dictionary corrected, missing meanings written in, crude
