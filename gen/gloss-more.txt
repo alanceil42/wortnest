@@ -11,6 +11,8 @@ AAMS	Aam	Substantiv	andere Schreibung von Ahm, veraltet für Ohm: altes Hohlmaß
 AAST	=Wiktionary:aasen
 ABHAT	abhaben	Verb	umgangssprachlich: einen Teil von etwas bekommen; auch: den Hut oder die Brille abgenommen haben	https://www.duden.de/rechtschreibung/abhaben
 ABLAG	abliegen	Verb	entfernt liegen; süddeutsch, österreichisch auch: durch Lagern mürbe werden, etwa Fleisch	https://www.duden.de/rechtschreibung/abliegen
+ABLATZE	=ABLATZEN
+ABLATZEN	ablatzen	Verb	umgangssprachlich: bezahlen, Geld hergeben	OpenThesaurus:ablatzen
 ABSTECHE	=ABSTECHEN
 ABSTECHEN	abstechen	Verb	Wein umfüllen, abziehen; ein Tier durch einen Stich töten; auch: sich deutlich abheben	https://www.dwds.de/wb/abstechen
 ABTRIFTE	=Wiktionary:Abtrift
@@ -19,8 +21,11 @@ ADRIG	adrig	Adjektiv	von Adern durchzogen, aderig	https://www.dwds.de/wb/adrig
 AFFAIRE	=Wiktionary:Affäre
 AHME	=Wiktionary:ahmen
 AHMST	=Wiktionary:ahmen
+AHMT	=Wiktionary:ahmen/Verb
 AIDE	Aide	Substantiv	Synonyme: Küchengehilfe (schweizerisch); beim Whist und Bridge: der Mitspieler	OpenThesaurus:Aide
+AKUTEST	=Wiktionary:akut/Adjektiv
 ALLEZ	allez	Interjektion	los!, vorwärts!	https://www.dwds.de/wb/allez
+ALMER	Almer	Substantiv	österreichisch: Almhirt, Senn	https://www.dwds.de/wb/Almer
 ALOGISCH	alogisch	Adjektiv	Synonyme: unlogisch, nicht einleuchtend (gehoben)	OpenThesaurus:alogisch
 ALPEN	alpen	Verb	Vieh auf der Alm halten; auf der Alm weiden	https://www.dwds.de/wb/alpen
 ALPEND	=ALPEN
@@ -28,6 +33,7 @@ ALPENDE	=ALPEN
 ALPENDEN	=ALPEN
 ALPET	=ALPEN
 ALPS	=Wiktionary:Alp
+ALTARM	Altarm	Substantiv	vom Fluss abgeschnittener Arm, Altwasser	Wiktionary:Altwasser
 ALTERE	altern	Verb	älter werden	https://www.dwds.de/wb/altern
 ALTRE	=ALTERE
 ALUS	=Wiktionary:Alu
@@ -46,36 +52,50 @@ ANTI	anti	Adjektiv	dagegen eingestellt	https://www.dwds.de/wb/anti
 ANZEIGENS	=Wiktionary:anzeigen
 APERET	=Wiktionary:apern
 APERO	=Wiktionary:Apéro
+APPEL	Appel	Substantiv	landschaftlich: Apfel, etwa in „für einen Appel und ein Ei“: sehr billig	-
 APPORT	Apport	Substantiv	Befehl an einen Hund, etwas herbeizubringen; Wirtschaft: Sacheinlage in eine Aktiengesellschaft	Wikipedia:Apport
 APREM	=Wiktionary:aper
 APREN	=Wiktionary:aper
 APRES	=Wiktionary:aper
 APRET	=Wiktionary:apern
 ARALIE	=Wikipedia:Aralia (Gattung)
+ARDEBIL	Ardebil	Substantiv	handgeknüpfter Teppich aus der Gegend von Ardabil im Iran	https://www.dwds.de/wb/Ardebil
 ARETE	=Wikipedia:Arete
+ARGUS	Argus	Substantiv	scharfer Wächter, nach dem hundertäugigen Riesen der griechischen Sage	https://www.dwds.de/wb/Argus
+ARITÄT	Arität	Substantiv	Mathematik, Logik: Stelligkeit, Anzahl der Argumente einer Verknüpfung	Wikipedia:Stelligkeit
 AROM	Arom	Substantiv	gehoben: Aroma, Duft	https://www.dwds.de/wb/Arom
 AROME	=AROM
 ARTENS	=Wiktionary:arten
 ASSET	Asset	Substantiv	Synonyme: Zusatzposten, Extra; in der Wirtschaft: Vermögenswert	OpenThesaurus:Asset
 ASSIST	=Wikipedia:Assist
 ASTI	Asti	Substantiv	Schaumwein aus der Gegend um die italienische Stadt Asti	https://www.dwds.de/wb/Asti
+ASTIS	Asti	Substantiv	italienischer Wein, meist Schaumwein, aus der Gegend von Asti	https://www.dwds.de/wb/Asti
 ATZEL	Atzel	Substantiv	landschaftlich: Elster	Wiktionary:Elster
+AUFLAG	aufliegen	Verb	auf etwas liegen; zur Ansicht ausliegen	-
 AURAL	aural	Adjektiv	Synonyme: das Ohr betreffend, aurikular (Fachwort)	OpenThesaurus:aural
 BANSEN	bansen	Verb	Getreide oder Holz aufschichten, besonders in der Scheune	https://www.dwds.de/wb/bansen
 BANST	=BANSEN
+BANUS	=Wiktionary:Ban/Substantiv
+BARISCH	barisch	Adjektiv	Meteorologie: den Luftdruck betreffend	https://www.dwds.de/wb/barisch
 BARN	Barn	Substantiv	süddeutsch, österreichisch: Futtertrog, Krippe; Kernphysik: Maßeinheit für Wirkungsquerschnitte	https://www.duden.de/rechtschreibung/Barn_Futtertrog
 BARNE	=BARN
 BARNEN	=BARN
+BARNS	=BARN
+BARONIE	Baronie	Substantiv	Besitz eines Barons; Freiherrnwürde	https://www.dwds.de/wb/Baronie
 BARRST	barren	Verb	Reitsport: einem Springpferd mit einer Stange an die Beine schlagen, damit es höher springt	https://www.duden.de/rechtschreibung/barren
+BASSI	Basso	Substantiv	Musik: Bass	-
 BASTARDIN	Bastard	Substantiv	weibliche Form von Bastard: uneheliches Kind, besonders einer Person von hohem Stand	Wiktionary:Bastard
 BAUZ	bauz	Interjektion	Ausruf, wenn etwas hinfällt	https://www.dwds.de/wb/bauz
 BEBUNG	=Wikipedia:Bebung
 BEGEB	=Wiktionary:begeben
 BEIGENS	=Wiktionary:beigen
+BEINAH	=Wiktionary:beinahe/Adverb
 BEIT	=Wiktionary:beiten
+BELES	=BELS
 BELOGNE	=Wiktionary:belügen/Verb
 BELOGNER	=Wiktionary:belügen/Verb
 BELOGNES	=Wiktionary:belügen/Verb
+BELS	Bel	Substantiv	Maßeinheit für Verhältnisse, etwa bei der Lautstärke; ein Zehntel davon ist das Dezibel	https://www.dwds.de/wb/Bel
 BENEFIZ	=Wikipedia:Wohltätigkeit
 BENNE	=BENNEN
 BENNEN	Benne	Substantiv	schweizerisch, mundartlich: Schubkarre	https://www.duden.de/rechtschreibung/Benne
@@ -88,14 +108,21 @@ BETAU	=Wiktionary:betauen
 BETING	Beting	Substantiv	Schiffbau: Balken oder Poller an Deck, an dem Taue oder die Ankerkette festgemacht werden	Wikipedia:Beting
 BETTENS	=Wiktionary:betten
 BEULIG	beulig	Adjektiv	voller Beulen	https://www.dwds.de/wb/beulig
+BIBELN	=Wiktionary:Bibel
 BIDON	Bidon	Substantiv	Trinkflasche am Rennrad; Kanister	https://www.dwds.de/wb/Bidon
 BIEDRE	=Wiktionary:bieder
 BIEDRES	=Wiktionary:bieder
 BINAR	binar	Adjektiv	fachsprachlich, selten: binär, aus genau zwei Teilen bestehend	https://www.duden.de/rechtschreibung/binar
+BINDI	Bindi	Substantiv	Punkt zwischen den Augenbrauen, den vor allem Frauen in Indien tragen	Wikipedia:Bindi
+BINDIG	bindig	Adjektiv	vom Boden: zusammenhaltend, schwer, wie Lehm oder Ton	https://www.dwds.de/wb/bindig
+BINDIGE	=BINDIG
+BIRR	Birr	Substantiv	Währung von Äthiopien	Wikipedia:Birr
+BIRRS	=BIRR
 BISTEN	bisten	Verb	Jägersprache, vom Haselhuhn: rufen, locken	-
 BLAK	=Wiktionary:blaken
 BLEND	=Wiktionary:blenden
 BLEUE	=Wiktionary:bleu
+BLEUS	Bleu	Substantiv	blassblaue Farbe	https://www.dwds.de/wb/Bleu
 BLOCKER	Blocker	Substantiv	Bohnerbesen, schweres Gerät zum Polieren des Bodens	Wikipedia:Blocker
 BOLI	Bolus	Substantiv	große, weiche Pille, vor allem für Tiere; auch: auf einmal gegebene Dosis eines Medikaments	https://www.duden.de/rechtschreibung/Bolus
 BOND	Bond	Substantiv	Synonyme: Anleihe, Schuldverschreibung, festverzinsliches Wertpapier	OpenThesaurus:Bond
@@ -103,19 +130,26 @@ BORAN	Boran	Substantiv	Chemie: Verbindung aus Bor und Wasserstoff	Wikipedia:Bora
 BORANE	=Wikipedia:Borane
 BORAT	Borat	Substantiv	Salz oder Ester der Borsäure	Wikipedia:Borat
 BORATS	=BORAT
+BOTEL	Botel	Substantiv	als Hotel ausgebautes, fest liegendes Schiff	https://www.dwds.de/wb/Botel
 BOTT	Bott	Substantiv	schweizerisch: Versammlung eines Vereins	Wikipedia:Bott
 BOTTE	=BOTT
+BOTTES	Bott	Substantiv	schweizerisch: Mitgliederversammlung	https://www.dwds.de/wb/Bott
 BOTTS	=BOTT
 BOULES	=Wiktionary:Boule
 BOWL	Bowl	Substantiv	Gericht aus verschiedenen Zutaten, in einer Schüssel angerichtet; englisch: Schüssel	https://www.duden.de/rechtschreibung/Bowl
 BOWLERIN	Bowlerin	Substantiv	Frau, die Bowling spielt	https://www.duden.de/rechtschreibung/Bowlerin
 BRAM	=Wikipedia:Bram
+BRAMSIG	bramsig	Adjektiv	norddeutsch: derb, protzig, prahlerisch	https://www.dwds.de/wb/bramsig
 BREIN	Brein	Substantiv	österreichisch: Hirse	Wikipedia:Brein
 BRENT	Brent	Substantiv	Sorte Rohöl aus der Nordsee	https://www.duden.de/rechtschreibung/Brent
 BRENTE	Brente	Substantiv	schweizerisch, früher: Bütte zum Tragen	https://www.duden.de/rechtschreibung/Brente
 BRETON	Breton	Substantiv	Hut mit rundum hochgeschlagener Krempe	https://www.dwds.de/wb/Breton
 BREVET	Brevet	Substantiv	schweizerisch: Urkunde oder Prüfungszeugnis; auch: Fahrradmarathon mit festen Regeln	Wikipedia:Brevet
 BRIDE	Bride	Substantiv	schweizerisch: Schlauchschelle, ein Ring, der einen Schlauch festklemmt	Wiktionary:Schlauchschelle
+BRÄU	Bräu	Substantiv	süddeutsch, österreichisch: Bier; Brauerei; Gasthaus einer Brauerei	https://www.dwds.de/wb/Br%C3%A4u
+BRÜDEN	Brüden	Substantiv	Technik: Wasserdampf, der beim Trocknen oder Eindampfen entweicht	https://www.dwds.de/wb/Br%C3%BCden
+BRÜTER	Brüter	Substantiv	brütender Vogel; Kernreaktor, der mehr spaltbares Material erzeugt als verbraucht	https://www.dwds.de/wb/Br%C3%BCter
+BRÜTERN	=BRÜTER
 BUCHEL	Buchel	Substantiv	Synonyme: Buchecker, Frucht der Buche	OpenThesaurus:Buchel
 BULT	Bult	Substantiv	norddeutsch: kleine, bewachsene Erhebung im Moor	Wiktionary:Bülte
 BUMMELNS	=Wiktionary:bummeln
@@ -127,30 +161,42 @@ CAR	Car	Substantiv	schweizerisch: Reisebus	https://www.dwds.de/wb/Car
 CARS	=CAR
 CASTER	=CASTERN
 CASTERN	Caster	Substantiv	Film und Fernsehen: jemand, der die Rollen besetzt	https://www.duden.de/rechtschreibung/Caster
+CHAI	Chai	Substantiv	indischer Tee mit Milch und Gewürzen	https://www.dwds.de/wb/Chai
+CHAMP	Champ	Substantiv	umgangssprachlich: Meister in einer Sportart, Champion	https://www.dwds.de/wb/Champ
 CHARIS	Charis	Substantiv	bildungssprachlich: Anmut; auch: eine der drei griechischen Göttinnen der Anmut	https://www.duden.de/rechtschreibung/Charis
 CHELAT	Chelat	Substantiv	Chemie: Komplexverbindung, die ein Metallion wie mit einer Schere umfasst	Wikipedia:Chelat
 CHELATE	=Wikipedia:Chelatkomplexe
 CHELATS	=CHELAT
+CHLORAT	Chlorat	Substantiv	Chemie: Salz der Chlorsäure	https://www.dwds.de/wb/Chlorat
 CLERK	Clerk	Substantiv	kaufmännischer Angestellter in englischsprachigen Ländern	https://www.dwds.de/wb/Clerk
+CORE	Core	Substantiv	innerer Teil eines Kernreaktors, in dem die Kernreaktion abläuft	https://www.dwds.de/wb/Core
 CORNI	=CORNO
 CORNO	Corno	Substantiv	Musik: Horn; Mehrzahl: Corni	https://www.duden.de/rechtschreibung/Corno
+DAIKON	Daikon	Substantiv	großer, weißer japanischer Rettich	Wikipedia:Winterrettich
 DAILY	Daily	Substantiv	kurz für Daily Soap: Fernsehserie, die an jedem Werktag läuft	https://www.dwds.de/wb/Daily%20Soap
 DAILYS	=DAILY
 DALBE	Dalbe	Substantiv	Synonyme: Dalben, Duckdalben; in den Hafengrund gerammte Pfähle zum Festmachen von Schiffen	OpenThesaurus:Dalbe
 DARK	Dark	Substantiv	norddeutsch: fester Moorgrund, torfige Schicht; auch: Darg	https://www.duden.de/rechtschreibung/Darg
 DARKE	Dark	Substantiv	norddeutsch: fester Moorgrund, torfige Schicht; auch: Darg	https://www.duden.de/rechtschreibung/Darg
+DARKEN	=DARK
 DAUE	=Wiktionary:dauen
 DEBUGG	=DEBUGGEN
 DEBUGGEN	debuggen	Verb	Informatik: Fehler in einem Programm suchen und beheben	https://www.dwds.de/wb/debuggen
+DEKANAT	Dekanat	Substantiv	Amt, Amtszeit oder Büro eines Dekans; Kirchenbezirk	https://www.dwds.de/wb/Dekanat
+DEKANATS	=DEKANAT
+DEKAR	Dekar	Substantiv	Flächenmaß: zehn Ar	Wikipedia:Ar (Einheit)
 DEKO	=Wiktionary:Dekoration
 DELISCH	delisch	Adjektiv	die griechische Insel Delos betreffend, etwa im Delischen Problem, der Würfelverdoppelung	Wikipedia:Delisch
 DERER	derer	Pronomen	von denen, etwa in „das Schicksal derer, die blieben“	https://www.dwds.de/wb/derer
 DERMA	Derma	Substantiv	Medizin: die Haut	https://www.dwds.de/wb/Derma
+DEZI	Dezi	Substantiv	schweizerisch: Zehntelliter, Deziliter	https://www.dwds.de/wb/Dezi
 DIELENS	=Wiktionary:dielen
 DIGEN	digen	Adjektiv	Biologie: durch Verschmelzen zweier Geschlechtszellen entstanden	https://www.dwds.de/wb/digen
 DIME	Dime	Substantiv	Münze zu 10 Cent in den USA und Kanada	Wikipedia:Dime
 DIMES	=DIME
 DINK	Dink	Substantiv	jemand in einem kinderlosen Paar mit zwei Einkommen (englisch: double income, no kids)	Wikipedia:Dink
+DIPPEL	Dippel	Substantiv	österreichisch: Beule	https://www.dwds.de/wb/Dippel
+DIPPELS	=DIPPEL
 DISPO	=Wiktionary:Dispositionskredit
 DOBEL	=Wiktionary:Tobel
 DOGGER	Dogger	Substantiv	Geologie: mittlerer Abschnitt des Jura	Wikipedia:Dogger
@@ -158,18 +204,30 @@ DOHNE	=Wikipedia:Dohne
 DOLCE	dolce	Adverb	Synonyme: sanft, süß; eine Vortragsangabe in der Musik	OpenThesaurus:dolce
 DOMA	Doma	Substantiv	Kristallkunde: dachähnliche Form aus zwei Flächen	Wikipedia:Doma
 DOMRA	=Wikipedia:Domra
+DONARIT	Donarit	Substantiv	ein Sprengstoff, nach dem Gott Donar benannt	https://www.dwds.de/wb/Donarit
+DONG	Dong	Substantiv	Währung von Vietnam	https://www.dwds.de/wb/Dong
 DONOR	Donor	Substantiv	Chemie, Physik: Donator, Atom oder Molekül, das Elektronen abgibt	Wiktionary:Donator
+DORANT	Dorant	Substantiv	Pflanze, die im Volksglauben Hexen und böse Geister abwehrt	https://www.dwds.de/wb/Dorant
 DOS	Dos	Substantiv	Recht, veraltet: Mitgift; Mehrzahl: Dotes	https://www.dwds.de/wb/Dos
 DOTES	=DOS
 DRAGEUR	Drageur	Substantiv	jemand, der Dragees herstellt	https://www.dwds.de/wb/Drageur
 DRAIN	Drain	Substantiv	Elektronik: Ausgangskontakt des Feldeffekttransistors; Medizin: Röhrchen, das Flüssigkeit aus einer Wunde ableitet	Wikipedia:Drain
 DRANK	Drank	Substantiv	norddeutsch: Küchenabfälle als Schweinefutter	https://www.dwds.de/wb/Drank
+DRUD	=Wiktionary:Drude/Substantiv
 DRUMMER	Drummer	Substantiv	Synonyme: Schlagzeuger	OpenThesaurus:Drummer
+DRÄN	Drän	Substantiv	Rohr oder Graben zum Entwässern des Bodens; Medizin: Röhrchen, das Wundflüssigkeit ableitet	https://www.dwds.de/wb/Dr%C3%A4n
+DRÄNE	=DRÄN
+DRÄNEN	dränen	Verb	den Boden durch Gräben oder Rohre entwässern; Wundflüssigkeit ableiten	https://www.duden.de/rechtschreibung/drainen
+DRÄNET	=DRÄNEN
+DRÄNT	=DRÄNEN
+DRÄNTE	=DRÄNEN
+DRÄNTEN	=DRÄNEN
 DUC	Duc	Substantiv	Herzog in Frankreich	https://www.dwds.de/wb/Duc
 DUCS	=DUC
 DUKAT	=Wiktionary:Dukaten
 DUKE	Duke	Substantiv	Synonyme: Herzog (in England)	OpenThesaurus:Duke
 DULT	=Wikipedia:Dult
+DUPS	Dups	Substantiv	landschaftlich: Gesäß	https://www.dwds.de/wb/Dups
 DUSELEI	Duselei	Substantiv	Gedankenlosigkeit, Träumerei	https://www.dwds.de/wb/Duselei
 DUSELIG	=DUSLIG
 DUSLIG	duslig	Adjektiv	benommen, schläfrig	https://www.dwds.de/wb/duslig
@@ -181,16 +239,22 @@ ECKENDE	=ECKEN
 EDELST	=Wiktionary:edel
 EGLI	Egli	Substantiv	Synonyme: Flussbarsch, Kretzer (schweizerisch)	OpenThesaurus:Egli
 EGLIS	=EGLI
+EHELOS	ehelos	Adjektiv	nicht verheiratet	https://www.dwds.de/wb/ehelos
+EHEST	ehest	Adverb	österreichisch: so bald wie möglich	https://www.dwds.de/wb/ehest
 EICHER	Eicher	Substantiv	Beamter, der Maße und Gewichte eicht	https://www.dwds.de/wb/Eicher
 EICHNE	=Wiktionary:eichen/Adjektiv
 EICHNER	=Wiktionary:eichen/Adjektiv
 EIERKORB	Eierkorb	Substantiv	Korb für Eier	https://www.dwds.de/wb/Eierkorb
+EIHAUT	Eihaut	Substantiv	Hülle, die das Ei oder den Embryo umgibt	https://www.dwds.de/wb/Eihaut
 EINRUF	Einruf	Substantiv	Zwischenruf; Theater: Aufruf an einen Schauspieler, auf die Bühne zu kommen	https://www.duden.de/rechtschreibung/Einruf
 EINUNG	=Wikipedia:Einung
 EIZES	=Wiktionary:Ezzes
 EKART	=Wikipedia:Ekart
+EKARTS	Ekart	Substantiv	Börse: Unterschied zwischen zwei Kursen	https://www.dwds.de/wb/Ekart
+EKTOP	ektop	Adjektiv	Medizin: am falschen Ort gelegen	OpenThesaurus:ektop
 ELAST	=Wikipedia:Elastomere
 ELASTE	Elaste	Substantiv	Synonyme: Elastomer, ein gummiartiger Kunststoff	OpenThesaurus:Elaste
+ELASTEN	Elast	Substantiv	Kunststoff, der elastisch ist wie Gummi	https://www.dwds.de/wb/Elast
 ELEMI	=Wikipedia:Elemi
 ELEN	Elen	Substantiv	anderes Wort für Elch	Wiktionary:Elch
 ELENS	=ELEN
@@ -198,9 +262,13 @@ ELKO	Elko	Substantiv	Synonyme: Elektrolytkondensator	OpenThesaurus:Elko
 ELLER	Eller	Substantiv	Synonyme: Erle (norddeutsch); umgangssprachlich auch: Holunder	OpenThesaurus:Eller
 ELLERN	=ELLER
 ELLOK	=Wikipedia:Elektrolokomotive
+EMESIS	Emesis	Substantiv	Medizin: Erbrechen	https://www.dwds.de/wb/Emesis
 ENGRAMM	=Wikipedia:Engramm
 ENTASE	Entase	Substantiv	Architektur: leichte Schwellung des Säulenschafts	https://www.dwds.de/wb/Entase
+EPITOP	Epitop	Substantiv	Medizin: Stelle eines Antigens, an die sich ein Antikörper bindet	Wikipedia:Epitop
+EPODE	Epode	Substantiv	antike Gedichtform, in der auf einen längeren ein kürzerer Vers folgt	https://www.dwds.de/wb/Epode
 EPPICH	Eppich	Substantiv	Synonyme: Sellerie (landschaftlich); auch: Efeu	OpenThesaurus:Eppich
+EPPICHE	Eppich	Substantiv	landschaftlich: Efeu; auch: Sellerie	https://www.dwds.de/wb/Eppich
 ERBEIGEN	erbeigen	Adjektiv	durch Erbschaft zu eigen	https://www.dwds.de/wb/erbeigen
 ERGEB	=Wiktionary:ergeben/Verb
 ERLOGENE	=Wiktionary:erlügen/Verb
@@ -219,12 +287,17 @@ EUEREN	=Wiktionary:euer/Possessivpronomen
 EUERM	=Wiktionary:euer/Possessivpronomen
 EUERN	=Wiktionary:euer/Possessivpronomen
 EUREN	=Wiktionary:euer/Possessivpronomen
+EXIT	Exit	Substantiv	Ausgang; Ausstieg	https://www.dwds.de/wb/Exit
 EXPAT	=Wiktionary:Expatriate
+EXPATS	Expat	Substantiv	jemand, der auf Zeit im Ausland lebt und arbeitet, oft für seine Firma	https://www.dwds.de/wb/Expat
 FADO	=Wikipedia:Fado
 FAIL	Fail	Substantiv	englisch: das Scheitern, die Panne	Wikipedia:Fail
 FAKTUR	Faktur	Substantiv	Synonyme: Rechnung (veraltet)	OpenThesaurus:Faktur
+FALZER	Falzer	Substantiv	jemand, der beruflich Papierbogen faltet	https://www.dwds.de/wb/Falzer
+FALZERN	=FALZER
 FARBEI	=Wikipedia:Farbbeutel
 FARIN	Farin	Substantiv	Synonyme: Farinzucker, brauner Zucker	OpenThesaurus:Farin
+FAVI	Favus	Substantiv	Medizin: eine Pilzkrankheit der Haut, Erbgrind; auch: Wabe im Bienenstock	https://www.dwds.de/wb/Favus
 FECHT	=Wiktionary:fechten/Verb
 FEET	Foot	Substantiv	englisches und amerikanisches Längenmaß, 30,48 Zentimeter; Mehrzahl: Feet	https://www.duden.de/rechtschreibung/Foot
 FEGENS	=Wiktionary:fegen
@@ -232,22 +305,32 @@ FEHN	=Wiktionary:Fenn
 FEISS	feiß	Adjektiv	süddeutsch, schweizerisch: fett, dick	Wiktionary:dick
 FEITEL	Feitel	Substantiv	süddeutsch, österreichisch: einfaches Taschenmesser	https://www.dwds.de/wb/Feitel
 FELG	felgen	Verb	ein Rad mit einer Felge versehen; landschaftlich: den Boden auflockern, umpflügen	https://www.duden.de/rechtschreibung/felgen_Boden_lockern
+FENEK	=Wiktionary:Fennek
 FICHE	Fiche	Substantiv	Spielmarke; schweizerisch: Karteikarte	Wikipedia:Fiche
 FICHEN	=FICHE
 FIKA	Fika	Substantiv	in Schweden: gemeinsame Kaffeepause, oft mit Gebäck	Wikipedia:Fika
 FILE	File	Substantiv	Synonyme: Datei	OpenThesaurus:File
 FILES	=FILE
+FIPSE	Fips	Substantiv	landschaftlich: kleiner, unscheinbarer Mensch	https://www.dwds.de/wb/Fips
 FIPSEN	fipsen	Verb	umgangssprachlich: mit Daumen und Mittelfinger schnippen	https://www.dwds.de/wb/fipsen
 FIPST	=FIPSEN
+FISTLE	fisteln	Verb	mit hoher Kopfstimme sprechen oder singen	https://www.dwds.de/wb/fisteln
 FLACK	=FLACKEN
 FLACKEN	flacken	Verb	süddeutsch: faul daliegen; selten auch: flackern	https://www.dwds.de/wb/flacken
+FLAKE	Flake	Substantiv	norddeutsch: Flechtwerk, geflochtene Schutzwand; Netz	https://www.duden.de/rechtschreibung/Flake
 FLAUS	Flaus	Substantiv	dicker, weicher Wollstoff, Flausch	https://www.dwds.de/wb/Flaus
+FLAUSCH	Flausch	Substantiv	dicker, weicher Wollstoff	https://www.dwds.de/wb/Flausch
+FLAUSCHE	=FLAUSCH
+FLAUST	flauen	Verb	flau werden, schwächer werden, etwa vom Wind	https://www.dwds.de/wb/flauen
 FLEET	=Wikipedia:Fleet
 FLIC	Flic	Substantiv	in Frankreich volkstümlich: Polizist	https://www.duden.de/rechtschreibung/Flic
 FLIP	Flip	Substantiv	Mischgetränk mit Ei; Eiskunstlauf: ein Sprung	Wikipedia:Flip
 FLIPS	Flip	Substantiv	Knabbergebäck aus Maisgrieß, etwa Erdnussflips; auch: ein Mischgetränk mit Ei	Wikipedia:Flip
+FLOM	=FLOMEN
+FLOMEN	Flomen	Substantiv	Bauch- und Nierenfett des Schweins, aus dem Schmalz gemacht wird	https://www.dwds.de/wb/Flomen
 FLUAT	Fluat	Substantiv	Chemie: Salz der Hexafluoridokieselsäure, ein Mittel zum Härten von Stein und Beton	https://www.dwds.de/wb/Fluat
 FLUATE	=FLUAT
+FLUATES	Fluat	Substantiv	Mittel, das Bausteine gegen Verwitterung härtet	https://www.dwds.de/wb/Fluat
 FOHL	=Wiktionary:fohlen/Verb
 FOLIER	=FOLIEREN
 FOLIEREN	folieren	Verb	mit einer Folie unterlegen; die Blätter eines Buchs nummerieren	https://www.dwds.de/wb/folieren
@@ -261,9 +344,11 @@ FRITTEN	fritten	Verb	ein Gemenge erhitzen, bis es zusammenbackt	https://www.dwds
 FRONDE	=Wikipedia:Fronde
 FRONDEN	=FRONDE
 FRÖNER	Fröner	Substantiv	jemand, der Fronarbeit leisten muss	https://www.dwds.de/wb/Fr%C3%B6ner
+FUHRT	=Wiktionary:fahren/Verb
 FUSCH	fuschen	Verb	landschaftlich: pfuschen; auch: hastig tasten, heimlich oder schnell umherlaufen	https://www.duden.de/rechtschreibung/fuschen
 FUSCHE	fuschen	Verb	landschaftlich: pfuschen; auch: hastig tasten, heimlich oder schnell umherlaufen	https://www.duden.de/rechtschreibung/fuschen
 FUSCHER	fuschern	Verb	landschaftlich: pfuschen; auch: hastig tasten, heimlich oder schnell umherlaufen	https://www.duden.de/rechtschreibung/fuschern
+FUSCHLE	fuscheln	Verb	landschaftlich: heimlich oder rasch umherlaufen; pfuschen; täuschen; hastig nach etwas tasten	https://www.duden.de/rechtschreibung/fuscheln
 FUSCHRE	fuschern	Verb	landschaftlich: pfuschen; auch: hastig tasten, heimlich oder schnell umherlaufen	https://www.duden.de/rechtschreibung/fuschern
 GALTE	galt	Adjektiv	von Kühen, süddeutsch, schweizerisch: keine Milch gebend, nicht trächtig	https://www.dwds.de/wb/Galt
 GAME	Game	Substantiv	englisch: Spiel, vor allem Computerspiel; Tennis: Spielgewinn	https://www.dwds.de/wb/Game
@@ -276,27 +361,39 @@ GASIEREN	gasieren	Verb	Textilindustrie: Garn über einer Flamme von Fasern befre
 GAT	Gat	Substantiv	Seemannssprache: Loch, Öffnung; auch: Heck eines Schiffs	https://www.dwds.de/wb/Gat
 GATS	=GAT
 GATT	Gatt	Substantiv	Seemannssprache: Loch, Öffnung; auch: Heck eines Schiffs	https://www.dwds.de/wb/Gatt
+GATTES	=GATT
 GATTS	=GATT
 GAULT	Gault	Substantiv	Geologie, veraltet: ein Abschnitt der Kreidezeit	Wikipedia:Gault
 GAUPE	=Wiktionary:Gaube
+GAUPEN	Gaupe	Substantiv	Dachfenster mit eigenem kleinem Dach	https://www.dwds.de/wb/Gaupe
 GAUZ	=GAUZEN
 GAUZEN	gauzen	Verb	landschaftlich: bellen	https://www.dwds.de/wb/gauzen
+GEBERIN	=Wiktionary:Geber
+GEBLÜTE	Geblüt	Substantiv	gehoben: Abstammung, Geschlecht	https://www.dwds.de/wb/Gebl%C3%BCt
+GEBRAUTE	=Wiktionary:brauen/Verb
+GEBRAUTEN	=Wiktionary:brauen/Verb
 GECKE	=Wiktionary:Geck
 GEGEITE	=Wiktionary:geien
+GEHET	=Wiktionary:gehen/Verb
 GEHOPSE	Gehopse	Substantiv	dauerndes Hopsen	https://www.dwds.de/wb/Gehopse
 GEIGENS	=Wiktionary:geigen
 GEIN	Gein	Substantiv	schwarzbrauner Hauptbestandteil der Ackererde	Wikipedia:Gein
+GEKLÄRTE	=Wiktionary:klären/Verb
 GELENDE	=Wiktionary:gelen
 GELENDEN	=Wiktionary:gelen
 GELENDES	=Wiktionary:gelen
 GELENS	=Wiktionary:gelen
 GELIND	=Wiktionary:gelinde
+GELUMP	Gelump	Substantiv	umgangssprachlich: wertloses Zeug, Plunder	https://www.dwds.de/wb/Gelumpe
 GELZ	=GELZEN
 GELZEN	gelzen	Verb	landschaftlich: ein Schwein kastrieren	https://www.dwds.de/wb/gelzen
+GENESNE	=Wiktionary:genesen/Verb
 GENIST	Genist	Substantiv	Gestrüpp; Nest aus Reisig	https://www.dwds.de/wb/Genist
+GERENNE	Gerenne	Substantiv	dauerndes, lästiges Rennen	https://www.dwds.de/wb/Gerenne
 GESPAN	Gespan	Substantiv	früher in Ungarn: Verwaltungsbeamter, Vorsteher eines Komitats; veraltet auch: Gehilfe	https://www.dwds.de/wb/Gespan
 GESPANE	=GESPAN
 GESUDEL	Gesudel	Substantiv	Synonyme: Gekritzel, Geschmier, Krakelei (umgangssprachlich)	OpenThesaurus:Gesudel
+GESUMM	Gesumm	Substantiv	anhaltendes Summen	https://www.dwds.de/wb/Gesumm
 GIEN	Gien	Substantiv	Seemannssprache: schwerer Flaschenzug	Wiktionary:Flaschenzug
 GIENE	=GIEN
 GIENEN	gienen	Verb	Synonyme: gähnen (umgangssprachlich, süddeutsch)	OpenThesaurus:gienen
@@ -304,9 +401,11 @@ GIENT	=GIENEN
 GIMPE	=Wikipedia:Gimpe
 GIRANT	Girant	Substantiv	jemand, der einen Wechsel oder Scheck durch Vermerk weitergibt	https://www.dwds.de/wb/Girant
 GIRAT	Girat	Substantiv	Bankwesen: jemand, auf den ein Wechsel oder Scheck übertragen wird; weiblich: Giratin	https://www.dwds.de/wb/Girat
+GIRATEN	Girat	Substantiv	Wirtschaft: jemand, auf den ein Wechsel übertragen wird	https://www.dwds.de/wb/Girat
 GIRATIN	=GIRAT
 GIRL	Girl	Substantiv	Synonyme: Mädchen, junge Frau (umgangssprachlich)	OpenThesaurus:Girl
 GISCH	=Wiktionary:gischen
+GLITT	=Wiktionary:gleiten/Verb
 GLORIOS	glorios	Adjektiv	glorreich, ruhmreich	Wiktionary:ruhmreich
 GLORIOSE	=GLORIOS
 GLORIOSER	=GLORIOS
@@ -322,23 +421,31 @@ GOTIN	=Wiktionary:Gote
 GRAIN	Grain	Substantiv	altes, sehr kleines Gewicht für Gold, Silber, Diamanten und Perlen	https://www.duden.de/rechtschreibung/Grain_Gewicht
 GRAPS	=GRAPSEN
 GRAPSEN	grapsen	Verb	landschaftlich: hastig greifen, an sich raffen	https://www.dwds.de/wb/grapsen
+GRAPST	grapsen	Verb	umgangssprachlich: hastig nach etwas greifen	https://www.dwds.de/wb/grapsen
+GRIPSE	=Wiktionary:Grips
 GRUT	Grut	Substantiv	Synonyme: Gruit, Gagel, Porst; Kräuter, mit denen man früher Bier würzte	OpenThesaurus:Grut
 GRUTS	=GRUT
 GUASCH	=Wiktionary:Gouache
 GUNSTEN	=Wiktionary:Gunst
+GUTSEL	Gutsel	Substantiv	landschaftlich: Bonbon	https://www.duden.de/rechtschreibung/Gutsel
 GÄLE	Gäle	Substantiv	Kelte aus Irland oder Schottland	https://www.duden.de/rechtschreibung/Gaele
 GÄLEN	Gäle	Substantiv	Kelte aus Irland oder Schottland	https://www.duden.de/rechtschreibung/Gaele
 HAFTENS	=Wiktionary:haften
 HAGERN	hagern	Verb	hager werden	https://www.dwds.de/wb/hagern
 HAGRE	=Wiktionary:hager
 HAKA	=Wikipedia:Haka
+HAKIM	Hakim	Substantiv	in islamischen Ländern: Arzt; Richter	https://www.dwds.de/wb/Hakim
 HALID	=Wikipedia:Halogenide
 HALIDS	=HALID
 HALIT	=Wikipedia:Halit
+HALLET	=Wiktionary:hallen/Verb
 HALON	Halon	Substantiv	Synonyme: Halogenkohlenwasserstoff, früher ein Löschmittel	OpenThesaurus:Halon
 HALTERE	=Wikipedia:Haltere
 HANSE	=Wikipedia:Hanse
 HANSEL	Hansel	Substantiv	umgangssprachlich: unbedeutender Mensch, etwa in „nur ein paar Hansel“	https://www.dwds.de/wb/Hansel
+HAPER	=Wiktionary:hapern/Verb
+HAPP	happen	Verb	norddeutsch: zubeißen	https://www.duden.de/rechtschreibung/happen
+HAPPE	=HAPP
 HASARD	=Wiktionary:Hasardspiel
 HEDE	Hede	Substantiv	norddeutsch: Werg, Abfall von Flachs oder Hanf	Wiktionary:Werg
 HELAUS	=Wiktionary:helau
@@ -346,9 +453,13 @@ HELF	=Wiktionary:helfen
 HEPAR	Hepar	Substantiv	Medizin, griechisch: die Leber	https://www.dwds.de/wb/Hepar
 HEPP	hepp	Interjektion	Zuruf: hopp!, los!	https://www.duden.de/rechtschreibung/hepp_
 HERBAR	Herbar	Substantiv	Synonyme: Herbarium, Sammlung getrockneter Pflanzen	OpenThesaurus:Herbar
+HERIS	Heris	Substantiv	ein handgeknüpfter Perserteppich	https://www.dwds.de/wb/Heris
+HERME	Herme	Substantiv	Pfeiler mit einem Kopf darauf, ursprünglich dem des Gottes Hermes	https://www.dwds.de/wb/Herme
 HEUERS	=Wiktionary:heuern
+HICK	hick	Interjektion	lautmalend für den Schluckauf	https://www.dwds.de/wb/hick
 HINTUN	hintun	Verb	umgangssprachlich: an eine bestimmte Stelle legen oder stellen	https://www.dwds.de/wb/hintun
 HINTUT	=HINTUN
+HINZ	Hinz	Substantiv	in „Hinz und Kunz“: jedermann	https://www.dwds.de/wb/Hinz
 HOLLE	Holle	Substantiv	Federhaube auf dem Kopf mancher Vögel	https://www.dwds.de/wb/Holle
 HOLLEN	=HOLLE
 HORA	Hora	Substantiv	Kreistanz in Südosteuropa und Israel; auch: Hore, ein Stundengebet	Wikipedia:Hora
@@ -364,9 +475,12 @@ HUNTE	=Wiktionary:Hunt
 HUTTE	Hutte	Substantiv	schweizerisch: Korb, den man auf dem Rücken trägt	https://www.duden.de/rechtschreibung/Hutte
 HÄFENS	Häfen	Substantiv	österreichisch: Topf; umgangssprachlich auch: Gefängnis	https://www.dwds.de/wb/H%C3%A4fen
 HÄRNE	=Wiktionary:hären/Adjektiv
+HÜST	hüst	Interjektion	Zuruf an Zugtiere: nach links!	https://www.dwds.de/wb/h%C3%BCst
+HÜTENS	=Wiktionary:hüten/Verb
 IAMBE	Iambe	Substantiv	Nebenform von Jambe: Versfuß aus einer unbetonten und einer betonten Silbe	https://www.duden.de/rechtschreibung/Iambe
 IDEM	idem		bildungssprachlich: derselbe, dasselbe; in Quellenangaben: derselbe Verfasser	https://www.duden.de/rechtschreibung/idem
 IDUS	Idus	Substantiv	die Iden, im römischen Kalender der 13. oder 15. Tag des Monats	Wikipedia:Idus
+IHLE	Ihle	Substantiv	Hering, der abgelaicht hat	https://www.dwds.de/wb/Ihle
 ILER	Iler	Substantiv	Schabeisen der Kammmacher	Wikipedia:Iler
 ILERN	=ILER
 ILERS	=ILER
@@ -375,16 +489,26 @@ IMAN	Iman	Substantiv	Islam: der Glaube	Wikipedia:Iman
 IMP	Imp	Substantiv	süddeutsch, österreichisch: Biene	https://www.dwds.de/wb/Imp
 IMPS	=IMP
 INAN	inan	Adjektiv	Philosophie: nichtig, leer	https://www.dwds.de/wb/inan
+INANE	inan	Adjektiv	Philosophie: nichtig, leer	https://www.dwds.de/wb/inan
+INANER	=INANE
+INANES	=INANE
+INDIE	Indie	Substantiv	kleine, unabhängige Firma, vor allem für Musik oder Filme	https://www.dwds.de/wb/Indie
 INGOT	=Wikipedia:Ingot
+INGRESS	Ingress	Substantiv	veraltet: Eintritt, Zutritt	https://www.dwds.de/wb/Ingress
 INNE	inne	Adverb	in innehaben, innewerden: in sich, im Besitz	https://www.dwds.de/wb/inne
 INSERT	Insert	Substantiv	Film und Fernsehen: Einblendung, Zwischenschnitt; Technik: Einsatz, etwa für ein Gewinde	https://www.dwds.de/wb/Insert
 IPSO	ipso		nur in „ipso facto“, Recht: durch die Tat selbst, von selbst eintretend	https://www.duden.de/rechtschreibung/ipso_facto
+IRDNE	=Wiktionary:irden/Adjektiv
+IRDNEN	=Wiktionary:irden/Adjektiv
+IRDNER	=Wiktionary:irden/Adjektiv
 IROS	Iro	Substantiv	umgangssprachlich: Irokesenschnitt, Haarstreifen auf sonst kahlem Kopf	-
 IRRST	=Wiktionary:irren
 ISATIN	=Wikipedia:Isatin
 ISOCHROM	isochrom	Adjektiv	Synonyme: gleichfarbig, isochromatisch	OpenThesaurus:isochrom
 ISOCHROME	=ISOCHROM
 ISOCHROMEN	=ISOCHROM
+ITALER	Italer	Substantiv	Angehöriger eines der Völker im alten Italien, Italiker	Wiktionary:Italiker
+JOGA	=Wiktionary:Yoga
 JOUR	Jour	Substantiv	fester Tag, an dem man Gäste empfängt	https://www.dwds.de/wb/Jour
 JUCHZ	=JUCHZEN
 JUCHZE	=JUCHZEN
@@ -394,6 +518,11 @@ JUDIZ	=Wikipedia:Judiz
 KALLE	Kalle	Substantiv	landschaftlich veraltet: Braut, Geliebte; aus dem Jiddischen	https://www.duden.de/rechtschreibung/Kalle
 KALLEN	Kalle	Substantiv	landschaftlich veraltet: Braut, Geliebte; aus dem Jiddischen	https://www.duden.de/rechtschreibung/Kalle
 KALME	Kalme	Substantiv	Synonyme: Windstille, Flaute (Fachwort)	OpenThesaurus:Kalme
+KALMEN	Kalme	Substantiv	Meteorologie: Windstille	https://www.dwds.de/wb/Kalme
+KANAT	=Wiktionary:Qanat
+KANATE	=KANAT
+KANATS	=KANAT
+KAPEREI	Kaperei	Substantiv	früher: das Erbeuten feindlicher Handelsschiffe mit staatlicher Erlaubnis	https://www.dwds.de/wb/Kaperei
 KAPITELE	kapiteln	Verb	landschaftlich: jemanden zurechtweisen, schelten	https://www.duden.de/rechtschreibung/kapiteln
 KAPITLE	kapiteln	Verb	landschaftlich: jemanden zurechtweisen, schelten	https://www.duden.de/rechtschreibung/kapiteln
 KARN	Karn	Substantiv	Synonyme: Karnium, eine Stufe der Trias	OpenThesaurus:Karn
@@ -402,85 +531,121 @@ KART	Kart	Substantiv	kleiner, offener Rennwagen ohne Karosserie	https://www.dwds
 KARTENS	=Wiktionary:karten
 KARTS	=KART
 KASER	Kaser	Substantiv	bairisch, österreichisch: Käsemacher; auch: Almhütte	Wiktionary:Käsemacher
+KATARR	=Wiktionary:Katarrh
 KATENS	=Wiktionary:Kate
 KATSU	Katsu	Substantiv	japanisches Schnitzel, paniert und frittiert	Wikipedia:Katsu
 KAUERNS	=Wiktionary:kauern
+KAULE	Kaule	Substantiv	landschaftlich: Grube, Loch; auch: Kugel	https://www.dwds.de/wb/Kaule
+KAVAL	Kaval	Substantiv	Spielkarte im Tarock	https://www.duden.de/rechtschreibung/Kaval
+KEEP	Keep	Substantiv	Hauptturm einer mittelalterlichen Burg in England	Wikipedia:Keep
 KEFE	Kefe	Substantiv	schweizerisch: Zuckererbse	Wikipedia:Zuckererbse
+KEGLER	Kegler	Substantiv	jemand, der kegelt	https://www.dwds.de/wb/Kegler
 KEIB	Keib	Substantiv	südwestdeutsch, schweizerisch: Aas; auch: Kerl, Lump	https://www.dwds.de/wb/Keib
 KEIBE	=KEIB
 KETSCHE	=KETSCHEN
 KETSCHEN	ketschen	Verb	landschaftlich: laut schmatzend kauen, kätschen	https://www.dwds.de/wb/ketschen
 KILN	Kiln	Substantiv	schachtförmiger Ofen, etwa zum Verkohlen von Holz	https://www.dwds.de/wb/Kiln
 KINA	=Wikipedia:Kina
+KINK	Kink	Substantiv	Seemannssprache: Knick oder Verdrehung im Tau	https://www.dwds.de/wb/Kink
 KIPA	Kipa	Substantiv	kleine runde Kappe jüdischer Männer; Mehrzahl: Kipot	https://www.dwds.de/wb/Kipa
+KIPAH	=Wiktionary:Kippa
 KIPF	Kipf	Substantiv	Synonyme: Brotanschnitt, Kanten (umgangssprachlich); süddeutsch auch: längliches Brot	OpenThesaurus:Kipf
 KIPOT	=KIPA
+KIPSE	Kips	Substantiv	getrocknete Haut des Zebus, aus der Leder gemacht wird	https://www.dwds.de/wb/Kips
+KIRBE	Kirbe	Substantiv	süddeutsch: Kirchweih	https://www.dwds.de/wb/Kirbe
 KLAPF	Klapf	Substantiv	süddeutsch, schweizerisch: Knall, Schlag; Ohrfeige	https://www.dwds.de/wb/Klapf
 KLAPFE	=KLAPF
 KLARO	klaro	Interjektion	umgangssprachlich: klar!, selbstverständlich!	Wiktionary:selbstverständlich
 KLAVI	Klavus	Substantiv	Medizin: Hühnerauge; Mehrzahl: Klavi	https://www.duden.de/rechtschreibung/Klavi
 KLEIB	=KLEIBEN
+KLEIBE	kleiben	Verb	landschaftlich: kleben; eine Wand mit Lehm verstreichen	https://www.dwds.de/wb/kleiben
 KLEIBEN	kleiben	Verb	landschaftlich: eine Wand mit Lehm bewerfen; kleben	https://www.dwds.de/wb/kleiben
+KLINSCH	Klinsch	Substantiv	Streit, Clinch	https://www.dwds.de/wb/Klinsch
+KLINSE	Klinse	Substantiv	landschaftlich: Ritze, schmaler Spalt	https://www.duden.de/rechtschreibung/Klinse
+KLIPS	Klips	Substantiv	Klemme, etwa als Ohrschmuck oder am Schlips	https://www.dwds.de/wb/Klips
+KLIPSE	=KLIPS
+KLUMPET	=Wiktionary:klumpen/Verb
 KLUS	Klus	Substantiv	schweizerisch: enges Tal quer durch eine Bergkette, Klamm	Wiktionary:Klamm
 KNABEN	=Wiktionary:Knabe
 KNAUL	Knaul	Substantiv	landschaftlich: Knäuel	https://www.duden.de/rechtschreibung/Knaul
 KNIESE	Knies	Substantiv	landschaftlich, umgangssprachlich: Streit, der nicht offen ausgetragen wird, Unstimmigkeit	https://www.duden.de/rechtschreibung/Knies
 KOFEN	Kofen	Substantiv	Synonyme: Koben, Verschlag, Stallabteil (norddeutsch)	OpenThesaurus:Kofen
+KOGES	Kog	Substantiv	norddeutsch: durch Deiche gewonnenes Land, Koog	https://www.dwds.de/wb/Kog
 KOKER	=Wikipedia:Koker
 KOLLA	Kolla	Substantiv	Chemie, Medizin: Leim	https://www.duden.de/rechtschreibung/Kolla
 KOLM	Kolm	Substantiv	runde Bergkuppe, Kulm	https://www.duden.de/rechtschreibung/Kolm
+KOMMERZ	Kommerz	Substantiv	Handel und Geschäft, oft abwertend: auf Gewinn bedacht	https://www.dwds.de/wb/Kommerz
+KOPAL	Kopal	Substantiv	hartes, bernsteinähnliches Harz tropischer Bäume, für Lacke gebraucht	https://www.dwds.de/wb/Kopal
+KOPALE	=KOPAL
 KOPS	Kops	Substantiv	Spindel, auf die Garn gewickelt ist	https://www.dwds.de/wb/Kops
 KOPSE	=KOPS
 KOPSEN	=KOPS
 KOSTAL	kostal	Adjektiv	Medizin: die Rippen betreffend	https://www.dwds.de/wb/kostal
 KOTZ	=KOTZEN
 KOTZEN	kotzen	Verb	derb: sich übergeben	https://www.dwds.de/wb/kotzen
+KOTZET	kotzen	Verb	derb: sich übergeben	https://www.dwds.de/wb/kotzen
+KRAAL	=Wiktionary:Kral
 KRACK	=KRACKEN
 KRACKEN	kracken	Verb	Chemie: Erdöl in leichtere Bestandteile spalten	https://www.dwds.de/wb/kracken
 KRAGE	Krage	Substantiv	Synonyme: Konsole, Kragstein, Mauervorsprung	OpenThesaurus:Krage
 KRAMP	=KRAMPEN
 KRAMPEN	krampen	Verb	mit einem Krampen, einem u-förmigen Haken, befestigen	https://www.dwds.de/wb/krampen
+KREATIN	Kreatin	Substantiv	Stoff, der die Muskeln mit Energie versorgt	https://www.dwds.de/wb/Kreatin
 KREISER	Kreiser	Substantiv	Jägersprache: jemand, der bei Neuschnee das Wild ausfindig macht	https://www.duden.de/rechtschreibung/Kreiser
 KREM	=Wiktionary:Creme
 KREME	=Wiktionary:Creme
 KREMEN	=Wiktionary:cremen
+KREMES	=Wiktionary:Creme
 KREMET	=Wiktionary:cremen
 KREOL	=Wikipedia:Kreolsprache
 KRESOL	=Wikipedia:Kresole
+KRETE	Krete	Substantiv	schweizerisch: Bergkamm, Grat	https://www.dwds.de/wb/Krete
 KRUD	=Wiktionary:krude
+KUFF	Kuff	Substantiv	breites, flaches Küstensegelschiff	https://www.dwds.de/wb/Kuff
+KUFFE	=KUFF
 KULAN	Kulan	Substantiv	Synonyme: Asiatischer Esel, Halbesel	OpenThesaurus:Kulan
+KULME	Kulm	Substantiv	abgerundeter Berggipfel	-
+KULMEN	=KULME
 KUMM	Kumm	Substantiv	norddeutsch: Schüssel	Wikipedia:Kumm
 KUMP	Kump	Substantiv	landschaftlich: Schüssel, kleines rundes Gefäß	https://www.dwds.de/wb/Kump
 KUMPE	=KUMP
 KUMPEN	Kumpen	Substantiv	norddeutsch: Schüssel, tiefes Gefäß	https://www.dwds.de/wb/Kumpen
 KUNA	Kuna	Substantiv	frühere Währung Kroatiens, bis 2022	Wikipedia:Kuna
+KUNAS	Kuna	Substantiv	frühere Währung von Kroatien	-
 KUPP	=KUPPEN
 KUPPEN	kuppen	Verb	die Kuppe oder Spitze von etwas abschneiden	https://www.dwds.de/wb/kuppen
 KURATIE	=Wikipedia:Quasipfarrei
 KURIAL	kurial	Adjektiv	zur päpstlichen Kurie gehörend	https://www.dwds.de/wb/kurial
 KURU	Kuru	Substantiv	Synonyme: Lachkrankheit, eine Krankheit des Gehirns	OpenThesaurus:Kuru
+KUSINE	=Wiktionary:Cousine
 KUTAN	kutan	Adjektiv	Medizin: die Haut betreffend	Wikipedia:Kutan
 KUTE	Kute	Substantiv	landschaftlich: Vertiefung, Grube	https://www.dwds.de/wb/Kute
+KUTEN	Kute	Substantiv	norddeutsch: Grube, Vertiefung	https://www.dwds.de/wb/Kute
 KUTIS	Kutis	Substantiv	Synonyme: Haut, Dermis (Fachwort)	OpenThesaurus:Kutis
 KUTSCH	=KUTSCHEN
 KUTSCHEN	kutschen	Verb	mit der Kutsche fahren, kutschieren	https://www.dwds.de/wb/kutschen
 KYNOLOGE	Kynologe	Substantiv	Fachmann für Hunde, ihre Rassen, Zucht und Erziehung	https://www.dwds.de/wb/Kynologe
+KÄMMEL	=KÄMMELN
+KÄMMELN	kämmeln	Verb	Wolle fein kämmen	https://www.dwds.de/wb/k%C3%A4mmeln
 KÖTE	=Wikipedia:Köte
 KÜNDER	Künder	Substantiv	gehoben: jemand, der etwas verkündet	https://www.dwds.de/wb/K%C3%BCnder
 LAGERNS	=Wiktionary:lagern
 LAHNE	Lahne	Substantiv	Buhne aus Pfählen und Reisig im Watt, Lahnung	Wiktionary:Lahnung
 LAHNES	Lahn	Substantiv	Textilindustrie: flach gewalzter Metalldraht, etwa aus Silber oder Kupfer	https://www.duden.de/rechtschreibung/Lahn_Textilindustrie
+LAMEE	=Wiktionary:Lamé
 LARGE	large	Adjektiv	besonders schweizerisch: großzügig	https://www.dwds.de/wb/large
 LARGO	Largo	Substantiv	Musik: langsames, breites Tempo; Musikstück in diesem Tempo	Wikipedia:Largo
 LARI	Lari	Substantiv	Währung Georgiens	Wikipedia:Lari
 LASET	=Wiktionary:lesen/Verb
 LASIK	=Wikipedia:Laser-in-situ-Keratomileusis
+LATINA	Latina	Substantiv	Frau, die aus Lateinamerika stammt	https://www.dwds.de/wb/Latina
 LATS	=Wikipedia:Lats
 LAUCHE	=Wiktionary:Lauch
 LAUCHEN	=Wiktionary:Lauch
 LAUCHS	=Wiktionary:Lauch
 LAUDE	=Wikipedia:Lauda (Musik)
 LAUSER	Lauser	Substantiv	Synonyme: Lausbub, Schlingel, Frechdachs (umgangssprachlich)	OpenThesaurus:Lauser
+LAUSEREI	Lauserei	Substantiv	umgangssprachlich: Lausbubenstreich	https://www.dwds.de/wb/Lauserei
 LAUTERM	=Wiktionary:lauter/Adjektiv
 LECKENDE	=Wiktionary:lecken
 LEDERE	=Wiktionary:ledern/Verb
@@ -491,6 +656,7 @@ LEGES	Lex	Substantiv	Recht: Gesetz; Mehrzahl: Leges	https://www.dwds.de/wb/Lex
 LEGI	Legi	Substantiv	schweizerisch: Studentenausweis, kurz für Legitimationskarte	https://www.duden.de/rechtschreibung/Legi
 LEGIONAR	Legionar	Substantiv	Soldat einer römischen Legion	https://www.dwds.de/wb/Legionar
 LEGIS	=LEGI
+LEGUNG	Legung	Substantiv	das Legen, etwa von Leitungen	https://www.dwds.de/wb/Legung
 LEHRES	Lehr	Substantiv	Bauwesen, Technik: Nebenform von Lehre, einem Gerät, mit dem man Form und Maße eines Werkstücks prüft	https://www.duden.de/rechtschreibung/Lehr
 LEICHES	Leich	Substantiv	mittelhochdeutsches Lied aus ungleichen Strophen	https://www.duden.de/rechtschreibung/Leich_Minnesang
 LEICHS	=LEICHES
@@ -504,10 +670,12 @@ LENIS	=Wikipedia:Lenis
 LENTI	Lento	Substantiv	Musik: langsames, gedehntes Zeitmaß; Mehrzahl: Lentos oder Lenti	https://www.duden.de/rechtschreibung/Lento
 LENTO	=LENTI
 LEPROM	Leprom	Substantiv	Medizin: knotige Veränderung der Haut bei Lepra	https://www.dwds.de/wb/Leprom
+LEXISCH	lexisch	Adjektiv	den Wortschatz betreffend	-
 LIAS	Lias	Substantiv	Geologie: unterer Abschnitt des Jura	Wikipedia:Lias
 LIDO	Lido	Substantiv	Landstreifen zwischen Lagune und offenem Meer, etwa vor Venedig; Badestrand	Wikipedia:Lido
 LIEFERIN	Lieferin	Substantiv	Frau, die Waren liefert, Lieferantin	https://www.duden.de/rechtschreibung/Lieferin
 LIEGENS	=Wiktionary:liegen
+LIEKE	Liek	Substantiv	Seemannssprache: Tau, mit dem der Rand eines Segels eingefasst ist	https://www.dwds.de/wb/Liek
 LIEN	Lien	Substantiv	Medizin, lateinisch: die Milz	Wikipedia:Lien
 LIENAL	lienal	Adjektiv	Medizin: die Milz betreffend	https://www.dwds.de/wb/lienal
 LIENALE	=LIENAL
@@ -525,6 +693,7 @@ LINON	Linon	Substantiv	feiner Baumwollstoff mit glänzender Oberfläche	Wikipedi
 LINT	Lint	Substantiv	Samenhaar der Baumwolle	Wikipedia:Lint
 LINTS	=LINT
 LIPA	Lipa	Substantiv	frühere kroatische Münze, der hundertste Teil der Kuna	Wikipedia:Lipa
+LIPAS	Lipa	Substantiv	frühere kroatische Münze, ein Hundertstel einer Kuna	-
 LISSE	Lisse	Substantiv	landschaftlich: Stütze an den Leitern eines Leiterwagens	https://www.dwds.de/wb/Lisse
 LISSEN	=LISSE
 LITAS	=Wikipedia:Litas
@@ -547,6 +716,7 @@ LUBA	Luba	Substantiv	Angehöriger eines Bantuvolks im Süden der Demokratischen 
 LUBAS	=LUBA
 LUMINA	=Wiktionary:Lumen
 LUMPE	=Wiktionary:Lump
+LUMPET	lumpen	Verb	umgangssprachlich: ausschweifend leben; „sich nicht lumpen lassen“: großzügig sein	https://www.dwds.de/wb/lumpen
 LUPP	=LUPPEN
 LUPPE	Luppe	Substantiv	Klumpen aus Eisen und Schlacke, Zwischenprodukt der alten Eisenherstellung	Wikipedia:Luppe
 LUPPEN	luppen	Verb	Hüttenwesen: Eisen zu einem Klumpen, der Luppe, gerinnen lassen	https://www.dwds.de/wb/luppen
@@ -561,12 +731,14 @@ MAATIN	Maatin	Substantiv	Frau im untersten Unteroffiziersrang der Marine	https:/
 MAGREM	=Wiktionary:mager
 MAIEN	maien	Verb	dichterisch: Mai werden, etwa in „es grünt und mait“	https://www.dwds.de/wb/maien
 MAIES	=Wiktionary:Mai
+MAIET	maien	Verb	dichterisch: Mai werden	https://www.dwds.de/wb/maien
 MAIFEIER	Maifeier	Substantiv	Feier zum 1. Mai	https://www.dwds.de/wb/Maifeier
 MAIRE	=Wikipedia:Maire
 MAIST	=MAIEN
 MAIT	=MAIEN
 MAITE	=MAIEN
 MAITET	=MAIEN
+MAKI	Maki	Substantiv	Halbaffe auf Madagaskar, Lemur; auch: Röllchen aus Reis und Seetang	https://www.dwds.de/wb/Maki
 MAKO	Mako	Substantiv	großer, schneller Hai der Hochsee; auch: ägyptische Baumwolle	Wiktionary:Makohai
 MALERNS	=Wiktionary:malern
 MALEST	=Wiktionary:malen
@@ -575,6 +747,7 @@ MALT	=Wiktionary:malen
 MALTE	=Wiktionary:malen
 MANAT	Manat	Substantiv	Währung von Aserbaidschan und von Turkmenistan	Wiktionary:Aserbaidschan-Manat
 MANATI	Manati	Substantiv	Synonyme: Rundschwanzseekuh	OpenThesaurus:Manati
+MANILLE	Manille	Substantiv	zweithöchster Trumpf in einigen Kartenspielen	https://www.dwds.de/wb/Manille
 MANTILLE	=Wikipedia:Mantilla
 MANUS	Manus	Substantiv	Medizin, lateinisch: die Hand	Wikipedia:Manus
 MARBEL	Murmel	Substantiv	kleine Kugel zum Spielen, Murmel	Wiktionary:Murmel
@@ -582,6 +755,10 @@ MARISKE	=Wikipedia:Mariske
 MARIST	Marist	Substantiv	Angehöriger eines katholischen Ordens zur Verehrung Marias	https://www.dwds.de/wb/Marist
 MATERNE	=Wiktionary:matern
 MATSCHER	matsch	Adjektiv	umgangssprachlich: durch Überreife weich und faul; auch: völlig erschöpft	https://www.duden.de/rechtschreibung/matsch
+MATZEL	Matzel	Substantiv	landschaftlich: Schlafkörnchen im Auge	Wiktionary:Groikerl
+MAUZ	=MAUZEN
+MAUZE	=MAUZEN
+MAUZEN	mauzen	Verb	landschaftlich: klagend miauen	https://www.dwds.de/wb/mauzen
 MAXI	Maxi	Substantiv	kurz für Maxisingle, eine große Schallplatte mit wenigen Stücken; Mode: knöchellange Kleidung	Wiktionary:Platte
 MECK	meck	Interjektion	Laut der Ziege	https://www.dwds.de/wb/meck
 MELIS	Melis	Substantiv	Synonyme: halbweißer Zucker, Maltesischer Zucker	OpenThesaurus:Melis
@@ -589,40 +766,61 @@ MELOS	=Wikipedia:Melos
 MEMOIRE	Memoire	Substantiv	französisch: Denkschrift, Memorandum	https://www.dwds.de/wb/Memoire
 MENG	=MENGEN
 MENGEN	mengen	Verb	mischen, vermischen	https://www.dwds.de/wb/mengen
+MERGER	Merger	Substantiv	Zusammenschluss von Firmen, Fusion	https://www.dwds.de/wb/Merger
+MERGLE	mergeln	Verb	den Boden mit Mergel düngen	https://www.dwds.de/wb/mergeln
 MERKS	Merks	Substantiv	Synonyme: Gedächtnis (umgangssprachlich)	OpenThesaurus:Merks
 MERLE	Merle	Substantiv	landschaftlich: Amsel	Wiktionary:Amsel
+MERLEN	Merle	Substantiv	landschaftlich: Amsel	https://www.dwds.de/wb/Merle
 MERZ	merzen	Verb	Landwirtschaft, veraltet: Tiere aussondern, die nicht zur Zucht taugen	https://www.duden.de/rechtschreibung/merzen
 MERZE	merzen	Verb	Landwirtschaft, veraltet: Tiere aussondern, die nicht zur Zucht taugen	https://www.duden.de/rechtschreibung/merzen
 MERZET	merzen	Verb	Landwirtschaft, veraltet: Tiere aussondern, die nicht zur Zucht taugen	https://www.duden.de/rechtschreibung/merzen
+MESMER	Mesmer	Substantiv	schweizerisch: Küster, Kirchendiener	https://www.dwds.de/wb/Mesmer
 MESS	=Wiktionary:messen
+MESTE	Meste	Substantiv	altes mitteldeutsches Maß; auch: hölzernes Gefäß	https://www.duden.de/rechtschreibung/Meste
+MESTEN	=MESTE
+MEZE	Meze	Substantiv	kleine Vorspeise in der Türkei, in Griechenland und im Nahen Osten	https://www.dwds.de/wb/Meze
+MEZES	=MEZE
 MIEZ	Mieze	Substantiv	umgangssprachlich: Katze; salopp auch: junge Frau	Wiktionary:Mieze
 MIKO	Miko	Substantiv	junge Frau, die an einem japanischen Shinto-Schrein dient	Wikipedia:Miko
 MILCHEN	milchen	Verb	Milch geben	https://www.dwds.de/wb/milchen
 MILCHER	Milcher	Substantiv	männlicher Fisch zur Laichzeit, Milchner	https://www.dwds.de/wb/Milcher
 MILCHET	=MILCHEN
 MILKE	Milke	Substantiv	schweizerisch: Kalbsbries	Wiktionary:Kalbsbries
+MILLE	Mille	Substantiv	umgangssprachlich: tausend Euro	https://www.dwds.de/wb/Mille
+MIMUS	Mimus	Substantiv	derbe Posse der Antike; auch: ihr Darsteller	https://www.dwds.de/wb/Mimus
 MINK	Mink	Substantiv	Synonyme: Amerikanischer Nerz	OpenThesaurus:Mink
 MINKE	=MINK
 MINN	minnen	Verb	veraltet, noch scherzhaft: lieben	https://www.duden.de/rechtschreibung/minnen
 MINNEN	=Wiktionary:Minne
 MINNET	=MINN
+MINNT	minnen	Verb	veraltet, noch scherzhaft: lieben	https://www.dwds.de/wb/minnen
+MINNTE	=MINNT
+MINOR	Minor	Substantiv	Logik: Untersatz eines Schlusses	https://www.dwds.de/wb/Minor
+MINORAT	Minorat	Substantiv	Vorrecht des Jüngsten auf das Erbe	https://www.dwds.de/wb/Minorat
 MISCHER	Mischer	Substantiv	Gerät, Maschine oder Person, die etwas mischt	https://www.dwds.de/wb/Mischer
 MISE	Mise	Substantiv	Einsatz beim Spiel; auch: einmalige Prämie einer Lebensversicherung	https://www.dwds.de/wb/Mise
 MISEL	Misel	Substantiv	veraltet, bei Goethe: junges Mädchen, Liebchen	https://www.duden.de/rechtschreibung/Misel
 MISEN	=MISE
 MITTUN	mittun	Verb	Synonyme: mitmachen, kooperieren	OpenThesaurus:mittun
+MODEST	modest	Adjektiv	veraltend: bescheiden, anspruchslos	https://www.dwds.de/wb/modest
 MOFFE	Mof	Substantiv	niederländisch, abwertend: Deutscher	Wikipedia:Mof
 MOFFEN	=MOFFE
+MOIRA	Moira	Substantiv	griechische Sage: Göttin des Schicksals; auch: das Schicksal	https://www.dwds.de/wb/Moira
 MOIREN	=Wikipedia:Moiren
+MOLY	Moly	Substantiv	Zauberkraut der griechischen Sage, das Odysseus vor Kirke schützt	Wikipedia:Moly
 MONEL	=Wikipedia:Monel
 MONIST	Monist	Substantiv	Philosophie: Anhänger des Monismus, der alles auf ein einziges Grundprinzip zurückführt	https://www.dwds.de/wb/Monist
 MONO	Mono	Substantiv	kurz für Monofonie: Tonwiedergabe über nur einen Kanal	https://www.dwds.de/wb/Mono
+MONSTERA	Monstera	Substantiv	Fensterblatt, eine Zimmerpflanze mit großen, gelochten Blättern	https://www.dwds.de/wb/Monstera
+MOPSENS	=Wiktionary:mopsen/Verb
 MORA	Mora	Substantiv	Verslehre: kleinste Zeiteinheit im Vers, More; eine lange Silbe hat zwei	https://www.duden.de/rechtschreibung/Mora_Zeiteinheit
 MORGEND	morgend	Adjektiv	veraltet: morgig	https://www.dwds.de/wb/morgend
+MORIA	Moria	Substantiv	Medizin: krankhafte Albernheit, Witzelsucht	https://www.dwds.de/wb/Moria
 MOSCH	Mosch	Substantiv	mitteldeutsch, umgangssprachlich: Abfall, Überbleibsel, Ausschuss	https://www.dwds.de/wb/Mosch
 MOTO	Moto	Substantiv	Synonyme: Motorrad (schweizerisch)	OpenThesaurus:Moto
 MOVE	Move	Substantiv	Synonyme: Kniff, Schachzug, geschickte Bewegung (umgangssprachlich)	OpenThesaurus:Move
 MOVES	=MOVE
+MULETA	Muleta	Substantiv	rotes Tuch des Stierkämpfers	Wikipedia:Muleta
 MULMEN	mulmen	Verb	zu Mulm, also zu Pulver, zerbröseln oder zerfallen	https://www.dwds.de/wb/mulmen
 MUNI	Muni	Substantiv	Synonyme: Stier, Zuchtbulle (schweizerisch)	OpenThesaurus:Muni
 MUNT	Munt	Substantiv	Recht des Mittelalters: Schutzgewalt, etwa des Hausherrn über Frau, Kinder und Gesinde	https://www.dwds.de/wb/Munt
@@ -634,16 +832,25 @@ MÄLER	=Wiktionary:Mal/Substantiv
 MÄLERN	=Wiktionary:Mal/Substantiv
 MÄREN	mären	Verb	landschaftlich: trödeln; umständlich reden; in etwas wühlen	https://www.dwds.de/wb/m%C3%A4ren
 MÄRET	=MÄREN
+MÄRK	=MÄRKEN
+MÄRKE	Märke	Substantiv	österreichisch: Zeichen in der Wäsche, das den Besitzer angibt	https://www.dwds.de/wb/M%C3%A4rke
+MÄRKEN	märken	Verb	österreichisch: Wäsche mit einem Namenszeichen versehen	Wiktionary:zeichnen
+MÄRKET	=MÄRKEN
 MÄRT	=MÄREN
 MÄRTE	Märte	Substantiv	landschaftlich: Mischmasch; Kaltschale	https://www.dwds.de/wb/M%C3%A4rte
 MÄRTEN	=MÄRTE
+MÜHENS	=Wiktionary:mühen/Verb
 NACHTENS	=Wiktionary:nachten
 NADERER	Naderer	Substantiv	österreichisch, veraltend: Spitzel, Verräter	https://www.dwds.de/wb/Naderer
+NAHM	=Wiktionary:nehmen/Verb
 NATI	Nati	Substantiv	schweizerisch, umgangssprachlich: Nationalmannschaft	Wikipedia:Nati
 NATURA	natura	Substantiv	nur in „in natura“: in Wirklichkeit, leibhaftig; auch: in Waren statt in Geld	https://www.dwds.de/wb/in%20natura
 NAUEN	=Wiktionary:Naue
+NAVEL	Navel	Substantiv	kernlose Orange mit einer kleinen zweiten Frucht in der Schale	https://www.dwds.de/wb/Navel
 NEHM	=Wiktionary:nehmen
+NEIDIG	neidig	Adjektiv	landschaftlich: neidisch	https://www.dwds.de/wb/neidig
 NELL	Nell	Substantiv	schweizerisch: die Trumpfneun beim Jass	https://www.dwds.de/wb/Nell
+NELLEN	Nell	Substantiv	schweizerisch, beim Jass: Trumpfneun	https://www.dwds.de/wb/Nell
 NELLS	=NELL
 NEPER	Neper	Substantiv	Maßeinheit in Elektrotechnik und Akustik	Wikipedia:Neper
 NEURIN	=Wikipedia:Neurin
@@ -651,11 +858,13 @@ NEUST	=Wiktionary:neu
 NEUSTARTE	=Wiktionary:Neustart
 NIBEL	=NIBELN
 NIBELN	nibeln	Verb	süddeutsch: nebeln, fein regnen	https://www.dwds.de/wb/nibeln
+NIBELT	nibeln	Verb	süddeutsch: neblig sein, fein regnen	https://www.dwds.de/wb/nibeln
 NIBLE	=NIBELN
 NIELLI	=NIELLO
 NIELLO	Niello	Substantiv	schwarz ausgefüllte Gravur in Metall; Mehrzahl: Nielli	https://www.dwds.de/wb/Niello
 NIFE	Nife	Substantiv	Geologie: der Erdkern aus Nickel und Eisen	https://www.dwds.de/wb/Nife
 NIPF	Nipf	Substantiv	österreichisch, umgangssprachlich: Mut, Selbstvertrauen („jemandem den Nipf nehmen“)	https://www.dwds.de/wb/Nipf
+NISCHEL	Nischel	Substantiv	mitteldeutsch: Kopf	https://www.dwds.de/wb/Nischel
 NITON	Niton	Substantiv	Synonyme: Radon (veraltet)	OpenThesaurus:Niton
 NITROGEN	=Wiktionary:Nitrogenium
 NITRUM	Nitrum	Substantiv	veraltet: Salpeter; auch: Soda, Natron	Wikipedia:Nitrum
@@ -674,6 +883,8 @@ NUDDEL	Nuddel	Substantiv	landschaftlich: Schnuller	Wiktionary:Schnuller
 NUTSCH	Nutsch	Substantiv	landschaftlich: Schnuller	Wiktionary:Schnuller
 OBERM	=Wiktionary:ober/Präposition
 OBLATION	Oblation	Substantiv	Darbringung eines Opfers im Gottesdienst	Wikipedia:Oblation
+ODAL	Odal	Substantiv	germanisches Recht: Grundbesitz einer Sippe	https://www.dwds.de/wb/Odal
+ODALE	=ODAL
 ODES	Od	Substantiv	Lebenskraft, die der menschliche Körper angeblich ausstrahlt; ein Wort des Naturphilosophen Reichenbach	https://www.duden.de/rechtschreibung/Od
 OFFERT	Offert	Substantiv	österreichisch: Angebot, Offerte	Wiktionary:Angebot
 OIEN	Oie	Substantiv	Insel, vor allem in Namen wie Greifswalder Oie	https://www.duden.de/rechtschreibung/Oie
@@ -681,12 +892,15 @@ OLEAT	Oleat	Substantiv	Chemie: Salz oder Ester der Ölsäure	https://www.dwds.de
 OLEIN	Olein	Substantiv	Chemie: ungereinigte Ölsäure	https://www.dwds.de/wb/Olein
 OLEINE	=OLEIN
 OLIM	olim	Adverb	lateinisch: ehemals, einst; „seit Olims Zeiten“: seit jeher	Wikipedia:Olim
+OLIMS	=OLIM
+OPENER	Opener	Substantiv	Eröffnung, etwa das erste Stück eines Konzerts	https://www.dwds.de/wb/Opener
 OPERE	Opera	Substantiv	italienisch: Oper; Mehrzahl: Opere	https://www.duden.de/rechtschreibung/Opere
 ORBITA	=Wikipedia:Orbita
 ORFE	=Wikipedia:Aland (Fisch)
 ORNIS	Ornis	Substantiv	Synonyme: Vogelwelt einer Gegend, Avifauna	OpenThesaurus:Ornis
 ORTER	Orter	Substantiv	jemand, der die Lage von etwas ortet	https://www.dwds.de/wb/Orter
 ORTERN	=ORTER
+ORTERS	Orter	Substantiv	jemand, der etwas ortet	https://www.dwds.de/wb/Orter
 OSTEREIE	=Wiktionary:Osterei
 OSTES	=Wiktionary:Ost
 OXIN	=Wikipedia:8-Hydroxychinolin
@@ -697,7 +911,11 @@ PALETT	Palett	Substantiv	schweizerisch: Palette	https://www.duden.de/rechtschrei
 PALETTS	Palett	Substantiv	schweizerisch: Palette	https://www.duden.de/rechtschreibung/Palett
 PALM	Palm	Substantiv	altes Längenmaß, eine Handbreit; auch: kleiner Computer für die Hand	Wikipedia:Palm
 PAMP	Pamp	Substantiv	nord- und ostdeutsch: zäher Brei, Pampe	https://www.duden.de/synonyme/Pamp
+PAMPS	Pamps	Substantiv	landschaftlich: dicker Brei	https://www.dwds.de/wb/Pamps
 PANINO	Panino	Substantiv	italienisch: belegtes Brötchen; Mehrzahl: Panini	Wikipedia:Panino
+PAPAT	Papat	Substantiv	Amt und Würde des Papstes	https://www.dwds.de/wb/Papat
+PAPEL	Papel	Substantiv	Medizin: Hautknötchen	https://www.dwds.de/wb/Papel
+PAPPS	Papps	Substantiv	landschaftlich: Brei; Kleister	https://www.dwds.de/wb/Papps
 PARI	=Wikipedia:Pari
 PARISCH	parisch	Adjektiv	zur griechischen Insel Paros gehörend	Wikipedia:Parisch
 PART	Part	Substantiv	Synonyme: Rolle, Stimme, Anteil	OpenThesaurus:Part
@@ -705,9 +923,14 @@ PARTITA	=Wikipedia:Partita
 PARTS	=PART
 PASCHES	=Wiktionary:Pasch
 PASTINAK	=Wiktionary:Pastinake
+PATENE	Patene	Substantiv	Teller für Hostie oder Abendmahlsbrot	https://www.dwds.de/wb/Patene
+PATENEN	=PATENE
+PATERN	=Wiktionary:Pater
 PEILER	Peiler	Substantiv	Gerät oder Person zum Peilen	https://www.dwds.de/wb/Peiler
 PEKINGESE	=Wikipedia:Pekingese
 PELATI	Pelati	Substantiv	österreichisch, schweizerisch: geschälte Tomaten aus der Dose	https://www.duden.de/rechtschreibung/Pelati
+PELOTA	Pelota	Substantiv	baskisches Ballspiel, bei dem der Ball gegen eine Wand geschlagen wird	https://www.dwds.de/wb/Pelota
+PELZT	pelzen	Verb	einem Tier den Pelz abziehen; landschaftlich: faulenzen	https://www.dwds.de/wb/pelzen
 PENNI	Penni	Substantiv	frühere finnische Münze, der hundertste Teil der Finnischen Mark	Wikipedia:Penni
 PERGEL	Pergel	Substantiv	Gerüst, an dem Weinreben wachsen	Wikipedia:Pergel
 PERI	Peri	Substantiv	elfenartiges Wesen der persischen Mythologie	Wikipedia:Peri
@@ -723,6 +946,7 @@ PFLAUMEN	pflaumen	Verb	umgangssprachlich: necken, spotten	https://www.dwds.de/wb
 PFLAUMET	=PFLAUMEN
 PHAT	phat	Adjektiv	Jugendsprache, veraltet: hervorragend, toll	https://www.duden.de/rechtschreibung/phatt
 PIANOBAR	Pianobar	Substantiv	Bar, in der jemand für die Gäste Klavier spielt	https://www.duden.de/rechtschreibung/Pianobar
+PIARIST	Piarist	Substantiv	Angehöriger eines katholischen Ordens, der Schulen unterhält	https://www.dwds.de/wb/Piarist
 PIAST	Piast	Substantiv	Angehöriger der Piasten, des ältesten polnischen Herrscherhauses	https://www.duden.de/rechtschreibung/Piast
 PIKADE	Pikade	Substantiv	Synonyme: Schneise, Durchhau im Wald	OpenThesaurus:Pikade
 PIKADEN	=PIKADE
@@ -740,21 +964,30 @@ PINOLE	=Wikipedia:Pinole
 PINOLEN	=PINOLE
 PINOT	Pinot	Substantiv	Rebsorte aus Burgund, etwa Pinot noir (Spätburgunder)	https://www.duden.de/rechtschreibung/Pinot
 PION	=Wikipedia:Pion
+PIONEN	Pion	Substantiv	Physik: Elementarteilchen aus der Gruppe der Mesonen	https://www.dwds.de/wb/Pion
 PIPES	=Wiktionary:Pipe
 PITTA	=Wiktionary:Pita
+PIZE	Piz	Substantiv	Bergspitze, vor allem in Namen von Bergen	https://www.dwds.de/wb/Piz
+PIZEN	=PIZE
 PLIER	plieren	Verb	norddeutsch: blinzelnd schauen; auch: weinen	https://www.duden.de/rechtschreibung/plieren
+PLIS	Pli	Substantiv	landschaftlich: Schliff im Benehmen, Gewandtheit	https://www.dwds.de/wb/Pli
 PLÄTZ	=PLÄTZEN
 PLÄTZEN	plätzen	Verb	landschaftlich: mit lautem Knall schießen; Jägersprache: den Boden mit den Vorderläufen aufscharren	https://www.dwds.de/wb/pl%C3%A4tzen
 PODESTA	Podesta	Substantiv	in Italien früher: Bürgermeister, Gemeindevorsteher	Wikipedia:Podesta
 POFEL	Pofel	Substantiv	süddeutsch, österreichisch: Bafel, schlechte Ware, Ausschuss	Wiktionary:Brack
 POINT	Point	Substantiv	Maß für die Größe einer Schrift; auch: Stich im Kartenspiel, Auge beim Würfeln	Wikipedia:Point
 POINTS	=POINT
+POLEI	Polei	Substantiv	eine Art Minze, Flohkraut	https://www.dwds.de/wb/Polei
 POLL	Poll	Substantiv	Umfrage	Wikipedia:Poll
+POLUNG	Polung	Substantiv	Anschluss an Plus- und Minuspol	OpenThesaurus:Polung
 POND	Pond	Substantiv	veraltete Maßeinheit der Kraft	Wikipedia:Pond
 PONOR	=Wikipedia:Ponor
 PONS	=Wikipedia:Pons
+PORIG	porig	Adjektiv	mit Poren, porös	https://www.dwds.de/wb/porig
 POSER	Poser	Substantiv	Synonyme: Angeber, Prahler (umgangssprachlich)	OpenThesaurus:Poser
+POSERIN	Poserin	Substantiv	umgangssprachlich: Frau, die sich in Szene setzt, um zu beeindrucken	https://www.dwds.de/wb/Poser
 POSERN	=POSER
+POSTO	Posto	Substantiv	in „Posto fassen“: sich aufstellen	https://www.dwds.de/wb/Posto
 POSTUR	Postur	Substantiv	landschaftlich: Statur	https://www.dwds.de/wb/Postur
 POT	Pot	Substantiv	Poker: Summe der Einsätze in der Mitte des Tisches	https://www.dwds.de/wb/Pot
 POTS	=POT
@@ -765,31 +998,42 @@ PRASSER	Prasser	Substantiv	Synonyme: Schlemmer, Verschwender	OpenThesaurus:Prass
 PRINTER	Printer	Substantiv	Synonyme: Drucker	OpenThesaurus:Printer
 PROPANE	=Wiktionary:Propan
 PROPANES	=Wiktionary:Propan
+PRUDLE	prudeln	Verb	landschaftlich: pfuschen	https://www.duden.de/rechtschreibung/prudeln_schlampen
+PRÄS	Prä	Substantiv	Vorrang, in „das Prä haben“	https://www.dwds.de/wb/Pr%C3%A4
 PULP	Pulp	Substantiv	Synonyme: Fruchtmark, Fruchtfleisch	OpenThesaurus:Pulp
 PULPE	Pulpe	Substantiv	Synonyme: Fruchtmark, Fruchtfleisch	OpenThesaurus:Pulpe
 PURIN	=Wikipedia:Purin
+PURINE	Purin	Substantiv	Chemie: Stickstoffverbindung, aus der im Körper Harnsäure entsteht	https://www.dwds.de/wb/Purin
 PURINS	=PURIN
 PUSHER	Pusher	Substantiv	Synonyme: Drogenhändler (umgangssprachlich)	OpenThesaurus:Pusher
 QUALI	=Wiktionary:Qualifikation
 QUALIS	=Wiktionary:Qualifikation
+QUART	Quart	Substantiv	altes Hohlmaß; ein Buchformat; Fechthieb	https://www.dwds.de/wb/Quart
 QUIE	Quie	Substantiv	Synonyme: Färse, Kuh, die noch nicht gekalbt hat	OpenThesaurus:Quie
+QUIEN	quienen	Verb	norddeutsch: kränkeln	https://www.dwds.de/wb/quienen
 QUINAR	Quinar	Substantiv	römische Münze aus Silber oder Gold	Wikipedia:Quinar
 QUINARE	=QUINAR
+RABAU	Rabau	Substantiv	landschaftlich: Graue Renette, eine Apfelsorte; auch: Rabauke	https://www.dwds.de/wb/Rabau
+RADARE	=Wiktionary:Radar
 RADNABE	=Wikipedia:Nabe
 RAFT	Raft	Substantiv	Schlauchboot für Fahrten im Wildwasser	Wikipedia:Raft
+RAGA	Raga	Substantiv	Melodiemuster der indischen Musik	https://www.dwds.de/wb/Raga
 RAINEN	rainen	Verb	veraltet: ein Feld durch einen Rain abgrenzen; angrenzen	https://www.dwds.de/wb/rainen
+RAINES	=Wiktionary:Rain
 RAINT	=RAINEN
 RAKE	=RAKEN
 RAKEN	Rake	Substantiv	Nebenform von Racke: bunter Vogel, etwa so groß wie eine Taube	https://www.duden.de/rechtschreibung/Rake
 RALLIG	rallig	Adjektiv	von Katzen: brünstig; umgangssprachlich auch von Menschen	OpenThesaurus:rallig
 RAMIE	Ramie	Substantiv	Nesselgewächs aus Ostasien, dessen Stängel eine feste, glänzende Faser liefern; auch diese Faser	https://www.dwds.de/wb/Ramie
 RAMIEN	=RAMIE
+RANELAT	Ranelat	Substantiv	Chemie: Salz der Ranelicsäure	Wikipedia:Ranelicsäure
 RANGEHE	=RANGEHEN
 RANGEHEN	rangehen	Verb	Synonyme: ans Telefon gehen (umgangssprachlich); loslegen	OpenThesaurus:rangehen
 RANZ	Ranz	Substantiv	Jägersprache: Paarungszeit des Raubwilds, Ranzzeit	Wiktionary:Ranzzeit
 RANZE	=RANZEN
 RANZEN	ranzen	Verb	umgangssprachlich: grob reden; Jägersprache, vom Raubwild: sich paaren	https://www.dwds.de/wb/ranzen
 RANZER	Ranzer	Substantiv	scharfer Tadel, Anraunzer	https://www.dwds.de/wb/Ranzer
+RANZT	ranzen	Verb	Jägersprache: sich paaren, etwa von Fuchs und Dachs	https://www.dwds.de/wb/ranzen
 RAPID	=Wiktionary:rapide
 RAPSCH	=RAPSCHEN
 RAPSCHEN	rapschen	Verb	landschaftlich: hastig greifen, an sich raffen	https://www.dwds.de/wb/rapschen
@@ -798,6 +1042,8 @@ RAPST	=RAPSEN
 RAPSTE	=RAPSEN
 RAPUSE	Rapuse	Substantiv	landschaftlich: Durcheinander, in dem etwas verloren geht („in die Rapuse kommen“)	https://www.dwds.de/wb/Rapuse
 RASA	rasa		nur in „Tabula rasa“, etwa „Tabula rasa machen“: gründlich aufräumen, reinen Tisch machen	https://www.duden.de/rechtschreibung/Tabula_rasa
+RASEUR	Raseur	Substantiv	veraltet: Barbier	OpenThesaurus:Raseur
+RASIG	rasig	Adjektiv	mit Rasen bewachsen	https://www.dwds.de/wb/rasig
 RASPA	=Wikipedia:Raspa
 RASTA	Rasta	Substantiv	Anhänger der Rastafari, einer Glaubensbewegung aus Jamaika	Wiktionary:Rastafari
 RASTEL	Rastel	Substantiv	österreichisch: Drahtgeflecht, Gitter	https://www.dwds.de/wb/Rastel
@@ -808,11 +1054,17 @@ RAUFER	Raufer	Substantiv	jemand, der gern rauft	https://www.dwds.de/wb/Raufer
 RAUPEN	raupen	Verb	landschaftlich: von Raupen befreien	https://www.duden.de/rechtschreibung/raupen
 RAUPET	=RAUPEN
 RAVER	Raver	Substantiv	Besucher von Raves, Tanzveranstaltungen mit elektronischer Musik	Wikipedia:Raver
+REBGUT	Rebgut	Substantiv	schweizerisch: Weingut	OpenThesaurus:Rebgut
 REGLE	=Wiktionary:regeln
 REIBER	Reiber	Substantiv	Werkzeug, mit dem beim Reiberdruck das Papier angedrückt wird	Wikipedia:Reiber
 REITEL	Reitel	Substantiv	Knebel, Drehstange	Wikipedia:Reitel
 REKTO	=Wikipedia:Recto
+REKTOS	Rekto	Substantiv	Vorderseite eines Blatts Papier	https://www.dwds.de/wb/Rekto
 RELIKTEM	relikt	Adjektiv	Biologie, von Tieren und Pflanzen: nur noch in Resten vorkommend	https://www.duden.de/rechtschreibung/relikt
+REMIX	Remix	Substantiv	neu gemischte Fassung eines Musikstücks	https://www.dwds.de/wb/Remix
+REMIXE	=REMIX
+REMIXEN	remixen	Verb	ein Musikstück neu abmischen	https://www.dwds.de/wb/remixen
+REMOTE	remote	Adverb	aus der Ferne, über das Internet, nicht vor Ort	https://www.dwds.de/wb/remote
 RENES	=Wiktionary:Ren
 REPRINT	Reprint	Substantiv	Synonyme: Nachdruck (Fachwort)	OpenThesaurus:Reprint
 REPS	Reps	Substantiv	Synonyme: Raps (süddeutsch)	OpenThesaurus:Reps
@@ -827,6 +1079,7 @@ RETURN	Return	Substantiv	Tennis: zurückgeschlagener Aufschlag; am Computer: Ein
 REUST	=Wiktionary:reuen
 RHUS	=Wikipedia:Rhus
 RHÄT	=Wiktionary:Rät
+RHÄTER	=Wiktionary:Räter
 RICK	Rick	Substantiv	Gestell aus Stangen oder Latten; beim Springreiten ein Hindernis aus Stangen	https://www.dwds.de/wb/Rick
 RIEBEL	=Wikipedia:Riebel
 RIEFEL	=RIEFELN
@@ -837,7 +1090,11 @@ RIEST	=RIESEN
 RIESTE	=RIESEN
 RIETS	Riet	Substantiv	Weberei: Webeblatt, der Kamm am Webstuhl	https://www.duden.de/rechtschreibung/Riet
 RINK	Rink	Substantiv	landschaftlich: Schnalle	https://www.duden.de/rechtschreibung/Rink
+RINKE	Rinke	Substantiv	landschaftlich: Schnalle	https://www.duden.de/rechtschreibung/Rinke
 RIPPEL	=Wikipedia:Rippel
+RISCHEL	rischeln	Verb	landschaftlich: rascheln	https://www.dwds.de/wb/rischeln
+RISSOLE	Rissole	Substantiv	kleine, in Fett gebackene Pastete	https://www.dwds.de/wb/Rissole
+RISTS	=Wiktionary:Rist
 RITZEL	=Wikipedia:Ritzel
 ROGER	roger	Interjektion	im Funkverkehr: verstanden	https://www.dwds.de/wb/roger
 ROIT	roien	Verb	Seemannssprache: rudern	https://www.duden.de/konjugation/roien
@@ -846,11 +1103,15 @@ ROITET	roien	Verb	Seemannssprache: rudern	https://www.duden.de/konjugation/roien
 ROSSEN	rossen	Verb	von Stuten: brünstig sein	https://www.dwds.de/wb/rossen
 ROSST	=ROSSEN
 ROSSTE	=ROSSEN
+ROTANG	Rotang	Substantiv	Kletterpalme, die das Peddigrohr liefert, Rattan	https://www.dwds.de/wb/Rotang
 RUBATI	Rubato	Substantiv	Musik: Vortrag in freiem, nicht streng eingehaltenem Tempo	https://www.dwds.de/wb/Rubato
 RUBBER	Rubber	Substantiv	Whist, Bridge: Robber, eine Doppelpartie; englisch auch: Gummi	Wiktionary:Robber
 RUFER	Rufer	Substantiv	jemand, der ruft	https://www.dwds.de/wb/Rufer
 RUGEL	Rugel	Substantiv	schweizerisch: rundes Stück Holz	https://www.duden.de/rechtschreibung/Rugel
 RUTTE	Rutte	Substantiv	Synonyme: Quappe, ein Süßwasserfisch (österreichisch)	OpenThesaurus:Rutte
+RÄHM	Rähm	Substantiv	waagerechter Balken einer Fachwerkwand oder eines Dachstuhls	https://www.dwds.de/wb/R%C3%A4hm
+RÄHME	=RÄHM
+RÄHMES	=RÄHM
 RÄUMER	Räumer	Substantiv	Reibahle, Werkzeug zum Nacharbeiten von Bohrungen; jemand, der etwas räumt	Wikipedia:Räumer
 RÖTEL	=Wikipedia:Rötel
 RÖTELS	=RÖTEL
@@ -871,8 +1132,11 @@ SAMMELEI	Sammelei	Substantiv	dauerndes Sammeln	https://www.dwds.de/wb/Sammelei
 SAMUM	Samum	Substantiv	heißer Sandsturm in Nordafrika und Arabien	Wikipedia:Samum
 SAMUME	=SAMUM
 SANI	=Wiktionary:Sanitäter
+SANIS	Sani	Substantiv	umgangssprachlich: Sanitäter	https://www.dwds.de/wb/Sani
 SAPIN	Sapin	Substantiv	Sappie, Hacke zum Bewegen von Baumstämmen	Wikipedia:Sapin
 SAPINE	=SAPIN
+SAPINS	Sapin	Substantiv	österreichisch: Werkzeug der Waldarbeiter zum Ziehen gefällter Stämme	https://www.dwds.de/wb/Sapin
+SAPPEL	Sappel	Substantiv	österreichisch: Werkzeug der Waldarbeiter zum Ziehen gefällter Stämme	Wikipedia:Sappie
 SCHAD	=Wiktionary:schade
 SCHAFTEN	=Wiktionary:Schaft
 SCHAKE	Schake	Substantiv	Seemannssprache: Glied einer Kette	https://www.dwds.de/wb/Schake
@@ -887,12 +1151,14 @@ SCHERUNG	Scherung	Substantiv	Mechanik, Geometrie: Verformung, bei der sich paral
 SCHIRK	=Wikipedia:Schirk
 SCHLAPPST	schlappen	Verb	umgangssprachlich: schlurfend gehen; vom Hund: schlabbernd trinken	https://www.dwds.de/wb/schlappen
 SCHLITTE	schlitten	Verb	landschaftlich, veraltet: rodeln	https://www.duden.de/rechtschreibung/schlitten
+SCHLUP	=Wiktionary:Slup
 SCHLURI	Schluri	Substantiv	umgangssprachlich: leichtsinniger, unzuverlässiger Mensch	https://www.duden.de/rechtschreibung/Schluri
 SCHMÄL	=SCHMÄLEN
 SCHMÄLE	=SCHMÄLEN
 SCHMÄLEN	schmälen	Verb	veraltend: schelten; Jägersprache, vom Reh: bellende Laute ausstoßen	https://www.dwds.de/wb/schm%C3%A4len
 SCHNAT	Schnat	Substantiv	landschaftlich: abgeschnittenes junges Reis; Grenze	https://www.dwds.de/wb/Schnat
 SCHNATE	Schnate	Substantiv	landschaftlich: abgeschnittenes junges Reis; Grenze	https://www.dwds.de/wb/Schnate
+SCHOA	=Wiktionary:Schoah
 SCHOF	Schof	Substantiv	Bund Stroh; Jägersprache: Schar Wildgänse oder Wildenten	https://www.dwds.de/wb/Schof
 SCHOFE	=SCHOF
 SCHOFEN	=SCHOF
@@ -900,6 +1166,7 @@ SCHOLLER	=SCHOLLERN
 SCHOLLERN	schollern	Verb	dumpf rollen, poltern	https://www.dwds.de/wb/schollern
 SCHRAUBEL	=Wikipedia:Schraubel
 SCHUBE	=Wiktionary:Schub
+SCHUNER	Schuner	Substantiv	Nebenform von Schoner: Segelschiff mit zwei oder mehr Masten	Wiktionary:Schoner
 SEHRE	=Wiktionary:sehren
 SEID	=Wiktionary:sein/Hilfsverb
 SEIET	=Wiktionary:sein/Hilfsverb
@@ -909,21 +1176,35 @@ SELAM	=Wiktionary:Salam
 SELAN	=Wikipedia:Selenwasserstoff
 SELAS	=SELA
 SENNA	Senna	Substantiv	Pflanze, deren Blätter als Abführmittel dienen	Wikipedia:Senna
+SEPIE	Sepie	Substantiv	Tintenfisch	https://www.dwds.de/wb/Sepie
 SERO	Sero	Substantiv	DDR: Sammlung wiederverwertbarer Altstoffe (Sekundärrohstoffe)	https://www.dwds.de/wb/Sero
+SEROS	Sero	Substantiv	in der DDR: Altstoff, der wiederverwertet wird	https://www.dwds.de/wb/Sero
 SESEL	Sesel	Substantiv	Bergfenchel, ein Doldenblütler	Wikipedia:Sesel
+SETTER	Setter	Substantiv	langhaariger Jagdhund	https://www.dwds.de/wb/Setter
+SETTERN	=SETTER
+SETUP	Setup	Substantiv	Aufbau, Einrichtung, etwa eines Programms	https://www.dwds.de/wb/Setup
+SETUPS	=SETUP
 SETZBAR	=Wiktionary:setzen
+SETZEI	Setzei	Substantiv	landschaftlich: Spiegelei	https://www.dwds.de/wb/Setzei
 SHAKE	Shake	Substantiv	Mischgetränk, kurz für Milchshake	Wikipedia:Shake
 SHAKES	=SHAKE
+SIENA	Siena	Substantiv	rotbraune Farbe	https://www.dwds.de/wb/Siena
 SIGNA	Signum	Substantiv	bildungssprachlich: Zeichen, Symbol; auch: abgekürzte Unterschrift; Mehrzahl: Signa	https://www.duden.de/rechtschreibung/Signum
 SILAN	Silan	Substantiv	Chemie: Verbindung aus Silizium und Wasserstoff	Wikipedia:Silan
 SILANE	=Wikipedia:Silane
 SILD	Sild	Substantiv	marinierter junger Hering	Wikipedia:Sild
+SINAU	Sinau	Substantiv	Frauenmantel, eine Pflanze	https://www.dwds.de/wb/Sinau
 SITE	Site	Substantiv	Website, Auftritt im Internet	Wiktionary:Website
+SITES	Site	Substantiv	Seite im Internet, Website	https://www.dwds.de/wb/Site
+SITIN	=Wiktionary:Sit-in
+SITULA	Situla	Substantiv	eimerförmiges Gefäß aus Bronze, aus der Eisenzeit	https://www.dwds.de/wb/Situla
+SKATER	Skater	Substantiv	jemand, der mit Skateboard oder Inlineskates fährt	https://www.dwds.de/wb/Skater
 SKOP	Skop	Substantiv	Geschichte: Dichter und Sänger im Gefolge eines westgermanischen Fürsten	https://www.duden.de/rechtschreibung/Skop
 SKOR	skoren	Verb	Sport, österreichisch und schweizerisch: scoren, also einen Punkt oder ein Tor machen	https://www.duden.de/konjugation/skoren
 SKORE	skoren	Verb	Sport, österreichisch und schweizerisch: scoren, also einen Punkt oder ein Tor machen	https://www.duden.de/konjugation/skoren
 SKORET	skoren	Verb	Sport, österreichisch und schweizerisch: scoren, also einen Punkt oder ein Tor machen	https://www.duden.de/konjugation/skoren
 SKOTE	Skote	Substantiv	Angehöriger eines alten irischen Stamms, der sich in Schottland niederließ	https://www.duden.de/rechtschreibung/Skote
+SKOTEN	Skote	Substantiv	Angehöriger eines keltischen Volksstamms in Irland und Schottland	Wikipedia:Skoten
 SLAM	Slam	Substantiv	Wettbewerb im Vortragen eigener Texte, Poetry-Slam; Whist, Bridge: höchstes Spiel	Wikipedia:Slam
 SLAMM	=SLAMMEN
 SLAMME	=SLAMMEN
@@ -940,21 +1221,30 @@ SOSST	=SOSSEN
 SOSSTE	=SOSSEN
 SOTTO	sotto	Adverb	in „sotto voce“, Musik: mit gedämpfter Stimme	https://www.dwds.de/wb/sotto
 SPAKE	Spake	Substantiv	Seemannssprache: Hebel, Hebebaum	https://www.dwds.de/wb/Spake
+SPAKEN	Spake	Substantiv	Seemannssprache: Griff am Steuerrad; Hebel	https://www.dwds.de/wb/Spake
 SPAMM	=SPAMMEN
+SPAMME	spammen	Verb	massenhaft unerwünschte Mails oder Nachrichten schicken	https://www.dwds.de/wb/spammen
 SPAMMEN	spammen	Verb	massenhaft unerwünschte Nachrichten verschicken	https://www.dwds.de/wb/spammen
 SPARK	Spark	Substantiv	Nelkengewächs auf Sandböden	https://www.dwds.de/wb/Spark
 SPARR	=SPARREN
 SPARREN	sparren	Verb	Boxen: mit einem Partner im Training kämpfen	https://www.dwds.de/wb/sparren
 SPEIK	=Wikipedia:Speik
+SPETT	spetten	Verb	schweizerisch: stundenweise im Haushalt aushelfen	https://www.dwds.de/wb/spetten
 SPIER	Spier	Substantiv	norddeutsch: Spitze eines Grashalms	https://www.dwds.de/wb/Spier
+SPIERE	Spiere	Substantiv	Seemannssprache: Rundholz, Stange	https://www.dwds.de/wb/Spiere
+SPIEREN	=SPIERE
 SPIKE	Spike	Substantiv	Stift aus Metall an Reifen oder Schuhsohlen gegen das Rutschen	Wikipedia:Spike
 SPILL	=Wikipedia:Spill
 SPINTIG	spintig	Adjektiv	landschaftlich, von Brot und Gebäck: nicht ganz durchgebacken, noch teigig	https://www.duden.de/rechtschreibung/spintig
 SPINTIGE	spintig	Adjektiv	landschaftlich, von Brot und Gebäck: nicht ganz durchgebacken, noch teigig	https://www.duden.de/rechtschreibung/spintig
 SPIRAL	spiral	Adjektiv	in Windungen verlaufend wie eine Spirale	https://www.dwds.de/wb/spiral
 SPIRALER	=SPIRAL
+SPIRIT	Spirit	Substantiv	Geist eines Verstorbenen; auch: Geist, der eine Gruppe erfüllt	https://www.dwds.de/wb/Spirit
+SPISS	spissen	Verb	Jägersprache, vom Haselhahn: den Lockruf ausstoßen	https://www.dwds.de/wb/spissen
+SPISSE	=SPISS
 SPLEN	Splen	Substantiv	Medizin, griechisch: die Milz	https://www.dwds.de/wb/Splen
 SPOR	Spor	Substantiv	landschaftlich: Schimmelpilz	https://www.dwds.de/wb/Spor
+SPORES	Spor	Substantiv	landschaftlich: Schimmel	https://www.dwds.de/wb/Spor
 SPOTZ	=SPOTZEN
 SPOTZE	=SPOTZEN
 SPOTZEN	spotzen	Verb	Synonyme: stottern, Fehlzündungen haben (vom Motor)	OpenThesaurus:spotzen
@@ -963,6 +1253,9 @@ SPRENZ	=SPRENZEN
 SPRENZEN	sprenzen	Verb	landschaftlich: sprengen, sprühen	https://www.dwds.de/wb/sprenzen
 SPRENZT	=SPRENZEN
 SPROTT	Sprott	Substantiv	Synonyme: Sprotte, ein kleiner Fisch	OpenThesaurus:Sprott
+SPRUE	Sprue	Substantiv	Medizin: Krankheit des Dünndarms, bei der er Nahrung schlecht aufnimmt	https://www.dwds.de/wb/Sprue
+SPRUEN	=SPRUE
+SPULER	Spuler	Substantiv	jemand, der Garn aufspult; auch: Spulvorrichtung	https://www.dwds.de/wb/Spuler
 STADEL	Stadel	Substantiv	Synonyme: Scheune, Schober (süddeutsch, österreichisch, schweizerisch)	OpenThesaurus:Stadel
 STALLENDE	=Wiktionary:stallen
 STALLENDEN	=Wiktionary:stallen
@@ -972,36 +1265,48 @@ STASE	=Wiktionary:Stasis
 STECH	=Wiktionary:stechen/Verb
 STEHL	=Wiktionary:stehlen
 STEK	=Wikipedia:Schifferknoten
+STENGE	Stenge	Substantiv	Seemannssprache: Verlängerung des Mastes	https://www.dwds.de/wb/Stenge
+STEPPS	Stepp	Substantiv	Tanz, bei dem Schuhspitze und Absatz den Takt klopfen	https://www.dwds.de/wb/Stepp
 STERB	=Wiktionary:sterben/Verb
 STERE	=Wiktionary:Ster
 STERIN	=Wikipedia:Sterine
 STICKEL	=Wikipedia:Stickel
 STIEM	=Wiktionary:stiemen
 STOI	stoi	Interjektion	russisch: halt!, stehen bleiben!	https://www.duden.de/rechtschreibung/stoi
+STORG	storgen	Verb	landschaftlich: als Landstreicher umherziehen	https://www.duden.de/rechtschreibung/storgen
 STOVE	Stove	Substantiv	norddeutsch: Trockenraum	https://www.dwds.de/wb/Stove
 STOW	=STOWEN
 STOWEN	stowen	Verb	norddeutsch: dünsten, dämpfen	https://www.dwds.de/wb/stowen
 STRAK	=Wikipedia:Strak
+STRAKE	Strak	Substantiv	Schiffbau: Verlauf der Linien eines Schiffsrumpfs	https://www.dwds.de/wb/Strak
 STRAKEN	straken	Verb	Schiffbau, Technik: in einer glatten Kurve verlaufen	https://www.dwds.de/wb/straken
 STRAKT	=STRAKEN
+STRAMMET	strammen	Verb	straff ziehen; straff anliegen	https://www.dwds.de/wb/strammen
+STRATI	Stratus	Substantiv	niedrige Schichtwolke	-
 STRUB	strub	Adjektiv	schweizerisch, landschaftlich: struppig, zerzaust; schwierig	https://www.dwds.de/wb/strub
 STRUBE	=STRUB
 STRUMA	=Wikipedia:Struma
 STUCKE	=Wiktionary:Stuck
+STUNK	Stunk	Substantiv	umgangssprachlich: Zank, Streit	https://www.dwds.de/wb/Stunk
 SUADE	Suade	Substantiv	Synonyme: Redeschwall, Wortschwall	OpenThesaurus:Suade
 SUDELEI	Sudelei	Substantiv	unsaubere, schlampige Arbeit, Pfusch	Wiktionary:Pfusch
 SUMMA	=Wikipedia:Summa
 SUMO	=Wikipedia:Sumō
+SURF	=Wiktionary:surfen/Verb
 SUST	=Wikipedia:Sust
 SUTUR	=Wikipedia:Sutur
+SYNOD	Synod	Substantiv	früher die oberste Behörde der russisch-orthodoxen Kirche	https://www.dwds.de/wb/Synod
 SÄGENS	=Wiktionary:sägen
 SÄLI	Säli	Substantiv	schweizerisch: besonderer Raum in einem Gasthaus	https://www.duden.de/rechtschreibung/Saeli
 SÄUMER	=Wikipedia:Säumer
+SÖLDEN	=Wiktionary:Sölde
+SÜDE	Süd	Substantiv	dichterisch: Südwind	https://www.dwds.de/wb/S%C3%BCd
 TABULA	=Wikipedia:Tabula
 TAGINE	=Wikipedia:Tajine
 TAIKO	=Wikipedia:Taiko
 TAIS	=Wikipedia:Tais
 TAKA	=Wikipedia:Taka
+TAKLER	Takler	Substantiv	Handwerker, der Schiffe mit Takelwerk ausrüstet	https://www.dwds.de/wb/Takler
 TAKLUNG	Taklung	Substantiv	Seemannssprache: Takelung, das Auftakeln oder die Art der Takelage	https://www.duden.de/rechtschreibung/Taklung
 TALA	Tala	Substantiv	rhythmisches Muster der indischen Musik; auch: Währung von Samoa	Wikipedia:Tala
 TALAB	talab	Adverb	talabwärts	https://www.dwds.de/wb/talab
@@ -1009,13 +1314,16 @@ TALAUS	talaus	Adverb	zum Ausgang des Tals hin	https://www.dwds.de/wb/talaus
 TALEIN	talein	Adverb	in das Tal hinein	https://www.dwds.de/wb/talein
 TALGEN	talgen	Verb	mit Talg einreiben; wie Talg schmecken	https://www.dwds.de/wb/talgen
 TALGEST	=TALGEN
+TALKER	Talker	Substantiv	umgangssprachlich: Moderator einer Talkshow; jemand, der gern redet	https://www.dwds.de/wb/Talker
 TAMP	=Wiktionary:Tampen
 TAMPE	=Wiktionary:Tampen
 TAMPS	=Wiktionary:Tampen
 TAPFE	Tapfe	Substantiv	Fußspur	https://www.dwds.de/wb/Tapfe
 TAPFEN	Tapfen	Substantiv	Fußspur	https://www.dwds.de/wb/Tapfen
+TAPPRIG	tapprig	Adjektiv	landschaftlich: tatterig, zittrig und unsicher	https://www.dwds.de/wb/tapprig
 TAROT	=Wikipedia:Tarot
 TARTAN	Tartan	Substantiv	Synonyme: Schottenmuster, Schottenkaro	OpenThesaurus:Tartan
+TARTES	=Wiktionary:Tarte
 TASK	Task	Substantiv	Aufgabe, Vorgang auf einem Computer	Wikipedia:Task
 TASTER	Taster	Substantiv	Synonyme: Taste, Druckschalter	OpenThesaurus:Taster
 TEAS	Tea	Substantiv	Jargon: Haschisch; englisch für Tee	https://www.duden.de/rechtschreibung/Tea
@@ -1028,32 +1336,42 @@ TEIGER	teig	Adjektiv	landschaftlich, von Obst: überreif, weich	https://www.dude
 TEISTE	Teiste	Substantiv	Seevogel im Norden, Gryllteiste	Wikipedia:Teiste
 TELA	Tela	Substantiv	Medizin: Gewebe, Gewebeschicht	-
 TELLERE	tellern	Verb	auf dem Rücken schwimmen und dabei nur die Hände bewegen	https://www.duden.de/rechtschreibung/tellern
+TEMAKI	Temaki	Substantiv	von Hand zur Tüte gerolltes Sushi	-
+TENGE	Tenge	Substantiv	Währung von Kasachstan	Wikipedia:Tenge
 TENN	=Wiktionary:Tenne
 TENÜ	Tenü	Substantiv	schweizerisch: Kleidung, Art, sich zu kleiden	https://www.dwds.de/wb/Ten%C3%BC
+TENÜS	Tenü	Substantiv	schweizerisch: Kleidung, Anzug, Uniform	https://www.dwds.de/wb/Ten%C3%BC
 TEPP	=Wiktionary:Depp
 TERTIA	Tertia	Substantiv	früher: die vierte und fünfte Klasse des Gymnasiums; auch: eine Schriftgröße	Wikipedia:Tertia
 TETRA	Tetra	Substantiv	Synonyme: Tetrachlorkohlenstoff, früher ein Reinigungsmittel	OpenThesaurus:Tetra
 TEUERN	=Wiktionary:teuer
 TIMER	Timer	Substantiv	Zeitschaltuhr, Kurzzeitwecker; Elektronik: Zeitgeber	https://www.dwds.de/wb/Timer
+TIPPER	Tipper	Substantiv	jemand, der tippt, auf der Tastatur oder im Lotto	https://www.dwds.de/wb/Tipper
+TIPPO	Tippo	Substantiv	scherzhaft: Tippfehler	OpenThesaurus:Tippo
 TIRASS	=Wikipedia:Tirass
 TIROS	Tiro	Substantiv	veraltet: Anfänger, Rekrut	https://www.dwds.de/wb/Tiro
+TITANE	=Wiktionary:Titan
 TITRE	Titre	Substantiv	veraltet: Titer; in Frankreich: Feingehalt einer Münze	https://www.duden.de/rechtschreibung/Titre
 TITRES	Titre	Substantiv	veraltet: Titer; in Frankreich: Feingehalt einer Münze	https://www.duden.de/rechtschreibung/Titre
 TOLAR	=Wikipedia:Tolar
 TONENS	=Wiktionary:tonen
 TONIG	tonig	Adjektiv	Ton enthaltend, wie Ton	https://www.dwds.de/wb/tonig
 TOPIK	Topik	Substantiv	Rhetorik: Lehre von den Topoi, den allgemeinen Gesichtspunkten; Medizin: Lage der Organe	https://www.dwds.de/wb/Topik
+TORR	Torr	Substantiv	frühere Maßeinheit des Drucks, ein Millimeter Quecksilbersäule	https://www.dwds.de/wb/Torr
 TOXIN	=Wikipedia:Toxin
 TRADE	Trade	Substantiv	Synonyme: Abschluss eines Geschäfts, Handel an der Börse	OpenThesaurus:Trade
 TRADEN	traden	Verb	Börse: mit Wertpapieren handeln	Wikipedia:Traden
+TRADER	Trader	Substantiv	Händler an der Börse	https://www.dwds.de/wb/Trader
 TRADET	=TRADEN
 TRADETE	=TRADEN
 TRAGIK	=Wikipedia:Tragik
+TRAIL	Trail	Substantiv	Pfad zum Wandern, Laufen, Radfahren oder Reiten	https://www.dwds.de/wb/Trail
 TRANIG	tranig	Adjektiv	Synonyme: langsam, träge (umgangssprachlich); ölig wie Tran	OpenThesaurus:tranig
 TRANIGE	=TRANIG
 TRAP	Trap	Substantiv	Disziplin des Tontaubenschießens; auch: ein Musikstil	Wikipedia:Trap
 TRAPPEN	trappen	Verb	mit kurzen, hörbaren Schritten gehen	https://www.dwds.de/wb/trappen
 TRAPPET	=TRAPPEN
+TRARA	Trara	Substantiv	Hornsignal; umgangssprachlich: großes Getue, Lärm	https://www.dwds.de/wb/Trara
 TRAUNER	Trauner	Substantiv	österreichisch: flaches Lastschiff	https://www.dwds.de/wb/Trauner
 TRAUNERS	=TRAUNER
 TREBE	Trebe	Substantiv	in „auf Trebe“: von zu Hause weggelaufen, auf der Straße lebend	Wikipedia:Trebe
@@ -1067,16 +1385,25 @@ TRIGON	Trigon	Substantiv	Synonyme: Dreieck (Fachwort)	OpenThesaurus:Trigon
 TRIGONE	=TRIGON
 TRINE	Trine	Substantiv	umgangssprachlich, abwertend: ungeschickte, träge Frau	https://www.dwds.de/wb/Trine
 TROER	Troer	Substantiv	Synonyme: Trojaner, Bewohner Trojas	OpenThesaurus:Troer
+TROMPET	=Wiktionary:trompeten/Verb
 TRUB	Trub	Substantiv	Bodensatz bei Wein oder Bier	Wiktionary:Bodensatz
+TRUBS	Trub	Substantiv	Brauerei: Bodensatz beim Bierbrauen	https://www.dwds.de/wb/Trub
 TRUM	=Wiktionary:Trumm
 TRUME	=Wiktionary:Trumm
+TRUMEN	Trum	Substantiv	Bergbau: Abteilung eines Schachts; Technik: frei laufender Teil eines Förderbands	https://www.dwds.de/wb/Trum
 TRUMS	=Wiktionary:Trumm
+TRUTEN	Trute	Substantiv	schweizerisch: Truthenne	-
 TRÄG	=Wiktionary:träge
 TRÄUF	=TRÄUFEN
 TRÄUFEN	träufen	Verb	veraltet: träufeln, in Tropfen fallen lassen	https://www.dwds.de/wb/tr%C3%A4ufen
 TSCHÖ	=Wiktionary:tschüs
+TSUGEN	Tsuga	Substantiv	Hemlocktanne, ein Nadelbaum in Nordamerika und Ostasien	https://www.dwds.de/wb/Tsuga
+TUCHNE	=Wiktionary:tuchen/Adjektiv
+TUCHNER	=Wiktionary:tuchen/Adjektiv
+TURBO	Turbo	Substantiv	Lader, der die Abgase eines Motors nutzt; umgangssprachlich: Auto damit	https://www.dwds.de/wb/Turbo
 TURF	Turf	Substantiv	Synonyme: Pferderennbahn	OpenThesaurus:Turf
 TURON	Turon	Substantiv	Geologie: ein Abschnitt der Kreidezeit	Wikipedia:Turon
+TÄFER	Täfer	Substantiv	schweizerisch: Täfelung	Wikipedia:Täfelung
 TÄLCHEN	=Wiktionary:Tal
 ULEN	ulen	Verb	norddeutsch: mit einem Handbesen fegen	https://www.dwds.de/wb/ulen
 ULEND	=ULEN
@@ -1087,9 +1414,14 @@ UMMA	=Wikipedia:Umma
 UMME	umme	Adverb	Synonyme: umsonst, kostenlos (umgangssprachlich, meist „für umme“)	OpenThesaurus:umme
 UMSTEIGER	Umsteiger	Substantiv	jemand, der umsteigt	https://www.dwds.de/wb/Umsteiger
 UNAU	=Wikipedia:Eigentliches Zweifingerfaultier
+UNGARE	ungar	Adjektiv	nicht gar	https://www.dwds.de/wb/ungar
 UNGELD	=Wikipedia:Ungeld
+UNGETREU	ungetreu	Adjektiv	gehoben: nicht treu	https://www.dwds.de/wb/ungetreu
 UNIT	Unit	Substantiv	Einheit, Baugruppe; Maß für Gehäuse in der Elektronik	Wikipedia:Unit
 UNITÄT	Unität	Substantiv	Synonyme: Einheit, Einzigkeit	OpenThesaurus:Unität
+UNKRAUTE	=Wiktionary:Unkraut
+UNNÜTZERE	=Wiktionary:unnütz/Adjektiv
+UNNÜTZERER	=Wiktionary:unnütz/Adjektiv
 URADEL	Uradel	Substantiv	Synonyme: alter Adel	OpenThesaurus:Uradel
 URAT	Urat	Substantiv	Synonyme: Salz der Harnsäure	OpenThesaurus:Urat
 URATE	=URAT
@@ -1097,6 +1429,8 @@ URATS	=URAT
 URIAN	Urian	Substantiv	der Teufel; veraltet: unerwünschter Gast	Wiktionary:Satan
 URIANE	=URIAN
 USANZ	=Wiktionary:Usance
+UZENS	=Wiktionary:uzen/Verb
+UZEREI	Uzerei	Substantiv	umgangssprachlich: Neckerei	https://www.dwds.de/wb/Uzerei
 VADOS	vados	Adjektiv	Geologie: im Boden versickert (Wasser)	https://www.dwds.de/wb/vados
 VALE	vale	Interjektion	Synonyme: lebe wohl!, ade! (lateinisch)	OpenThesaurus:vale
 VALIDER	=Wiktionary:valid
@@ -1104,6 +1438,9 @@ VALIDERE	=Wiktionary:valid
 VALIDEREN	=Wiktionary:valid
 VATA	Vata	Substantiv	eines der drei Elemente der indischen Ayurveda-Lehre	Wikipedia:Vata
 VATIKAN	Vatikan	Substantiv	Sitz des Papstes in Rom	https://www.dwds.de/wb/Vatikan
+VATU	Vatu	Substantiv	Währung von Vanuatu	Wikipedia:Vatu
+VENN	=Wiktionary:Fenn
+VENNER	Venner	Substantiv	schweizerisch: Fähnrich	https://www.duden.de/rechtschreibung/Venner
 VERKÜND	=Wiktionary:verkünden
 VERKÜNDER	Verkünder	Substantiv	Synonyme: Bote, Herold, Sprachrohr	OpenThesaurus:Verkünder
 VERLES	=Wiktionary:verlesen
@@ -1122,12 +1459,14 @@ VOLAND	Voland	Substantiv	alte Bezeichnung für den Teufel	Wikipedia:Voland
 VOLANDE	=VOLAND
 VOLLST	=Wiktionary:voll/Adjektiv
 VORTEX	Vortex	Substantiv	Synonyme: Wirbel	OpenThesaurus:Vortex
+WANSTE	=Wiktionary:Wanst
 WECKES	Weck	Substantiv	süddeutsch: Brötchen; längliches Brot	Wiktionary:Wecken
 WEGER	Weger	Substantiv	Schiffbau: Planke der inneren Verkleidung	https://www.dwds.de/wb/Weger
 WEHL	=Wiktionary:Wehle
 WEITS	Weit	Substantiv	fachsprachlich: größte Breite eines Schiffs	https://www.duden.de/rechtschreibung/Weit_Schiff_Abmessung
 WELF	=WELFER
 WELFER	Welf	Substantiv	veraltet: Welpe, junger Hund	https://www.duden.de/rechtschreibung/Welf
+WELFES	=WELFER
 WELLENS	=Wiktionary:wellen
 WELLER	Weller	Substantiv	Lehm, mit Stroh vermischt, zum Ausfüllen von Fachwerk	https://www.dwds.de/wb/Weller
 WELLERE	wellern	Verb	Lehm mit Stroh mischen; Fachwerk mit solchem Lehm ausfüllen	https://www.duden.de/rechtschreibung/wellern
@@ -1135,7 +1474,9 @@ WERB	=Wiktionary:werben
 WERF	=Wiktionary:werfen
 WESE	=WESEN
 WESEN	wesen	Verb	gehoben, veraltet: da sein, wirken	https://www.dwds.de/wb/wesen
+WIDUM	Widum	Substantiv	österreichisch: Pfarrhof, Pfarrgut	https://www.dwds.de/wb/Widum
 WIEBEL	Wiebel	Substantiv	Kornkäfer	https://www.dwds.de/wb/Wiebel
+WIEBLE	wiebeln	Verb	ostmitteldeutsch: sich lebhaft bewegen	https://www.duden.de/rechtschreibung/wiebeln
 WIELING	Wieling	Substantiv	Seemannssprache: Fender aus Tauwerk rings um ein Boot	https://www.dwds.de/wb/Wieling
 WIET	=WIETEN
 WIETEN	wieten	Verb	landschaftlich: jäten	https://www.dwds.de/wb/wieten
@@ -1158,6 +1499,7 @@ WÄRT	=Wiktionary:sein/Hilfsverb
 ZAG	zag	Adjektiv	gehoben: scheu, zaghaft	https://www.dwds.de/wb/zag
 ZAGER	=ZAG
 ZAUCHE	Zauche	Substantiv	veraltet: Hündin; auch: nachlässige Frau	Wiktionary:Hündin
+ZEIDEL	zeideln	Verb	früher: den Honig wilder Bienen aus den Waben schneiden	https://www.dwds.de/wb/zeideln
 ZEIGENS	=Wiktionary:zeigen
 ZEINE	Zeine	Substantiv	landschaftlich, schweizerisch: Korb, korbartiger Behälter, auch Zaine geschrieben	https://www.duden.de/rechtschreibung/Zaine
 ZEIS	=ZEISEN
@@ -1166,6 +1508,8 @@ ZEISEN	zeisen	Verb	bairisch: auseinanderzupfen	https://www.dwds.de/wb/zeisen
 ZEIST	=ZEISEN
 ZEISTE	=ZEISEN
 ZEISTEN	=ZEISEN
+ZELLIG	zellig	Adjektiv	aus Zellen bestehend, zellenförmig	OpenThesaurus:zellig
+ZELLIGE	=ZELLIG
 ZENT	Zent	Substantiv	Mittelalter: Unterbezirk einer Grafschaft; in fränkischer Zeit: Siedlungsverband mit eigenem Gericht	https://www.dwds.de/wb/Zent
 ZERAT	Zerat	Substantiv	Wachssalbe ohne Wasser	https://www.dwds.de/wb/Zerat
 ZEREBRA	=ZEREBRUM
@@ -1176,7 +1520,9 @@ ZIELENS	=Wiktionary:zielen
 ZIEM	=Wiktionary:ziemen
 ZIERAT	=Wiktionary:Zierrat
 ZIGER	=Wiktionary:Zieger
+ZIGERS	Ziger	Substantiv	schweizerisch: Quark, Kräuterkäse	https://www.dwds.de/wb/Ziger
 ZILIE	=Wikipedia:Zilie
+ZIMENT	Ziment	Substantiv	österreichisch, veraltet: metallenes Messgefäß der Wirte	https://www.dwds.de/wb/Ziment
 ZIPF	Zipf	Substantiv	landschaftlich: Zipfel; auch: Pips, eine Krankheit beim Geflügel	https://www.duden.de/rechtschreibung/Zipf_Krankheit
 ZIPFE	Zipf	Substantiv	landschaftlich: Zipfel; auch: Pips, eine Krankheit beim Geflügel	https://www.duden.de/rechtschreibung/Zipf_Krankheit
 ZOBER	Zober	Substantiv	landschaftlich: Zuber	https://www.dwds.de/wb/Zober
@@ -1185,6 +1531,8 @@ ZUCKS	=Wiktionary:zucken/Verb
 ZULL	=ZULLEN
 ZULLEN	zullen	Verb	landschaftlich: saugen, lutschen	https://www.dwds.de/wb/zullen
 ZUTRITTE	=Wiktionary:Zutritt
+ZUTUE	=Wiktionary:zutun/Verb
+ZWEHLE	Zwehle	Substantiv	landschaftlich: Tischtuch, Handtuch	https://www.dwds.de/wb/Zwehle
 ÄHEM	ähem	Interjektion	Laut beim Räuspern oder Zögern	Wiktionary:äh
 ÄSTER	Aast	Substantiv	landschaftlich: Aas, auch als Schimpfwort; Mehrzahl: Äster	https://www.duden.de/rechtschreibung/Aester
 ÄTTI	Ätti	Substantiv	südwestdeutsch, schweizerisch: Vater	Wiktionary:Tate
