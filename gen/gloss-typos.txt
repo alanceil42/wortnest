@@ -224,6 +224,8 @@ Giebel	Fisch, der der Gattung der Karpfenfische, carassius gibelio angehört	Fis
 Gilde	mittelalterliche, (selbstnützige ist korrekter, genossenschaftlich ist falsch) Vereinigung	mittelalterliche Vereinigung
 Gips	fester, und	fester und
 Gips	auch Gestein das	auch Gestein, das
+gläubig	[1]	eine religiöse Anschauung vertretend; an einen Gott oder Götter glaubend
+gläubig	[2]	vertrauensvoll
 Glimpf	[1]	veraltet: Nachsicht, Schonung, Milde
 Gnitze	aus der Familie Zweiflügler	aus der Ordnung der Zweiflügler
 Gotik	Jahrhunderts der	Jahrhunderts, der
@@ -285,6 +287,9 @@ Inro	das reich verziert	der reich verziert
 intern	[1]	nur innerhalb einer Gruppe oder Einrichtung, nicht für Außenstehende bestimmt
 irden	Ton¹	Ton
 Iris/1	Schwertlilien (Iris)	Schwertlilien)
+irre	[1]	umgangssprachlich: sehr gut und beeindruckend
+irre	[2]	nicht mehr so gut konzentriert, verwirrt
+irre	[4]	-
 Isch	der einer Frau oder einem Mann befreundet	der eine Frau oder ein Mann befreundet
 Isch	[3]	umgangssprachlich: Geliebter einer Frau oder eines Mannes
 Isochrone	[3]	-
@@ -364,6 +369,11 @@ Kürassier	Reiterei der einen	Reiterei, der einen
 küren	[1]	jemandem einen Titel verleihen, ihn zum Sieger wählen
 küren	[2]	veraltet: auswählen, eine Entscheidung für etwas treffen
 Kuss	[1]	Berührung mit den Lippen, als Zeichen der Liebe, Freundschaft, Verehrung oder zum Gruß
+laden/1	[1]	etwas auf oder in ein Fahrzeug, Transportmittel oder auf ein Lasttier schaffen
+laden/1	[2]	Daten von einem Speicher lesen oder aus einem Netzwerk empfangen
+laden/1	[3]	einen Akkumulator (Akku) oder Kondensator mit elektrischer Energie auffüllen
+laden/1	[4]	eine Schusswaffe mit Munition versehen
+laden/1	[5]	-
 Lader	Programm, dass	Programm, das
 Lahme	Hinkefuss	Hinkefuß
 lahmen	[1]	wegen einer Verletzung oder Behinderung ungleichmäßig gehen; übertragen: nicht recht vorankommen, etwa die Wirtschaft

@@ -50,7 +50,7 @@ ERLAG	^erliegen
 ERLEN	^Erle
 ESCHEN	^Esche
 EXEN	^exen
-FETTE	^Fett
+FETTE	^Fett ^fett
 FLIESS	^fließen
 FLOCKEN	^Flocke
 FRISTEN	^Frist
@@ -64,7 +64,7 @@ HALLEN	^Halle
 HASTE	^hasten
 HAUBEN	^Haube
 HAUE	^hauen
-HEILIGEN	^Heiliger
+HEILIGEN	^heilig/Adjektiv ^Heiliger
 HETZ	^hetzen
 HEUERT	^heuern
 HEXEN	^Hexe
@@ -79,7 +79,7 @@ KEULEN	^Keule
 KLAU	^klauen
 KLEBE	^kleben
 KORALLEN	^Koralle
-KRANKEN	^Kranker
+KRANKEN	^krank ^Kranker ^Kranke
 KREIDEN	^Kreide
 LABE	^laben
 LAHMEN	^lahmen ^lahm ~Lahmer ~Lahme
@@ -173,7 +173,7 @@ ALTE	^alt
 ALTES	^alt
 ARGE	^arg
 ARGEN	^arg
-ARME	^Arm
+ARME	^Arm ^arm
 ASSE	^Ass
 ASSES	^Ass
 ESSE	^essen
@@ -196,7 +196,7 @@ FEINST	^fein
 FREIE	^frei
 FUTTERN	^futtern
 GEFALLEN	^gefallen/Verb
-GLÄUBIGE	~Gläubiger
+GLÄUBIGE	~Gläubiger ^gläubig
 GNOME	^Gnom
 GUTER	^gut
 HALIT	Halit	Substantiv	[1] Steinsalz: das Mineral, aus dem unser Kochsalz besteht
@@ -250,7 +250,7 @@ LINKE	^link
 GELTE	^gelten
 MAGRE	^mager
 MALES	^Mal/2
-MATTEN	^Matte/1
+MATTEN	^Matte/1 ^matt ~Matta
 MAUSTE	^mausen
 MAUERE	^mauern
 MIESE	^mies
@@ -316,3 +316,59 @@ SOLL	^sollen
 WUST	~Wust/Abkürzung
 ZANI	~Zane
 REFFE	^Reff/3
+REICH	^reich
+REICHE	^reich
+REICHEN	^reichen ^reich
+REICHER	^reich
+HEISSE	^heißen/1 ^heiß
+HEISSEN	^heißen/1 ^heiß
+HEISSES	^heiß
+LAHME	~Lahme ^lahm
+BLINDE	^blind
+BLINDER	^blind
+ALTER	^Alter/Substantiv ^alt ~Alter/1
+BANGE	^bange
+BEIGEN	^beige
+DICHTE	^Dichte ^dicht
+DICHTER	^Dichter ^dicht
+DOLLE	^doll
+FIXEN	^fixen ^fix
+FIXER	^Fixer ^fix
+GLEICHE	^gleich/Adjektiv
+GLEICHEN	^gleich/Adjektiv
+GRAUEN	^Grauen ^grau
+HEILIGE	^heilig/Adjektiv
+HELLES	^hell
+HIPPE	^hip
+IRRE	~Irre/2
+LANGE	^lange ^lang
+LAUT	^laut/Adjektiv
+LAUTER	^laut/Adjektiv ^lauter/Adverb
+LIEBE	^Liebe ^lieb
+LIEBEN	^lieben ^Liebe ^lieb
+LIEBER	^lieber ^lieb
+LINKER	^link/Adjektiv
+LOSEN	^losen/1 ^lose
+MATTE	^Matte/1 ^matt
+NAHEN	^nahe/Adjektiv
+PINKE	^pink
+REIF	^reif
+REIFE	^Reife ^reif
+RUNDE	^Runde ^rund/Adjektiv
+SCHEUER	^Scheuer ^scheu
+STILLE	^Stille ^still
+STILLEN	^stillen ^Stillen ^still
+TAUBE	^Taube/1 ^taub
+TAUBEN	^Taube/1 ^taub
+TOLLEN	^toll/Adjektiv
+TOTE	^tot
+TOTEN	^tot
+TOTER	^tot
+WEISEN	^weisen ^Weise/1 ^weise
+WIRREN	^Wirren ^wirr
+BAUTE	^bauen
+LADE	^Lade ^laden
+MACHT	^Macht ^machen
+SCHAU	^Schau ^schauen
+STAND	^Stand ^stehen
+TATEN	^Tat ^tun/Verb ~Tate
