@@ -52,7 +52,9 @@ Wiktionary, word explanations
     Wiktionary, dump of 2026-11-01, as extracted by wiktextract (Tatu Ylonen,
     https://github.com/tatuylonen/wiktextract) and published by kaikki.org. gen/gloss.py
     shortened them (at most 3 base forms, 4 meanings each, 200 characters a meaning) and left
-    out names and vulgar meanings, and derogatory meanings where a word has others. The files
+    out names, vulgar and insulting meanings, and derogatory ones that are not a word's first.
+    The texts are changed in part: slips corrected, meanings put in another order, left out or
+    written anew (gen/gloss-typos.txt and gen/gloss-fix.txt list each change). The files
     puzzles/gloss-*.json are licensed under CC BY-SA 4.0 as well. The page names each
     explanation's Wiktionary entry.
 

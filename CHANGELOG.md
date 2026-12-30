@@ -9,6 +9,10 @@ that are not released yet collect under "Unreleased".
 
 - A word's explanation gives the meaning you know first: a plural its noun before a rare verb of the
   same letters, and a word's first meaning also where the dictionary marks it as derogatory.
+- All explanations read once more: slips of the dictionary corrected, missing meanings written in, crude
+  further meanings of everyday words left out.
+- What one calls people (a show-off, a miser) is a bonus word now, no longer a hidden one; insults and
+  coarse words don't count at all. 11 days and 37 Kopfnüsse from 2027-01-02 on have new boards for it.
 
 ## 2.21.1 - 2026-12-30
 
