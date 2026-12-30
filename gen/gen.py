@@ -73,6 +73,8 @@
 # 2.15: special days are as hard as other days, from SPECIAL_EVEN_FROM: DAY_LINES lines and an expected time
 #   of SPECIAL_TIME instead of 20 lines and 128 s at least, so fewer of the day's words (SPECIAL_T): a
 #   holiday's board was too hard for somebody's first game
+# 2.21: a Kopfnuss is picked from 8 times the tries, and a recent target costs more the more recent it is
+#   (kn_recent): with 3 boards to pick from, as before, the same few words came back every week
 # 0.2.4: --rebonus: a list change that only adds bonus words refreshes every day's bonus list in
 #   place (boards and ids unchanged); --redo alone left them on the days it didn't touch
 #
@@ -1080,8 +1082,9 @@ def redo(a, dates):
 
 # ---------- Kopfnüsse: one hard extra board a day, each with one rare word ----------
 
-KN_TRIES = int(os.environ.get('KN_TRIES', 60000))    # tries per rare word and use, in kn.rs (the env:
-                                                  # tests only, as MAX_TRIES)
+KN_TRIES = int(os.environ.get('KN_TRIES', 480000))   # tries per rare word and use, in kn.rs (the env:
+                                                  # tests only, as MAX_TRIES); 60,000 left a day 3 boards
+                                                  # to pick from in the middle, these 23
 KN_LINES = 21        # a Kopfnuss has KN_LINES to KN_MAXLINES lines (more get frustrating), and
 KN_MAXLINES = 22     # draft3 over KN_CAP
 KN_CAP = 350         # s
@@ -1112,11 +1115,12 @@ KN_COMMON = 4.5      # at most KN_MAXCOMMON targets of this Zipf or more,
 KN_MAXCOMMON = 1
 KN_MAXCORE = 3       # no big word core (core()): its words give each other away
 KN_KEEP = 5          # the boards nearest the aim kn.rs hands back for a word: the first that passes here is taken
-# the other targets come back less: each target of a Kopfnuss of the KN_RECENT days around counts as
-# KN_REPEAT off the aim, so a board without them wins within the band (before, from 2026-12-19 on, TARO was a target in 50
-# Kopfnüsse, SARI in 44)
+# the other targets come back less: each target of a Kopfnuss of the KN_RECENT days around counts against a
+# board, KN_REPEAT the day after and less each day further off (kn_recent), so within the band the words
+# decide and the mean Zipf only between equals. Measured on the 328 Kopfnüsse from 2027-01-02: targets back within 7 days
+# 44 instead of 304 (0.05 for each, near or far, and 60,000 tries), boards without a target of the 14 days before 246 instead of 89
 KN_RECENT = int(os.environ.get('KN_RECENT', 30))
-KN_REPEAT = float(os.environ.get('KN_REPEAT', 0.05))
+KN_REPEAT = float(os.environ.get('KN_REPEAT', 1))
 # a Kopfnuss takes no target of its own day's board (from KN_APART_FROM; before it they stay as played: 28 of 340
 # dates from 2026-12-21 had one, a special day's words or a reversed pair such as EBER and REBE)
 KN_APART_FROM = os.environ.get('KN_APART_FROM', '2026-12-22')
@@ -1216,7 +1220,7 @@ def kn_check(rare, seed, letters, edges, theme=(), apart=()):
 
 def kn_search(todo, jobs=1, recent=None, theme=(), apart=None):
 	"""{(rare, seed): board or None}: of KN_TRIES tries per (rare word, seed) the board with its mean
-	Zipf nearest to KN_AIM, KN_REPEAT further for each of recent[(rare, seed)] on it, that keeps the rules: 12-16 targets (every target word of the lexicon on it, and rare), all
+	Zipf nearest to KN_AIM, further by its cost for each of recent[(rare, seed)] (kn_recent) on it, that keeps the rules: 12-16 targets (every target word of the lexicon on it, and rare), all
 	16 letters, one target of 7+, KN_LINES to KN_MAXLINES lines, fewer than KN_PATHS 4-letter paths, at least KN_OPENERS openers, the page's expected time over KN_CAP and at most KN_TOP,
 	and kn_words_off's; theme: a special day's words, KN_SPECIAL of them placed first and targets (its
 	words targets by day_words); apart[(rare, seed)]: words that may not be targets on it (kn_apart). The search
@@ -1225,12 +1229,12 @@ def kn_search(todo, jobs=1, recent=None, theme=(), apart=None):
 	z = lambda w: round(100 * LEX[w][0])
 	pool = sorted(w for w in TARGET if 4 <= len(w) <= 9 and KN_FILL_LO <= LEX[w][0] < KN_FILL)
 	rules = {'minlines': KN_LINES, 'maxlines': KN_MAXLINES, 'cap': KN_CAP, 'top': KN_TOP, 'common': round(100 * KN_COMMON), 'aim': round(100 * KN_AIM),
-		'maxcommon': KN_MAXCOMMON, 'maxcore': KN_MAXCORE, 'keep': KN_KEEP, 'threads': jobs, 'band': round(100 * KN_BAND), 'repeat': round(100 * KN_REPEAT), 'paths': KN_PATHS, 'openers': KN_OPENERS}
+		'maxcommon': KN_MAXCOMMON, 'maxcore': KN_MAXCORE, 'keep': KN_KEEP, 'threads': jobs, 'band': round(100 * KN_BAND), 'paths': KN_PATHS, 'openers': KN_OPENERS}
 	text = [f'o {k} {v}' for k, v in rules.items()] + [f't {w} {z(w)}' for w in sorted(TARGET)]
 	th = ','.join(w for w in theme if w in TARGET) or '-'
 	text += [f'p {w}' for w in pool] + [f's {w}' for w in pool if len(w) >= 7]
 	lst = lambda ws: ','.join(sorted(ws)) or '-'
-	text += [f"r {w} {s} {KN_TRIES} {lst((recent or {}).get((w, s), ()))} {th} {KN_SPECIAL if theme else 0} {lst((apart or {}).get((w, s), ()))}"
+	text += [f"r {w} {s} {KN_TRIES} {lst(f'{x}:{round(10000 * c)}' for x, c in (recent or {}).get((w, s), {}).items())} {th} {KN_SPECIAL if theme else 0} {lst((apart or {}).get((w, s), ()))}"
 		for w, s in todo]
 	res = {}
 	for kind, rare, seed, *f in rust_lines('kn', text):
@@ -1378,12 +1382,18 @@ def kopfnuss(a):
 
 
 def kn_recent(days, date, skip=()):
-	"""the targets, rare words aside, of the Kopfnüsse within KN_RECENT days of date, either side (not
-	date's own, nor those of skip: days whose Kopfnuss is still to be made anew)"""
+	"""{word: cost}: the targets, rare words aside, of the Kopfnüsse within KN_RECENT days of date, either side
+	(not date's own, nor those of skip: days whose Kopfnuss is still to be made anew). Each time a word was one
+	costs KN_REPEAT a day away, falling evenly to KN_REPEAT / KN_RECENT at KN_RECENT days"""
 	day = datetime.date.fromisoformat(date)
-	lo, hi = str(day - datetime.timedelta(days=KN_RECENT)), str(day + datetime.timedelta(days=KN_RECENT))
-	return {w for d in days if lo <= d['date'] <= hi and d['date'] != date and d['date'] not in skip and d.get('kn')
-		for w in d['kn']['targets'] if w != d['kn']['rare']}
+	cost = {}
+	for d in days:
+		if d['date'] == date or d['date'] in skip or not d.get('kn'): continue
+		gap = abs((datetime.date.fromisoformat(d['date']) - day).days)
+		if gap > KN_RECENT: continue
+		for w in d['kn']['targets']:
+			if w != d['kn']['rare']: cost[w] = cost.get(w, 0) + KN_REPEAT * (1 - (gap - 1) / KN_RECENT)
+	return cost
 
 
 def kn_apart(d):
@@ -1439,7 +1449,7 @@ def kopfnuss_redo(a, dates):
 					continue
 				day = datetime.date.fromisoformat(d['date'])
 				near = {w for w, at in taken.items() if abs((day - at).days) <= KN_RECENT}
-				if (set(nb['targets']) - recent[key] - {k['rare']}) & near:
+				if (set(nb['targets']) - set(recent[key]) - {k['rare']}) & near:
 					later.append((d, k, n, r)); continue
 				nb['redo'] = r
 				d['kn'] = nb

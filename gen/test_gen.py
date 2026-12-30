@@ -894,7 +894,7 @@ def swapped(p):
 	for w in sorted(t):
 		if len(t[w]) > 1:
 			s = dict(t, **{w: [t[w][1], t[w][0]] + t[w][2:]})
-			if gen.order_paths(s) != s: return w
+			if gen.order_paths(s) == t: return w      # on a tie another target's paths may change instead
 	return None
 
 
@@ -948,14 +948,37 @@ class Paths(unittest.TestCase):
 
 	def test_kn_recent(self):
 		# the targets of the Kopfnüsse within KN_RECENT days either side, rare words aside; not the
-		# day's own, nor those still to be made, nor days without one
+		# day's own, nor those still to be made, nor days without one; each time costs less the further off
 		import datetime
 		day = lambda n: str(datetime.date(2027, 1, 1) + datetime.timedelta(n))
 		kn = lambda *ws: {'kn': {'rare': ws[0], 'targets': {w: {} for w in ws}}}
 		r = gen.KN_RECENT
 		days = [dict(kn('R0', 'OLD'), date=day(-r - 1)), dict(kn('R1', 'EDGE'), date=day(-r)), dict(kn('R2', 'OWN'), date=day(0)),
 			dict(kn('R3', 'SKIP'), date=day(1)), {'date': day(2)}, dict(kn('R4', 'LATE', 'EDGE'), date=day(r)), dict(kn('R5', 'FAR'), date=day(r + 1))]
-		self.assertEqual(gen.kn_recent(days, day(0), {day(1)}), {'EDGE', 'LATE'})
+		cost = gen.kn_recent(days, day(0), {day(1)})
+		self.assertEqual(set(cost), {'EDGE', 'LATE'})
+		self.assertAlmostEqual(cost['LATE'], gen.KN_REPEAT / r)
+		self.assertAlmostEqual(cost['EDGE'], 2 * gen.KN_REPEAT / r)      # twice a target: both times count
+		self.assertAlmostEqual(gen.kn_recent(days, day(0))['SKIP'], gen.KN_REPEAT)      # the day after: in full
+
+	def test_recent_costs_pick(self):
+		"""kn.rs takes the board whose recent targets cost least: the pick of a search without any, its targets made
+		recent, is passed over for one that has fewer of them (the rules loosened, so few tries give several boards)"""
+		import hunbonus
+		hunbonus.init(os.path.join(DATA, 'package', 'index'), gen)
+		todo = [(w, 7 + k) for k, w in enumerate([w for w in sorted(gen.LEX) if gen.rare_ok(w) and gen.rare_hidden(w)][:6])]
+		loose = dict(KN_TRIES=6000, KN_LINES=19, KN_MAXLINES=24, KN_CAP=200, KN_TOP=900, KN_MAXCOMMON=3, KN_MAXCORE=9, KN_AIM=3.5, KN_BAND=1.5)
+		was = {k: getattr(gen, k) for k in loose}
+		for k, v in loose.items(): setattr(gen, k, v)
+		try:
+			free = gen.kn_search(todo, 4)
+			own = {k: set(b['targets']) - {k[0]} for k, b in free.items() if b}
+			again = gen.kn_search(todo, 4, {k: dict.fromkeys(ws, 1.0) for k, ws in own.items()})
+		finally:
+			for k, v in was.items(): setattr(gen, k, v)
+		self.assertTrue(own)
+		both = [len(ws & set(again[k]['targets'])) - len(ws) for k, ws in own.items()]
+		self.assertTrue(all(n <= 0 for n in both)); self.assertLess(sum(both), 0)
 
 	def test_paths4(self):
 		# a line of four letters: one path, counted from both ends; a square: four; a star has none
@@ -1318,7 +1341,8 @@ class Modes(unittest.TestCase):
 	--jobs), --kopfnuss-redo, a batch after another; the refusals in this process. No word is named:
 	players read this repository."""
 	# no explanations: none read here; no target on both boards of a date on every day of the copies
-	ENV = dict(os.environ, MAX_TRIES='600', NO_GLOSS='1', KN_APART_FROM='2000-01-01')
+	# KN_TRIES: an eighth of the default's, enough for a board, not for the best
+	ENV = dict(os.environ, MAX_TRIES='600', KN_TRIES='60000', NO_GLOSS='1', KN_APART_FROM='2000-01-01')
 	GEN = [sys.executable, os.path.join(HERE, 'gen.py'), '--data', DATA]
 	REDO_DAY = 1        # test_kopfnuss_redo's day of the two: the first under the rules
 
@@ -1369,7 +1393,7 @@ class Modes(unittest.TestCase):
 		for d in b['days'][1:]: del d['kn']
 		gen.write_json(os.path.join(out, fn), b)
 		p = subprocess.Popen(self.GEN + ['--out', out, '--kopfnuss', '--jobs', '2'], stdout=subprocess.PIPE,
-			stderr=subprocess.STDOUT, text=True, env=dict(self.ENV, KN_TRIES='60000'))
+			stderr=subprocess.STDOUT, text=True, env=self.ENV)
 		self.assertRegex(self.done(p), rf'wrote {fn}: 2 Kopfnüsse, 2 rare words, \d+ without a board')
 		days = read_json(out, fn)['days']
 		self.assertEqual(days[0], read_json(served_copy(1)[0], fn)['days'][0])
