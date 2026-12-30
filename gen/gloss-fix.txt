@@ -271,7 +271,7 @@ RASTE	^rasen
 RAUCHE	^rauchen
 RAUEN	^rau
 REGE	^rege
-REISER	^Reis/2
+REISER	~Reis/1
 ROSTE	^Rost
 SCHALTE	^schalten
 SCHAUE	^schauen

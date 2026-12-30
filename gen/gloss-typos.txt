@@ -66,6 +66,7 @@ Belang	[4]	-
 Beleg	meist im ein	meist ein
 Belegung	[2]	das Belegen oder Belegtsein von Betten, Zimmern, Plätzen oder Kursen
 Benzin	[1]	flüssiges Gemisch aus Kohlenwasserstoffen, meist aus Erdöl; Kraftstoff, auch Lösungs- und Reinigungsmittel
+Beschützer	[3]	-
 betteln	jemanden anflehen ihm	jemanden anflehen, ihm
 betteln	zum Überleben) braucht	zum Überleben braucht)
 beuten	wechseln schanghaien	wechseln, schanghaien
@@ -88,6 +89,7 @@ Bowler	[3]	runder, steifer Herrenhut; Melone
 Box	[3]	-
 Bran	[1]	Physik, Stringtheorie: gedachtes Grundobjekt mit einer oder mehreren Dimensionen; das Wort kommt von Membran
 brav	[1]	gehorsam, artig
+Bremse/1	[4]	-
 brennend	mit Feuer in Kontakt sein, in	in
 Buße	einer Übertretungen	einer Übertretung
 Bug/1	[4]	-
@@ -123,6 +125,7 @@ dulden	[1]	einen Zustand oder ein Verhalten hinnehmen, obwohl man es unterbinden
 Dussel	[2]	-
 Ebbe	[1]	Sinken des Meeresspiegels durch die Gezeiten, meist zweimal am Tag; auch der niedrige Wasserstand danach
 eben/Fokuspartikel	[2]	-
+Ehre	[3]	-
 eichen/Verb	[1]	ein Messgerät amtlich prüfen und auf das richtige Maß bringen
 eilen	von Nöten	vonnöten
 ein/Artikel	[1]	unbestimmter Artikel: steht vor einem Substantiv, das noch nicht näher bestimmt ist
@@ -253,6 +256,7 @@ Kasten	[1]	verschließbarer, quaderförmiger Behälter
 katschen	[1]	hörbar kauen, schmatzen
 kein	[1b]	-
 Kenem	[1]	Sprachwissenschaft: kleinste Einheit der Ausdrucksseite der Sprache, etwa ein Laut
+Keule	[3]	-
 keulen	[3]	-
 Kippah	[1]	kleine, flache Kopfbedeckung jüdischer Männer; auch Kippa geschrieben
 Klee	Futterpflanze, der	Futterpflanze der
@@ -300,6 +304,8 @@ kumme	[1]	mundartlich: kommen
 Kürassier	Reiterei der einen	Reiterei, der einen
 Kuss	[1]	Berührung mit den Lippen, als Zeichen der Liebe, Freundschaft, Verehrung oder zum Gruß
 Lader	Programm, dass	Programm, das
+Lahme	Hinkefuss	Hinkefuß
+Lahmer	Hinkefuss	Hinkefuß
 lasch	[2]	übertragen: unklar, unpräzise, nachlässig
 laschen	[3]	einen Baum zum Fällen kennzeichnen, indem ein Stück Rinde entfernt wird
 Laser	den Lichtstrahl ausgesandt von [1]	der von [1] ausgesandte Lichtstrahl
@@ -323,6 +329,7 @@ leihen	[2]	gehoben: jemandem etwas gewähren, etwa sein Ohr oder seine Stimme
 Leiter	von elektrischen Strom	von elektrischem Strom
 Leiter	Deutschland Masche an	Laufmasche: Masche an
 Leitton	fuhrt	führt
+Liebe	[3]	-
 lieben	[2]	-
 Lilie	[3]	-
 link	[3]	einer politischen Ideologie angehörend, die von der Gleichheit der Menschen ausgeht
@@ -337,6 +344,7 @@ Lumme	Meeresvogel, bei denen	Meeresvogel, bei dem
 Luser/2	der trotz	der sich trotz
 Lust	Gefühl sexuellen	Gefühl sexueller
 Lüster	glänzendes, aus	glänzender, aus
+Maß/1	[3]	gemessene Größe
 Mahr	Mahr lässt sich auf das feminine	-
 Makro	einen Modus	ein Modus
 Mal/1	[1]	-
@@ -395,6 +403,7 @@ Neige	wie, Glas	wie Glas
 neigen	[3]	-
 nieder/Lokaladverb	[1]	-
 nieder/Lokaladverb	auszutilgen, oder	auszutilgen oder
+Nord/1	[2]	-
 Nordost	[3]	-
 Nordost	[4]	-
 Nudel	[3]	-
@@ -499,6 +508,7 @@ Rodel/3	Lasten, (wie	Lasten (wie
 Roggen	Süssgräser	Süßgräser
 rohren	einsammeln mit Rohr benageln/decken	einsammeln; mit Rohr benageln oder decken
 Ronde	Kontrollgang, in der	Kontrollgang, bei dem
+Ross	[4]	-
 rot	mahagony	mahagoni
 rot	[4]	-
 Rotte	[1]	-
@@ -533,6 +543,7 @@ Senke	das Gegenteil einer)	das Gegenteil einer Quelle)
 Ska	Musikgenre, die	Musikgenre, das
 Soll/1	die ein Guthaben ausweist	auf der Belastungen und Schulden stehen
 Spa	[3]	-
+Spalte	[5]	-
 Spanisch	[4]	-
 spanisch	[4]	-
 Speck	Plural selten, Fettgewebe zwischen	Fettgewebe zwischen
@@ -640,6 +651,7 @@ werben	versuchen, jemand zu	versuchen, jemanden zu
 werden/Hilfsverb	zur Futurbildung	-
 werden/Hilfsverb	[3]	als Hilfsverb: bildet das Futur (es wird regnen) und das Passiv (es wurde gebaut)
 werden/Hilfsverb	einer Änderung unterlaufen	einer Änderung unterliegen
+West/1	[3]	-
 wetten	dass ma auf	dass man auf
 Yoga	mentaler und körperlichen	mentaler und körperlicher
 Zebra/1	[2]	-
