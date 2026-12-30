@@ -373,3 +373,13 @@ MACHT	^Macht ^machen
 SCHAU	^Schau ^schauen
 STAND	^Stand ^stehen
 TATEN	^Tat ^tun/Verb ~Tate
+BÄRE	^Bär
+DACKELN	^Dackel
+GONGE	gongen	Verb	den Gong schlagen; als Gong ertönen
+HEITRE	^heiter/Adjektiv
+TRIKOT	^Trikot/2
+TUNEN	~Tun/1
+TUNE	^tunen
+RUSSET	~russen
+MARSCH	^Marsch/2
+MARSCHE	^Marsch/2

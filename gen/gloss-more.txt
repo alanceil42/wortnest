@@ -168,7 +168,7 @@ CHELAT	Chelat	Substantiv	Chemie: Komplexverbindung, die ein Metallion wie mit ei
 CHELATE	=Wikipedia:Chelatkomplexe
 CHELATS	=CHELAT
 CHLORAT	Chlorat	Substantiv	Chemie: Salz der Chlorsäure	https://www.dwds.de/wb/Chlorat
-CHORUS	Chorus	Substantiv	Jazz: das Thema, über das improvisiert wird, und jede Runde darüber; auch: Refrain	https://www.dwds.de/wb/Chorus
+CHORUS	Chorus	Substantiv	Jazz: Form und Akkordfolge eines Stücks, über die improvisiert wird; auch: Refrain	https://www.dwds.de/wb/Chorus
 CLERK	Clerk	Substantiv	kaufmännischer Angestellter in englischsprachigen Ländern	https://www.dwds.de/wb/Clerk
 CORE	Core	Substantiv	innerer Teil eines Kernreaktors, in dem die Kernreaktion abläuft	https://www.dwds.de/wb/Core
 CORNI	=CORNO
@@ -595,7 +595,6 @@ KOPSE	=KOPS
 KOPSEN	=KOPS
 KORD	=Wiktionary:Cord
 KORDE	Korde	Substantiv	veraltet: schnurartiger Besatz an Kleidern	https://www.dwds.de/wb/Korde
-KOSMOGEN	kosmogen	Adjektiv	durch kosmische Strahlung entstanden	-
 KOSTAL	kostal	Adjektiv	Medizin: die Rippen betreffend	https://www.dwds.de/wb/kostal
 KOTZ	=KOTZEN
 KOTZEN	kotzen	Verb	derb: sich übergeben	https://www.dwds.de/wb/kotzen
@@ -810,7 +809,7 @@ MESTE	Meste	Substantiv	altes mitteldeutsches Maß; auch: hölzernes Gefäß	http
 MESTEN	=MESTE
 MEZE	Meze	Substantiv	kleine Vorspeise in der Türkei, in Griechenland und im Nahen Osten	https://www.dwds.de/wb/Meze
 MEZES	=MEZE
-MIEZ	Mieze	Substantiv	umgangssprachlich: Katze; salopp auch: junge Frau	Wiktionary:Mieze
+MIEZ	Mieze	Substantiv	umgangssprachlich: Katze	Wiktionary:Mieze
 MIKO	Miko	Substantiv	junge Frau, die an einem japanischen Shinto-Schrein dient	Wikipedia:Miko
 MILCHEN	milchen	Verb	Milch geben	https://www.dwds.de/wb/milchen
 MILCHER	Milcher	Substantiv	männlicher Fisch zur Laichzeit, Milchner	https://www.dwds.de/wb/Milcher
@@ -937,7 +936,7 @@ OSTES	=Wiktionary:Ost
 OXIN	=Wikipedia:8-Hydroxychinolin
 PACHTENS	=Wiktionary:pachten
 PADRI	Padre	Substantiv	Titel der Ordenspriester in Italien und Spanien; Mehrzahl: Padri	https://www.duden.de/rechtschreibung/Padre
-PAKO	=Wikipedia:Alpaka
+PAKO	Alpaka	Substantiv	Alpaka, auch Pako: Kamelart der Anden, die vor allem wegen ihrer Wolle gehalten wird	Wikipedia:Alpaka
 PAKOS	=PAKO
 PALETT	Palett	Substantiv	schweizerisch: Palette	https://www.duden.de/rechtschreibung/Palett
 PALETTS	Palett	Substantiv	schweizerisch: Palette	https://www.duden.de/rechtschreibung/Palett
@@ -1120,7 +1119,7 @@ RIEBEL	=Wikipedia:Riebel
 RIEFEL	=RIEFELN
 RIEFELN	riefeln	Verb	mit Riefen, kleinen Rillen, versehen	https://www.dwds.de/wb/riefeln
 RIEFLE	=RIEFELN
-RIESEN	riesen	Verb	Forstwirtschaft: Baumstämme über eine Rutsche zu Tal gleiten lassen	https://www.dwds.de/wb/riesen
+RIESEN	riesen	Verb	süddeutsch, Forstwirtschaft: Baumstämme über eine Rutsche zu Tal gleiten lassen	https://www.dwds.de/wb/riesen
 RIESEND	=RIESEN
 RIESET	=RIESEN
 RIEST	=RIESEN
@@ -1207,7 +1206,7 @@ SCHOFEN	=SCHOF
 SCHOLLER	=SCHOLLERN
 SCHOLLERN	schollern	Verb	dumpf rollen, poltern	https://www.dwds.de/wb/schollern
 SCHRAUBEL	=Wikipedia:Schraubel
-SCHRUZ	Schruz	Substantiv	landschaftlich: Schund, minderwertiges Zeug	Wiktionary:Brack
+SCHRUZ	Schruz	Substantiv	obersächsisch: Schund, minderwertiges Zeug	Wiktionary:Brack
 SCHUBE	=Wiktionary:Schub
 SCHUNER	Schuner	Substantiv	Nebenform von Schoner: Segelschiff mit zwei oder mehr Masten	Wiktionary:Schoner
 SEHRE	=Wiktionary:sehren

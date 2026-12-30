@@ -10,12 +10,15 @@ abbremsen	[4]	-
 abbremsen	[5]	-
 Abend	und Ähnlichem	und Ähnliches
 Abfrage	fragende Prüfung in Deutschland	mündliche Prüfung des Gelernten
+Abfuhr	[2]	Zurückweisung, Niederlage: jemandem eine Abfuhr erteilen
+Abfuhr	[3]	Studentensprache: vorzeitiger Abbruch einer Mensur, eines Fechtkampfs
 acht	mit mit	mit
 acht	„acht Jahre alt“	acht Jahre alt
 acht	mit einer Gruppe aus acht Individuen etwas machen	zu acht: als Gruppe aus acht Personen
 Adel	[1]	durch Abstammung oder besondere Leistungen privilegierte Schicht
 Adler	Wappentier, und	Wappentier und
 Agent	[1]	Person, die Verträge und Engagements vermittelt, besonders für Künstler, Schriftsteller, Sportler; Vermittler, Handelsvertreter
+Akt/3	[1]	süddeutsch, österreichisch: Akte
 aktiv	[1]	in einer bestimmten Hinsicht tätig, engagiert
 alabastern	attributiv	-
 Alaun	Kalium oder Aluminium	Kalium und Aluminium
@@ -35,6 +38,7 @@ anliegen	[3]	bald erledigt werden müssen
 anzeigen	Ähnlichem, eine	Ähnlichem eine
 Anzug	Heranziehen, Heranziehen,	Heranziehen,
 Apéro	schweizerisch, ein	schweizerisch: ein
+Äquator	[1]	größter Breitenkreis der Erde, rund 40 000 Kilometer lang; teilt sie in Nord- und Südhalbkugel
 arbeiten	verbundender	verbundener
 Are	100 Quadratmeter entspricht	100 Quadratmetern entspricht
 arg	[1]	böse, schlimm
@@ -48,6 +52,7 @@ ausschlagen	Hilfsverb haben oder sein, intransitiv	-
 ausschlagen	Hilfsverb sein, intransitiv	-
 Auto/1	[1]	Automobil, meist Personenkraftwagen; selbst angetriebenes Straßenfahrzeug oder auch Geländefahrzeug
 Auto/1	[1] nachempfunden	einem echten Auto nachempfunden
+Bacchant	[3]	historisch: herumziehender Schüler, Student
 Backe	[1]	Wange: die Seite des Gesichts neben Nase und Mund, außen wie innen
 Backe	Gewehrkolben, an dem	Gewehrkolben, an der
 baden/Verb	in etwas überflutet, in etwas überströmt	von etwas überströmt sein, etwa von Licht oder Schweiß
@@ -59,9 +64,12 @@ Band/1	[2]	dasjenige, was verbindet oder verknüpft
 Band/1	[4]	Maßband: Streifen mit einer Einteilung in Zentimeter und Millimeter zum Messen
 Band/1	[5]	Farbband: mit Farbe getränkter Streifen für Schreibmaschinen
 Banner/2	[1]	jemand, der Geister oder Dämonen bannt; Beschwörer
+Bär/1	[4]	-
+Bär/1	Kuscheltier in Gestalt eines Bären [1]	Kuscheltier in Gestalt eines Bären
 bar/Adjektiv	[1]	in Scheinen und Münzen: bares Geld, bar bezahlen
 bar/Adjektiv	[2]	rein, nichts als: barer Unsinn
 bar/Adjektiv	[3]	nackt, unbedeckt; ohne: bar jeder Vernunft
+Bäre	[1]	süddeutsch, fachsprachlich: Korb zum Fischfang aus Geflecht oder Kunststoff
 barsch/Adjektiv	[1]	unfreundlich, kurz angebunden, rau
 barsch/Adjektiv	[2]	veraltet: mit einem rauen Charakter
 basten/Adjektiv	Bast¹	Bast
@@ -78,11 +86,14 @@ Belang	[2]	meist Plural: Angelegenheiten, Interessen
 Belang	[4]	-
 Beleg	meist im ein	meist ein
 Belegung	[2]	das Belegen oder Belegtsein von Betten, Zimmern, Plätzen oder Kursen
+Beliar	[1]	jüdische und christliche Religion: Name eines Dämons, des Teufels; Nebenform von Belial
 Benzin	[1]	flüssiges Gemisch aus Kohlenwasserstoffen, meist aus Erdöl; Kraftstoff, auch Lösungs- und Reinigungsmittel
 Beschützer	[3]	-
 betteln	jemanden anflehen ihm	jemanden anflehen, ihm
 betteln	zum Überleben) braucht	zum Überleben braucht)
 beuten	wechseln schanghaien	wechseln, schanghaien
+Bewachung	[1]	das Bewachen von jemandem oder etwas
+Bewachung	[2]	Person oder Gruppe, die jemanden oder etwas bewacht
 Biathlon	Biathlon besteht aus dem Präfix	-
 bieder	[1]	sehr auf übliche Regeln und Anstand bedacht, dabei etwas engstirnig oder einfältig
 bieder	[2]	veraltet: anständig, ehrlich, ehrbar
@@ -99,6 +110,7 @@ blind	nicht Sehen wollend	nicht sehen wollend
 blocken	verhindern, oder den	verhindern oder den
 blocken	[3]	Jägersprache, von Greifvögeln: auf einem Baum oder Pfahl sitzen
 blocken	vorübergehend, preliminär	vorläufig
+blond	[2]	blonde Haare habend
 Bohne	[3]	im engeren Sinn: Pflanze oder Same der Gattung Phaseolus, etwa die Gartenbohne
 Bohrung	[3]	Innendurchmesser der Zylinder eines Motors
 Bonze	[1]	umgangssprachlich, abwertend: Person mit viel Macht oder Geld, besonders ein hoher Funktionär
@@ -112,6 +124,8 @@ braun/Adjektiv	[1]	von der Farbe feuchter Erde oder von Schokolade
 brav	[1]	gehorsam, artig
 Bremse/1	[4]	-
 brennend	mit Feuer in Kontakt sein, in	in
+Bruch/1	[1]	das Brechen oder Zerbrechen; Bruchstelle; übertragen: das Ende einer Verbindung, das Nichteinhalten eines Vertrags
+Bruch/1	[4]	Mathematik: Zahl aus Zähler und Nenner, etwa ¾
 Buße	einer Übertretungen	einer Übertretung
 Bug/1	[4]	-
 Bug/1	[5]	-
@@ -121,9 +135,11 @@ Busch	im Verbund Wald	im Verbund: Wald
 Büsi	[1]	schweizerisch: Katze
 Butt	[1]	Plattfisch, etwa Steinbutt oder Heilbutt; norddeutsch auch die Flunder
 Butt	[2]	-
+Byte	Kleinste adressierbare	kleinste adressierbare
 Chakra	Spiritualismus, Bezeichnung	Spiritualismus: Bezeichnung
 checken	neudeutsch, überprüfen	überprüfen
 Chintz	[1]	bunt bedrucktes Gewebe aus Baumwolle oder Chemiefasern mit spiegelglatter, glänzender Oberfläche
+cremen	[1]	mit Creme einreiben
 Culotte	[1]	im 17. und 18. Jahrhundert von der französischen Aristokratie getragene Kniehose
 daher	hier her	hierher
 Dart/1	[2]	-
@@ -138,14 +154,21 @@ Deut	[1]	umgangssprachlich, meist „keinen Deut“: das Geringste, eine Kleinig
 dicht	[2]	nahe bei
 dick	einer Personen	einer Person
 dies	[1]	dieses; weist auf etwas hin, das nahe liegt oder gerade genannt wurde
+Divan	[1]	niedriges Liegesofa ohne Rückenlehne
+Divan	[2]	Sammlung orientalischer Gedichte (Goethes „West-östlicher Divan“)
+Divan	[3]	historisch: Staatsrat im Osmanischen Reich
 Domestik	[1]	veraltet: Dienstbote, Hausdiener
 Dose	Autos von Fahrrad- und Motorradfahrern	Auto, in der Sprache der Rad- und Motorradfahrer
 Dragee	[3]	zusammengerollte Papierstreifen mit aufgedruckten Versen zum Werfen im Karneval
 drauf/Pronominaladverb	[2]	-
+Drehort	Lokation, an der	Ort, an dem
 drei	„drei Jahre (alt)“	drei Jahre alt
+Dressur	[3]	übertragen, abwertend: strenge, auf Gehorsam gerichtete Erziehung
+Dressur	[5]	-
 drillen	monothones	monotones
 Driss	[2]	umgangssprachlich, regional: Mist, Dreck
 Druck/2	Reproduktionsverfahrens [2]	Reproduktionsverfahrens [1]
+Duft	[1]	ein angenehmer Geruch, der sich verbreitet
 dulden	[1]	einen Zustand oder ein Verhalten hinnehmen, obwohl man es unterbinden könnte
 Dussel	[2]	-
 Ebbe	[1]	Sinken des Meeresspiegels durch die Gezeiten, meist zweimal am Tag; auch der niedrige Wasserstand danach
@@ -156,6 +179,7 @@ eilen	von Nöten	vonnöten
 ein/Artikel	[1]	unbestimmter Artikel: steht vor einem Substantiv, das noch nicht näher bestimmt ist
 Einhalt	[1]	in „Einhalt gebieten“: etwas Schlechtes stoppen, beenden
 Einhalt	[4]	veraltet: Inhalt
+eintragen	[3]	von Insekten: in den Bau bringen
 Ekossaise	einen in Hofgesellschaften	ein in Hofgesellschaften
 El	Palästinas), Bezeichnung	Palästinas) Bezeichnung
 Elch	[2]	-
@@ -163,6 +187,9 @@ Elend	[1]	-
 Elul	Kalender, zwölfter	Kalender zwölfter
 er/Personalpronomen	Person Neutrum Singular	Person Maskulinum Singular
 ergeben/Verb	[4]	-
+Eumel	[1]	umgangssprachlich: merkwürdiger Mensch
+Eumel	[2]	umgangssprachlich: irgendein merkwürdiger Gegenstand
+Eumel	[3]	-
 exen	[1]	umgangssprachlich: ein Glas oder eine Flasche in einem Zug austrinken
 fabelhaft	[1]	großartig, herrlich, schön, wunderbar
 fabelhaft	[2]	veraltet: wie eine Fabel anmutend
@@ -179,6 +206,7 @@ fein	psychisch / einfühlsam	einfühlsam
 Fels	Gesteins (Singular 1)	Gesteins
 Fels	Gestein (Singular 2)	Gestein
 Fennek	[1]	kleiner Fuchs der nordafrikanischen Wüsten mit sehr großen Ohren, der Wüstenfuchs
+Fenz	[1]	regional, besonders in Nordamerika: Zaun aus Draht, Metall- oder Holzstäben
 Fes/2	vermindertes C	vermindertes F
 Fessel	bei Bein	am Bein
 Fibel	bestimmtem Thema	bestimmten Thema
@@ -190,6 +218,7 @@ flehen	emotional, stark untersetzt, bei jemandem um etwas bitten	jemanden instä
 fließen	[1]	von Flüssigkeiten: sich gleichmäßig und ohne Unterbrechung fortbewegen
 fließen	[2]	von elektrischem Strom: sich durch einen Leiter bewegen
 fließen	[3]	von Geld: gezahlt, überwiesen werden
+Fliese	[2]	-
 Florin	verschieden Staaten	verschiedenen Staaten
 Folie	einem durchsichtigen	einen durchsichtigen
 Frauchen	[1]	weibliche Person, die einen Hund hält
@@ -205,12 +234,15 @@ Funk/3	[4]	-
 Funk/4	[1]	Musikstil mit betontem Bass und Rhythmus, in den 1960er Jahren in den USA aus Soul und Jazz entstanden
 Funk/4	[2]	-
 Furie	eine der drei Megären	eine der drei Rachegöttinnen der römischen Mythologie
+Galan	[1]	veraltend: vornehmer Liebhaber
+Fütterung	[2]	Innenfutter eines Kleidungsstücks
 Gans	Anser anserf.domestica	Anser anser f. domestica
 Gärung	Abbauprozesse	Abbauprozess
 Gastarbeiter	für ihn fremden	für sie fremden
 gaumen	auf jemandem	auf jemanden
 geben	[4]	„sich geben“: schwächer werden, nachlassen, bis es verschwunden ist
 Geburt	[1]	der Vorgang und Zeitpunkt, in dem ein Kind zur Welt kommt
+gehn	[1]	verkürzt für: gehen
 gehören	etwas gehört zu etwas²:	etwas gehört zu etwas:
 Gei	zum geien	zum Geien
 Geist	[2]	-
@@ -219,7 +251,10 @@ gelb/Adjektiv	[1]	von der Farbe einer reifen Zitrone
 gelt/Partikel	[1]	umgangssprachlich, süddeutsch: nicht wahr?, stimmt es?
 gemein/Adjektiv	[1]	dem anderen übelwollend, fies, schofel
 gemein/Adjektiv	[4]	gehoben: mehreren gemeinsam: Das ist ihnen allen gemein
+geraten	zufällig/ ohne Absicht	zufällig, ohne Absicht
 Geste	Schultern, Fingern	Schultern, Finger
+Gewicht	[4]	übertragen: große Bedeutung
+Gewicht	[5]	-
 Giebel	Fisch, der der Gattung der Karpfenfische, carassius gibelio angehört	Fisch aus der Familie der Karpfenfische (Carassius gibelio)
 Gilde	mittelalterliche, (selbstnützige ist korrekter, genossenschaftlich ist falsch) Vereinigung	mittelalterliche Vereinigung
 Gips	fester, und	fester und
@@ -228,6 +263,7 @@ gläubig	[1]	eine religiöse Anschauung vertretend; an einen Gott oder Götter g
 gläubig	[2]	vertrauensvoll
 Glimpf	[1]	veraltet: Nachsicht, Schonung, Milde
 Gnitze	aus der Familie Zweiflügler	aus der Ordnung der Zweiflügler
+Gobelin	[1]	Wandteppich mit eingewebten Bildern oder Mustern
 Gotik	Jahrhunderts der	Jahrhunderts, der
 Gott	Daseins übernatürliches	Daseins, übernatürliches
 gram	[1]	gehoben: jemandem böse, feindlich gesinnt
@@ -243,6 +279,8 @@ gut/Adjektiv	[1a]	-
 gut/Adjektiv	[1b]	-
 gut/Adjektiv	[2a]	-
 gut/Adjektiv	[2b]	-
+Gymnast	[1]	Person, die Gymnastik betreibt
+Gymnast	[3]	historisch: Trainer von Athleten im antiken Gymnasium
 Häckse	Hackers, siehe Haeckse	Hackers
 Hader/2	[2]	umgangssprachlich, ostmitteldeutsch, meist Plural: Putzlappen, Wischlappen
 Halm	biegsame (hohler)	biegsame, hohle
@@ -252,10 +290,14 @@ hapern	in Regel	in der Regel
 Hauer	Plural 3 Bergmann	Bergmann
 hausen/Verb	[1]	unter schlechten Bedingungen wohnen
 hausen/Verb	[1c]	-
+Hehl	[1]	Geheimhaltung; meist: kein(en) Hehl aus etwas machen, es offen zeigen
 heiß	[3]	-
+Heia	[1]	Kindersprache: Bett
 Heide/1	[1]	jemand, der nicht der christlichen, jüdischen oder muslimischen Religion angehört; aus deren Sicht ein Ungläubiger
 Heide/1	[2]	-
 Heide/1	[3]	-
+heiter	[2]	vom Wetter: sonnig, mit wenigen Wolken am Himmel
+Helfer	[1]	Person, die jemandem hilft oder jemanden unterstützt
 Hemi	[1]	Kurzwort für einen Kolbenmotor mit halbkugelförmigem Brennraum
 Hemmung	erschwert oder verhindert	erschweren oder verhindern
 Henna	einem in Afrika und Asien wachsenden Strauch	ein in Afrika und Asien wachsender Strauch
@@ -266,6 +308,7 @@ Hit	plötzliches eintreffendes	plötzlich eintreffendes
 Hitze	im Körper¹	im Körper
 holen	[2]	in „Luft holen“: einatmen
 holen	[4]	jemanden abholen und mitnehmen, auch gegen seinen Willen
+Honk	[1]	umgangssprachlich, abwertend: Dummkopf
 Hopi	[2]	Angehöriger oder Angehörige eines indigenen Volkes im Südwesten der USA
 hören/Verb	[1]	-
 Hort	[1]	Einrichtung, in der Schulkinder nach dem Unterricht betreut werden
@@ -280,6 +323,7 @@ Hütte	losen zusammengefügten	lose zusammengefügten
 Hymen	[1]	Jungfernhäutchen: dünne Hautfalte am Eingang der Scheide
 iahen	[1]	vom Esel: schreien, die Stimme erklingen lassen
 Ich	Plural selten	-
+Image	[1]	Bild, das sich andere von einer Person, einer Firma oder einer Sache machen; ihr Ruf
 Imme/2	Bienenvolk, der Immen	Bienenvolk
 Indikator	oder Ähnlichem	oder Ähnliches
 inner/Adjektiv	[1]	innen liegend, im Inneren befindlich
@@ -302,8 +346,15 @@ Joch	[6]	-
 justieren	gesetzlich vorgeschriebene	das gesetzlich vorgeschriebene
 Kadi	[2]	umgangssprachlich: Richter, Gericht
 Kaffee	Kaffee¹	Kaffee
+Kahm	[1]	grauweiße Haut aus Hefen und Bakterien auf gegorenen Flüssigkeiten wie Wein oder Essig
+Kahm	[2]	-
+Kak	[1]	norddeutsch, veraltet: Pranger, an dem Verurteilte öffentlich zur Schau gestellt wurden
 Kalorie	[1]	Maßeinheit für den Energiegehalt von Nahrung; genau: die Wärme, die ein Gramm Wasser um ein Grad Celsius erwärmt (etwa 4,2 Joule)
 Kalorie	[2]	Kilokalorie (1000 Kalorien), im Alltag meist einfach Kalorie genannt
+Karobe	[1]	veraltet: Frucht des Johannisbrotbaums, Johannisbrot
+Karde	[1]	Gerät mit feinen Zacken, das Wolle vor dem Spinnen glättet
+Kappes	[1]	landschaftlich: Weißkohl
+Kappes	[2]	landschaftlich, umgangssprachlich: dummes Zeug
 Karok	im Nordamerika	in Nordamerika
 Karotte	carotassp.sativus	carota ssp. sativus
 Karte	mit dem Schieds-	mit der Schieds-
@@ -315,7 +366,9 @@ kein	[1b]	-
 Kenem	[1]	Sprachwissenschaft: kleinste Einheit der Ausdrucksseite der Sprache, etwa ein Laut
 Keule	[3]	-
 keulen	[3]	-
+Kies	[2]	Baustoff und Filtermaterial aus solchen Steinen
 Kippah	[1]	kleine, flache Kopfbedeckung jüdischer Männer; auch Kippa geschrieben
+Kirsch	[2]	-
 Klee	Futterpflanze, der	Futterpflanze der
 Klei	norddeutsch, auch Bodenkunde: der	der
 Klemme	Vorrichtung um etwas	Vorrichtung, um etwas
@@ -342,6 +395,7 @@ Komma	[3]	Musik: kleinere rhythmische Unterteilung der Periode
 kommen	[1]	einen Ort erreichen, sich von einem Ort hierher begeben
 kommen	[1a]	an etwas teilnehmen; zu jemandem oder einem Ereignis gehen
 kommen	[1b]	einen Bestimmungsort haben
+Korona	[4]	-
 Kranz	[1]	ringförmiges Gebinde aus Blumen, Zweigen oder Stroh
 Kranz	[3]	Technik: Zahnkranz, der Ring mit den Zähnen am Rand eines Rades
 Kraut/1	[4]	-
@@ -369,6 +423,11 @@ Kürassier	Reiterei der einen	Reiterei, der einen
 küren	[1]	jemandem einen Titel verleihen, ihn zum Sieger wählen
 küren	[2]	veraltet: auswählen, eine Entscheidung für etwas treffen
 Kuss	[1]	Berührung mit den Lippen, als Zeichen der Liebe, Freundschaft, Verehrung oder zum Gruß
+Lackel	[1]	österreichisch, bayrisch, umgangssprachlich: ein unbeholfener, ungesitteter, leicht grober Mann
+Lackel	[2]	österreichisch, bayrisch, umgangssprachlich: ein einfältiger, eventuell auch hochmütiger Mann
+Lächeln	[1]	freundlicher Gesichtsausdruck mit leicht nach oben gezogenen Mundwinkeln
+Lächeln	[2]	-
+lächeln	[1]	die Mundwinkel leicht nach oben ziehen, aus Freude oder Freundlichkeit
 laden/1	[1]	etwas auf oder in ein Fahrzeug, Transportmittel oder auf ein Lasttier schaffen
 laden/1	[2]	Daten von einem Speicher lesen oder aus einem Netzwerk empfangen
 laden/1	[3]	einen Akkumulator (Akku) oder Kondensator mit elektrischer Energie auffüllen
@@ -382,6 +441,7 @@ lasch	[2]	übertragen: unklar, unpräzise, nachlässig
 laschen	[3]	einen Baum zum Fällen kennzeichnen, indem ein Stück Rinde entfernt wird
 Laser	den Lichtstrahl ausgesandt von [1]	der von [1] ausgesandte Lichtstrahl
 Last	was sich durch	was durch
+Latiner	Stammes, das am	Stammes, der am
 Latsch	den locker sitzenden Schuh	locker sitzender Schuh
 Latte/1	[4]	-
 Laub	[1a]	-
@@ -404,6 +464,7 @@ Leiter	von elektrischen Strom	von elektrischem Strom
 Leiter	Deutschland Masche an	Laufmasche: Masche an
 Leitton	fuhrt	führt
 lenken	[1]	-
+Lepas	[1]	Gattung der Entenmuscheln: Krebstiere, die sich mit einem Stiel an Felsen, Pfählen und Schiffen festsetzen
 Liebe	[3]	-
 lieben	[2]	-
 Lilie	[3]	-
@@ -413,6 +474,7 @@ Loch/1	[1a]	-
 Loch/1	[5]	-
 Loch/1	[6]	-
 lose	vor vornherein	von vornherein
+losen/2	[1]	süddeutsch, österreichisch, schweizerisch: horchen, zuhören
 Löwe	[1]	Raubtier aus Afrika und dem westlichen Indien, eine Großkatze mit langem Schwanz und kurzem, graugelbem bis ockerfarbenem Fell; das Männchen trägt eine lange Mähne
 Luder	[3]	-
 Lumme	Meeresvogel, bei denen	Meeresvogel, bei dem
@@ -420,12 +482,16 @@ Luser/2	der trotz	der sich trotz
 Lust	Gefühl sexuellen	Gefühl sexueller
 Lüster	glänzendes, aus	glänzender, aus
 Maß/1	[3]	gemessene Größe
+Magd	[2]	veraltet: junge Frau, Mädchen
+Magnum	[1]	große Flasche Wein oder Sekt mit 1,5 Litern Inhalt
+Magnum	[2]	Patrone mit stärkerer Ladung
 Mahr	Mahr lässt sich auf das feminine	-
 Makro	einen Modus	ein Modus
 Mal/1	[1]	-
 malen	langsamen, behutsamen	langsamem, behutsamem
 mallen/1	[1]	Seemannssprache: mit einem Mall (einer Schablone im Schiffbau) arbeiten; messen
 mallen/2	[1]	Seemannssprache, vom Wind: umspringen, die Richtung wechseln
+Mantik	[1]	die Kunst des Wahrsagens, der Vorhersage künftiger Ereignisse
 Mark/1	[1]	frühere deutsche Währung: Deutsche Mark, auch Reichsmark und Mark der DDR
 Mark/1	[2]	historisch: Gewicht für Edelmetall und Münzen, ein halbes Pfund
 Marmelade	[3]	-
@@ -447,6 +513,8 @@ Meister	[1a]	-
 Meister	[2a]	solche Person, die Schüler ausbildet; ehrende Anrede durch diese Schüler
 Melde	[1]	-
 melden	aktiv zu kontaktieren	aktiv kontaktieren
+Meteor	[1]	Leuchterscheinung am Himmel, wenn ein Körper aus dem All in die Lufthülle eindringt; Sternschnuppe
+Meteor	[2]	-
 Mezie	[1]	ostösterreichisch: günstiges Angebot, Schnäppchen; auch Mezzie geschrieben
 mich/Deklinierte Form	[1]	Akkusativ von „ich“
 Micker	landschaftlich:	-
@@ -454,12 +522,23 @@ Miene	[1a]	-
 Miene	[1b]	-
 Miene	[2b]	-
 mies	auf verdrießlicher, ärgerlicher, ablehnender Art	auf verdrießliche, ärgerliche, ablehnende Art
+Mieze	[1]	umgangssprachlich: Katze
+Mieze	[2]	-
 milde/Adjektiv	[1]	Nebenform von mild: sanft, nicht streng, nicht scharf
 Milz	Blutkörperchen, sowie	Blutkörperchen sowie
+minieren	[1]	unterirdische Stollen oder Gänge graben
+minieren	[2]	von Insektenlarven: Gänge im Inneren von Pflanzen fressen
 Minna	Person, zur	Person zur
 mischen	etwas bestimmtes	etwas Bestimmtes
 Mitra	[2]	haubenförmiger Kopfverband
 modal	betreffend, oder	betreffend oder
+Mode/1	[1]	Art, sich zu kleiden oder zu frisieren, die gerade als schick gilt
+Mode/1	[2]	was zu einer Zeit allgemein beliebt ist
+Mode/1	[3]	Brauch, Gewohnheit
+Möhre	[1]	Gemüse mit länglicher, meist orangefarbener Wurzel; Karotte, Mohrrübe
+Möhre	[2]	die Pflanze dazu, ein Doldenblütler
+Möhre	[3]	-
+Mofa	in Deutschland und von maximal 45 km/h in Österreich und der Schweiz	in Deutschland
 Mol	[1]	SI-Basiseinheit der Stoffmenge; 1 Mol sind rund 6,022•10²³ Teilchen, so viele Atome wie in 12 g Kohlenstoff
 Mola/2	[1]	-
 Molly	kleiner, Fisch	kleiner Fisch
@@ -467,10 +546,18 @@ Monade	[2]	-
 Monade	[3]	in der Programmiersprache APL: eine Funktion mit einem Argument
 monogen	aus ein und der selben	aus ein und derselben
 Mus/1	[1]	Brei aus gekochtem und zerkleinertem Obst oder Gemüse, etwa Apfelmus
+Muster	[1]	sich wiederholende Verzierung, etwa auf Stoff oder Tapete
+Muster	[2]	Vorlage, Vorbild
+Muster	[3]	Warenprobe
+Muster	[4]	Ablauf oder Verhalten, das sich wiederholt
 Nabel	von Etwas	von etwas
 nach	[3]	später als: nach dem Essen, nach drei Uhr; in einer Reihenfolge hinter
 nahen	[1]	näher kommen, zeitlich oder räumlich
 nahen	[2]	-
+nähren	[1]	mit Nahrung versorgen, ernähren
+nähren	[2]	übertragen: etwas wachsen und bedeutender werden lassen, etwa eine Hoffnung oder einen Verdacht
+nähren	[3]	satt machen, nahrhaft sein
+nähren	[4]	-
 Namen	[1]	-
 narben	mit eine Narbe	mit einer Narbe
 Narde	aus einer wohlriechende	aus einer wohlriechenden
@@ -487,11 +574,16 @@ Neige	wie, Glas	wie Glas
 neigen	[3]	-
 nieder/Lokaladverb	[1]	-
 nieder/Lokaladverb	auszutilgen, oder	auszutilgen oder
+nippen	[2]	-
 Nord/1	[2]	-
 Nordost	[3]	-
 Nordost	[4]	-
 Nudel	[3]	-
 Nudel	[4]	in der Uckermark: Kartoffel
+Nut	[1a]	-
+Nut	[1b]	-
+Nut	[2]	-
+Nut	[1]	längliche Vertiefung, Rinne in einem Werkstück
 nützen	[1]	hilfreich sein
 nützen	[2]	österreichisch, süddeutsch: von etwas Gebrauch machen
 Oase	Wüste, in der es	Wüste, in dem es
@@ -522,6 +614,8 @@ Panther	[3]	Wappentier: drachenähnliches Wesen mit Löwenbeinen
 Papagei	in den Tropen beheimatete,	in den Tropen beheimateter,
 Parabel	festgelegtem Punkt	festgelegten Punkt
 Pardon	Militärjargon, die	Militärjargon: die
+paschen	[1]	umgangssprachlich: schmuggeln
+paschen	[2]	österreichisch, bayrisch: gemeinsam rhythmisch klatschen
 Passe	[2]	vorderer, das Gesicht schützender Rand am Damenhut
 passen	jemandem passen recht	jemandem passen: recht
 passen	Konstruktion: jemandem passen: recht	recht
@@ -541,6 +635,8 @@ Petzer	die eine anderen	die einen anderen
 Pfalz	[3]	Gegend in Südwestdeutschland, Teil von Rheinland-Pfalz
 Pfeiler	[1]	frei oder an der Wand stehende Stütze aus Stein, Holz, Beton oder Metall, die trägt, was darüber gebaut ist
 Pflaume	[3]	-
+Phenol	[1]	farbloser, giftiger Stoff, wichtig für Industrie und Medizin
+Phenol	[2]	chemischer Stoff aus der Gruppe um das Phenol
 pieken	[1]	umgangssprachlich: stechen, besonders leicht und mit etwas Spitzem
 Pille	bequemen, Einnahme	bequemen Einnahme
 Pint/1	[1]	-
@@ -569,10 +665,13 @@ Pro/2	[1]	-
 Pro/3	[1]	-
 Pro/4	[1]	jemand, der einen Sport beruflich betreibt, besonders Golf
 Propan	Gas, deren	Gas, dessen
+Prosa	[2]	Texte in dieser Sprachform
 Pudel/1	[3]	die Woll-Rindeneule, ein Nachtfalter aus der Familie der Eulenfalter
 Putze	„verschmutzte Punze“	verschmutzte Punze
 Quantum	[1]	eine bestimmte Menge oder Anzahl von etwas
 Quelle	etwas Bestimmten	etwas Bestimmtem
+Quitte	[1]	gelbe, sehr harte Frucht, ähnlich Apfel oder Birne, meist gekocht gegessen
+Quitte	[2]	der Strauch oder Baum dazu
 Rabbi	[2]	Träger dieses Ehrentitels
 Radi	der Rettichs	des Rettichs
 Ramme/1	[1]	Werkzeug oder Maschine zum Feststampfen von Erde und Steinen oder zum Einschlagen von Pfählen
@@ -588,10 +687,13 @@ reichen	[1]	genügen, in ausreichender Menge vorhanden sein
 reichen	[2]	jemandem etwas geben oder hinhalten
 reichen	[5]	-
 reihen/3	[1]	Jägersprache, von mehreren Erpeln: einer Ente folgen
+reimen	reimen[2]	reimen
 Reis/1	[1]	Nahrungsmittel: die Körner der Reispflanze, meist in Wasser gekocht
 Reis/1	[2]	Getreidepflanze aus der Familie der Süßgräser, die meist auf überfluteten Feldern wächst
 Reis/1	[3]	-
 reiten	[1]	sich auf dem Rücken eines Reittieres (besonders eines Pferdes) befinden und sich mit dessen Hilfe fortbewegen
+reizen	[3]	-
+reizen	[4]	Kartenspiel, besonders Skat: durch Nennen von Zahlen um das Spiel bieten
 Relief	Gestaltungsart der Bildhauerkunst, bei dem	Gestaltungsart der Bildhauerkunst, bei der
 Riese/1	[4]	-
 Riese/1	[5]	umgangssprachlich: tausend Euro, Mark oder Franken
@@ -616,7 +718,12 @@ Rückgabe	Ort an dem	Ort, an dem
 Ruhe	keinen Unfriede	keinen Unfrieden
 ruhen	[2]	auf etwas liegen oder sich darauf stützen: Die Hand ruht auf dem Tisch
 Rumpf	Schiffes, Flugzeugs oder Ähnlichem	Schiffes oder Flugzeugs
+Safran	[1]	gelbes Gewürz aus den getrockneten Blütennarben einer Krokusart
+Safran	[2]	diese Krokusart (Crocus sativus)
 Saite	[2]	solcher Strang auf einem Musikinstrument, der beim Zupfen, Streichen oder Schlagen einen Ton erzeugt, oder in einem Tennis- oder Badmintonschläger
+Saline	[1]	Betrieb, der aus Sole oder Meerwasser durch Verdunsten Salz gewinnt
+Saline	[2]	öffentliches Bad mit salzhaltigem Wasser
+Saline	[3]	-
 Salpe	[1]	glasig durchsichtiges Meerestier, das frei im Wasser schwimmt und Plankton herausfiltert
 Sambar/2	[2]	in Indien verbreitetes Eintopfgericht
 Sappe	Militär gegen	Militär: gegen
@@ -624,6 +731,9 @@ Sauce	[1]	flüssig bis sämig gebundene, würzende Brühe; auch Soße geschriebe
 sauer	[1]	mit dem Geschmack von Zitronen, Essig oder unreifem Obst
 schal	=	Adjektiv
 Schauer/1	[1]	Regenschauer, Schneeschauer: kurzer, heftiger Niederschlag
+Scheich	[1]	arabischer Titel: Oberhaupt eines Stammes, Herrscher eines Scheichtums
+Scheich	[2]	-
+Scheich	[4]	-
 Schenk	inne hatte	innehatte
 Schere	anderer dünner Materialien	anderen dünnen Materialien
 Schiet	[1]	norddeutsch, salopp: Dreck, Mist
@@ -636,12 +746,20 @@ Schmier	[1]	umgangssprachlich: Polizei
 Schmier	[3]	belegtes Brot
 Schmok	den nötigten Rauch	den nötigen Rauch
 Schola	Schülern, zur	Schülern zur
+Schorf	[1]	Kruste aus geronnenem Blut über einer heilenden Wunde
+Schorf	[2]	Pilzkrankheit bei Pflanzen, etwa an Äpfeln
+Schorf	[3]	veraltet: Räude, Krätze
 schräg	[5]	-
+Schrott	[2]	umgangssprachlich, abwertend: wertloses Zeug, Unsinn
 Schwabe	auch f, das	das
 Schwan	Trägspanner	Trägspinner
+Seenot	[1]	große Gefahr für ein Schiff oder Flugzeug auf See, etwa durch Sturm, Feuer oder Strandung
 sein/Hilfsverb	[1]	eine Eigenschaft haben oder etwas darstellen: Das Wasser ist kalt, sie ist Lehrerin
+senil	[3]	-
+senil	[1]	durch hohes Alter geistig nicht mehr so leistungsfähig
 Senke	das Gegenteil einer)	das Gegenteil einer Quelle)
 Ska	Musikgenre, die	Musikgenre, das
+Skin	[1]	kurz für: Skinhead, Angehöriger einer Jugendgruppe mit kahl geschorenem Kopf, Bomberjacke und Stiefeln; ein Teil von ihnen ist rechtsradikal
 Soll/1	die ein Guthaben ausweist	auf der Belastungen und Schulden stehen
 Solo	[4]	beim Klettern: Begehen einer Route allein, nur mit Selbstsicherung
 Spa	[3]	-
@@ -651,6 +769,8 @@ spanisch	[4]	-
 Speck	Plural selten, Fettgewebe zwischen	Fettgewebe zwischen
 Speck	Plural selten, Fettgewebe vom	Fettgewebe vom
 Speck	[4]	-
+Speed	[1]	Geschwindigkeit; im Sport auch: Spurt
+Speed	[2]	umgangssprachlich: aufputschende Droge (Amphetamin)
 Speigat	durch den Wasser	durch die Wasser
 Speigatt	durch den Wasser	durch die Wasser
 Speil	[1]	dünnes Holzstäbchen, mit dem ein Wurstende verschlossen wird
@@ -658,12 +778,16 @@ Spiegel	Wasserstand, eines	Wasserstand eines
 Spiegel	beim Wild (siehe auch Fellzeichnung, Unterbegriffe)	beim Wild
 Spinat	[1]	Gemüsepflanze (Spinacia oleracea) mit langgestielten grünen Blättern, die gekocht oder roh gegessen werden
 Spion	auszukunden	auszukundschaften
+Spiritus	[1]	gut brennbare Flüssigkeit, (vergällter) Alkohol; Weingeist
+Spiritus	[2]	Hauch, Atem; Lebenshauch, Geist
 spitz	[2]	-
 Spülung	in dem Abfluss	in den Abfluss
 Staat	[1]	Gemeinwesen mit eigenem Gebiet, eigener Regierung und eigenen Gesetzen
 Staffel/1	[1]	Einheit der Feuerwehr oder der Luftwaffe
 Stake	Abstoßen von	Abstoßen vom
 Stall/1	[2]	Aerodynamik: Abriss der Strömung an einer Tragfläche
+Stapel	[2]	Informatik: Speicher, bei dem das zuletzt Abgelegte zuerst entnommen wird
+stehn	[1]	verkürzt für: stehen
 steigend	nach Richtung oben	nach oben
 Steno/1	Stenografie (weitere Informationen siehe dort)	Stenografie
 Steno/2	Stenogramm (weitere Informationen siehe dort)	Stenogramm
@@ -672,6 +796,8 @@ Stich	den Rundengewinn im Kartenspiel	Gewinn einer Runde im Kartenspiel
 Stiege	[3]	altes Zählmaß: 20 Stück
 stier	(bezüglich Geschäftliches)	(geschäftlich)
 stier	sonder Geld	ohne Geld
+Stier	[3]	eines der zwölf Tierkreiszeichen (Sternzeichen), in dem nach westlicher Astrologie die Sonne vom 21. April bis etwa zum 20. Mai steht
+Stier	[4]	eine im Sternzeichen Stier geborene Person
 Stift/1	[1]	Schreibgerät: Bleistift, Buntstift, Filzstift
 Stift/2	[1]	-
 Stift/2	[2]	-
@@ -708,6 +834,9 @@ Terz/2	zum Ochse	zum Ochsen
 Teufe	von der der	von der
 Therme	[1]	Bad mit warmem Wasser aus einer Thermalquelle
 Therme	[3]	historisch: eine öffentliche römische Badeanlage
+Tipi	[1]	kegelförmiges Stangenzelt der Prärievölker Nordamerikas, mit Leder, Rinde, Matten oder Stoff bespannt
+Tier	[2]	Recht: ein solches Lebewesen mit Ausnahme des Menschen
+Tier	[3]	Jägersprache: Hirschkuh
 tippen	es kurz	etwas kurz
 Tisch	mittigen Standfuß	mittigem Standfuß
 toll/Adjektiv	[1]	umgangssprachlich: großartig, sehr gut
@@ -746,6 +875,10 @@ visavis/Adverb	[1]	gegenüber
 Vita	[1]	persönlicher Lebenslauf
 Vita	[2]	fachsprachlich: Lebensbeschreibung Heiliger und antiker oder mittelalterlicher Persönlichkeiten
 Vokabular	[1]	Wortschatz: die Wörter, die jemand benutzt oder die zu einem Fachgebiet gehören
+wacheln	[1]	österreichisch, bayrisch, umgangssprachlich: mit der Hand oder einem Tuch, einem Fähnchen winken
+wacheln	[2]	österreichisch, bayrisch, umgangssprachlich: mit der flachen Hand oder einem Fächer Luft bewegen
+wacheln	[3]	österreichisch, bayrisch, umgangssprachlich: von Stoff: im Wind flattern
+wacheln	[4]	österreichisch, bayrisch, umgangssprachlich: heftig stürmen oder schneien
 Wachs	[1]	weicher, leicht schmelzender Stoff, aus dem Bienen ihre Waben bauen und aus dem man Kerzen macht
 wachsen/1	Wachsens¹	Wachsens
 Walze	der oft aus drei Patronenkammern besteht	in dem die Patronen stecken
@@ -753,6 +886,7 @@ Wandel	[2]	Art, wie jemand lebt: ein untadeliger Lebenswandel
 Wanst	[1]	abwertend: dicker Bauch
 Want	[1]	Seil oder Stange zur seitlichen Verspannung eines Masts
 Wart	[1]	Person, die im Auftrag anderer für eine Anlage, eine Einrichtung, einen Gegenstand oder eine Personengruppe verantwortlich ist
+Warten/1	bestimmter Zustand trifft	bestimmter Zustand eintrifft
 wegen/Präposition	[1]	auf Grund, verursacht durch, auf Veranlassung von, mit Rücksicht auf
 weh/Interjektion	Schlimmen, Unheilvollen	Schlimmem, Unheilvollem
 wehe	Schlimmen, Unheilvollen	Schlimmem, Unheilvollem
@@ -772,15 +906,21 @@ wert	[1]	einen gewissen Wert habend, materiell oder auch im übertragenen Sinne
 wert	[2]	veraltet: hochgeschätzt
 West/1	[3]	-
 wetten	dass ma auf	dass man auf
+Wirt	[1]	jemand, der ein Gasthaus führt; Gastgeber
+Würze	[2]	Brauerei: noch unvergorener Malzsud, aus dem Bier wird
 Yoga	mentaler und körperlichen	mentaler und körperlicher
+Zane	[1]	Figur des Dieners in der Commedia dell’Arte, ursprünglich ein armer Bauer aus Bergamo
 Zani	[1]	Dienerfigur der italienischen Stegreifkomödie (Commedia dell’Arte), ursprünglich ein armer, unwissender Bauer aus Bergamo
 Zebra/1	[2]	-
 Zebra/1	[3]	-
 Zebra/1	[4]	-
+zehren	[4]	veraltet: essen und trinken
 Zeile	links-Rechts-Richtung	Links-rechts-Richtung
 zeit	[1]	in „zeit meines Lebens“: solange ich lebe
 Zero	[1]	Null, beim Roulette das Feld mit der Null
 Zero	[2]	Spitzname der Mitsubishi A6M, eines japanischen Jagdflugzeugs aus dem Zweiten Weltkrieg
+Zinfandel	angebaut wird.	angebaut wird
+Zinfandel	[2]	Wein aus dieser Rebsorte
 Ziseleur	(= ziselieren)	(ziselieren)
 Zoll/1	[1]	Abgabe auf Waren, die in ein Land eingeführt oder aus ihm ausgeführt werden
 Zopf	[6]	-
