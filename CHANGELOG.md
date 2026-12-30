@@ -7,6 +7,9 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+- A word's explanation gives the meaning you know first: a plural its noun before a rare verb of the
+  same letters, and a word's first meaning also where the dictionary marks it as derogatory.
+
 ## 2.21.1 - 2026-12-30
 
 - Tidied up inside: code and icons nothing used are gone. The game looks and plays as before.

@@ -1,0 +1,8 @@
+# gloss-typos.txt: slips in Wiktionary's own texts (gen/gloss.py reads it, mend()), by base form, so that
+# every form of a word is mended at once. A line that fits no meaning or several stops the run.
+# Grundform<TAB>old<TAB>new     a piece of a meaning's text and what stands there instead
+# Grundform<TAB>[n]<TAB>text    meaning n, its usage labels too; also for one the dump has without a text
+# Grundform<TAB>[n]<TAB>-       meaning n left out (a piece of its text instead of [n]: the same)
+# A word with several entries: Grundform/Wortart, or Grundform/2 for the second one with meanings.
+Domestik	[1]	veraltet: Dienstbote, Hausdiener
+Suada	[1]	langatmige Rede, Redeschwall

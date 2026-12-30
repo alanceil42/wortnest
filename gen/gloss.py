@@ -17,18 +17,22 @@
 #
 # Rules:
 # - key: upper case, ß and ẞ as SS (the board's letters); Ä Ö Ü stay
-# - a word's own German entries first (senses that are no "form-of" line); the base forms its
-#   form-of senses point to (HÄUSER -> Haus) only when it has no own entry with a meaning
+# - a word's own German entries (senses that are no "form-of" line), then the nouns its form-of
+#   senses point to (GURKEN: gurken and Gurke); other base forms (HÄNGT -> hängen) only when it has no
+#   own entry with a meaning. The nouns come first where every own meaning carries a usage label, for
+#   then the word is known as the noun's form
 # - left out: names (pos "name"), meanings tagged vulgar or impolite (vulgär, derb; or marked so in
 #   their raw labels), meanings without text; derogatory meanings (tagged abwertend, or a text
-#   that starts so) only when the word has no other, then labelled "abwertend" unless the text
-#   says it (MIES, NERD, GETUE have only such meanings)
+#   that starts so) but an entry's first, the one a reader knows (KETZER), and all of them where the
+#   word has no other (MIES, NERD, GETUE); labelled "abwertend" unless the text says it
 # - at most MAX_ENTRIES entries, MAX_SENSES meanings each, MAX_CHARS characters a meaning (cut
 #   at a word, "…"); a meaning keeps its Wiktionary number ("[2a] ...") and the common usage
 #   labels in front ("umgangssprachlich: ..."), the other tags are dropped
 # - gen/gloss-fix.txt: WORT<TAB>text replaces the word's meanings by the text (under its first
 #   entry's Grundform), WORT<TAB>- removes the word's explanation (null), WORT<TAB>= takes the word's
-#   line of gloss-more.txt although Wiktionary explains it
+#   line of gloss-more.txt although Wiktionary explains it, WORT<TAB>^Grundform puts that base form's
+#   entry first, WORT<TAB>~Grundform leaves its entry out (Grundform/Wortart: only that one)
+# - gen/gloss-typos.txt: slips in Wiktionary's own texts, by base form (class Index, mend())
 # - a Kopfnuss's rare word that Wiktionary lacks: German Wikipedia's lead sentence (wiki()), read
 #   offline from a Kiwix ZIM file by libzim, as [Titel, "Substantiv", [sentence], "Wikipedia"]
 #   (the fourth field names the source); redirects followed, disambiguation pages left out
@@ -103,8 +107,9 @@ INDEX_V = 1
 
 
 class Index:
-	def __init__(self, path):
+	def __init__(self, path, mends=None):
 		self.path = path + '.index'
+		self.mends = typos(os.path.join(HERE, 'gloss-typos.txt')) if mends is None else mends
 		stamp = {'v': INDEX_V, 'dump': os.path.basename(path), 'size': os.path.getsize(path),
 			'mtime': os.stat(path).st_mtime_ns}
 		if self.stamp() != stamp:
@@ -150,6 +155,13 @@ class Index:
 				self.f.seek(self.base + off)
 				yield zlib.decompress(self.f.read(n)).decode('utf-8')
 
+	def entries(self, k, w=None):
+		"""the German entries under key k (only word w's when given), their slips mended"""
+		es = [e for line in self.lines(k, w) for e in [german(line)] if e]
+		for x in dict.fromkeys(e['word'] for e in es):
+			if x in self.mends: mend([e for e in es if e['word'] == x], self.mends[x])
+		return es
+
 
 def german(line):
 	e = json.loads(line)
@@ -166,7 +178,12 @@ def clean(s):
 	s = re.sub(r'(^|\s)\^\((\[[^\]]+\])\)', r'\1\2', s)
 	s = re.sub(r'\^\([^)]*\)', '', s)
 	s = re.sub(r'\^\S', '', s)
-	return ' '.join(s.split()).rstrip(' ;,')
+	s = ' '.join(s.split())
+	# marks a template left without its text: "allgemein, : x", "Gefäßpflanzen, , oft", ": , an"
+	s = re.sub(r' ([,;:])(?= |$)', r'\1', s)
+	s = re.sub(r'[,;]+([,;:])(?= |$)', r'\1', s)
+	s = re.sub(r':[,;](?= )', ':', s)
+	return s.lstrip(' ;,:').rstrip(' ;,')
 
 
 def cut(s, n=MAX_CHARS):
@@ -176,17 +193,67 @@ def cut(s, n=MAX_CHARS):
 	return s.rstrip(' ,;:(') + '…'
 
 
-def meaning(s, last=False):
-	"""a sense as the page shows it, or None when it is left out; last: the derogatory ones too"""
+def typos(path):
+	"""gloss-typos.txt: {Grundform: [(which entry or '', old, new)]}"""
+	res = {}
+	if not os.path.exists(path): return res
+	with open(path, encoding='utf-8') as f:
+		for n, line in enumerate(f, 1):
+			line = line.rstrip('\n')
+			if not line.strip() or line.startswith('#'): continue
+			x = line.split('\t')
+			if len(x) != 3 or not all(t.strip() == t and t for t in x): sys.exit(f'{path}:{n}: Grundform<TAB>old<TAB>new')
+			w, _, which = x[0].partition('/')
+			if len(x[2]) > MAX_CHARS and NUMBER.fullmatch(x[1]): sys.exit(f'{path}:{n}: {len(x[2])} characters, over {MAX_CHARS}')
+			res.setdefault(w, []).append((which, x[1], x[2]))
+	return res
+
+
+NUMBER = re.compile(r'\[(\d+[a-z]?)\]')
+
+
+def mend(entries, rows):
+	"""one word's entries, their meanings corrected in place by its lines of gloss-typos.txt; a line that
+	fits no meaning, or more than one, stops the run: the dump is another then, or the line is wrong"""
+	real = [e for e in entries if any(not form_of(s) for s in e.get('senses') or [])]
+	for which, old, new in rows:
+		def off(why): sys.exit(f"gloss-typos.txt: {entries[0]['word']}: {old!r}: {why}")
+		es = real if not which else real[int(which) - 1:int(which)] if which.isdigit() else [e for e in real if e.get('pos_title') == which]
+		ss = [(e, s) for e in es for s in e['senses'] if not form_of(s)]
+		n = NUMBER.fullmatch(old)
+		if n:
+			hit = [(e, s) for e, s in ss if (s.get('sense_index') or '').strip() == n[1]]
+			if not hit and new != '-' and len(es) == 1:      # a number the dump lacks altogether
+				es[0]['senses'].append({'sense_index': n[1]})
+				hit = [(es[0], es[0]['senses'][-1])]
+		else: hit = [(e, s) for e, s in ss if old in text_of(s)]
+		if len(hit) != 1: off(f'{len(hit)} meanings, not one' if hit or es else f'no entry {which}')
+		e, s = hit[0]
+		if new == '-': e['senses'].remove(s)
+		elif n:
+			s.clear()
+			s.update(sense_index=n[1], glosses=[new])
+			# the dump puts the meanings it has no text for last
+			e['senses'].sort(key=lambda s: [(int(m[1]), m[2]) if m else (0, '') for m in [re.match(r'(\d+)(.*)', s.get('sense_index') or '')]])
+		else: s['glosses'] = [text_of(s).replace(old, new)]
+
+
+def text_of(s):
+	"""a sense's text; a sub-sense (2a) carries its parent's gloss first: its own is the last"""
+	gl = [g for g in s.get('glosses') or [] if g and g.strip()]
+	return clean(gl[-1]) if gl else ''
+
+
+def meaning(s, last=False, head=''):
+	"""a sense as the page shows it, or None when it is left out; last: the derogatory ones too; head: a
+	heading's text to stand before it (own())"""
 	tags = s.get('tags') or []
 	raw = s.get('raw_tags') or []
 	if DROP_TAGS & set(tags) or 'no-gloss' in tags: return None
 	if any(DROP_RAW.search(r) for r in raw): return None
-	gl = [g for g in s.get('glosses') or [] if g and g.strip()]
-	if not gl: return None
-	# a sub-sense (2a) carries its parent's gloss first: its own is the last
-	text = cut(clean(gl[-1]))
-	if not text: return None
+	text = text_of(s)
+	if not text or HEADING.search(text): return None
+	text = cut(head + text)
 	# derogatory by its tags, or by its text alone ("abwertend für ...", "abwertende Bezeichnung
 	# ..."): the dump has no tag for those; such a text needs no label in front
 	said = bool(LAST_TEXT.match(text))
@@ -200,14 +267,30 @@ def meaning(s, last=False):
 	return f'[{n}] {text}' if n else text
 
 
-def own(e, last=False):
-	"""an entry's meanings (form-of senses aside), in order"""
-	return [m for m in (meaning(s, last) for s in e.get('senses') or [] if not form_of(s)) if m]
+def own(e, last=False, first=False):
+	"""an entry's meanings (form-of senses aside), in order; last: the derogatory ones too, first: only
+	when it is the entry's first"""
+	ss = [s for s in e.get('senses') or [] if not form_of(s)]
+	top = next((s for s in ss if (s.get('sense_index') or '').strip() == '1'), None) or next((s for s in ss if text_of(s)), None)
+	out, head = [], ''
+	for s in ss:
+		# a place or a usage alone in its line ("Namibia:", "transitiv:") stands over the next meanings: put
+		# before the next one; which plural an entry's numbers mean ("Plural 1:") tells a reader nothing
+		if HEADING.search(text_of(s)): head = '' if PLURAL.match(text_of(s)) else text_of(s) + ' '; continue
+		m = meaning(s, last or first and s is top, head)
+		if m: out.append(m); head = ''
+	return out
+
+
+HEADING, PLURAL = re.compile(r':$'), re.compile(r'Plural \d')
+
+
+LABELLED = re.compile(r'(?:\[[^\]]*\] )?(?:L)(?:, (?:L))*: '.replace('L', '|'.join(['abwertend', *sorted({de for _, de in LABELS})])))
 
 
 def explain(entries, lemmas):
 	"""entries: the word's German entries; lemmas: base form -> its entries.
-	-> (list or None, 'own' | 'base' | 'none'). Derogatory meanings only when nothing else is there."""
+	-> (list or None, 'own' | 'base' | 'none')"""
 	seen = []
 	for e in entries:
 		for s in e.get('senses') or []:
@@ -215,16 +298,22 @@ def explain(entries, lemmas):
 			for f in s.get('form_of') or []:
 				w = f.get('word')
 				if w and w not in seen: seen.append(w)
-	for last in (False, True):
-		out = [[e['word'], e.get('pos_title') or '', ms[:MAX_SENSES]] for e in entries for ms in [own(e, last)] if ms]
-		if out: return out[:MAX_ENTRIES], 'own'
-		out = [[le['word'], le.get('pos_title') or '', ms[:MAX_SENSES]] for w in seen for le in lemmas.get(w, []) for ms in [own(le, last)] if ms]
-		if out: return out[:MAX_ENTRIES], 'base'
-	return None, 'none'
+	def rows(es, **how):
+		return [[e['word'], e.get('pos_title') or '', ms[:MAX_SENSES]] for e in es for ms in [own(e, **how)] if ms]
+	has = {e['word'] for e in entries if own(e, last=True)}
+	base = [le for w in seen if w not in has for le in lemmas.get(w, [])]
+	if any(own(e) for e in entries): base = [le for le in base if le.get('pos') == 'noun' and own(le)]
+	elif not any(own(le) for le in base):      # nothing but derogatory meanings
+		mine = rows(entries, last=True)
+		return (mine or rows(base, last=True))[:MAX_ENTRIES] or None, 'own' if mine else 'base' if rows(base, last=True) else 'none'
+	mine, forms = rows(entries, first=True), rows(base, first=True)
+	out = forms + mine if forms and all(LABELLED.match(m) for r in mine for m in r[2]) else mine + forms
+	return out[:MAX_ENTRIES], 'own' if mine else 'base'
 
 
 def fixes(path):
-	"""gloss-fix.txt: {WORT: text, [Grundform, Wortart, text], None or '=' (its line of gloss-more.txt)}"""
+	"""gloss-fix.txt: {WORT: text, [Grundform, Wortart, text], None, '=' (its line of gloss-more.txt) or
+	'^Grundform' or '~Grundform' (that entry first, or left out)}"""
 	res = {}
 	if not os.path.exists(path): return res
 	with open(path, encoding='utf-8') as f:
@@ -279,8 +368,7 @@ def more(words, rows, data):
 		if r[0] == 'text': res[w] = [r[1]]; continue
 		if r[0] == 'Wiktionary':
 			ix = ix or Index(os.path.join(data, DUMP))
-			es = [e for l in ix.lines(key(r[1]), r[1]) for e in [german(l)] if e]
-			res[w] = [e for e in explain(es, {})[0] or [] if r[2] in ('', e[1])]
+			res[w] = [e for e in explain(ix.entries(key(r[1]), r[1]), {})[0] or [] if r[2] in ('', e[1])]
 		else:
 			z = z or zim(data)
 			t = lead(z, r[1].replace(' ', '_'))
@@ -314,22 +402,14 @@ def build(words, data):
 	path = os.path.join(data, DUMP)
 	if not os.path.exists(path): sys.exit(f'gloss.py: {path} missing (kaikki.org dewiktionary, see {DUMP} in gloss.py)')
 	ix = Index(path)
-	hits = {}
-	for k in words:
-		for line in ix.lines(k):
-			e = german(line)
-			if e: hits.setdefault(k, []).append(e)
+	hits = {k: ix.entries(k) for k in words}
 	need = set()
 	for es in hits.values():
 		for e in es:
 			for s in e.get('senses') or []:
 				if form_of(s): need |= {f.get('word') for f in s.get('form_of') or [] if f.get('word')}
-	lemmas = {}
-	for w in need:
-		for line in ix.lines(key(w), w):
-			e = german(line)
-			if e: lemmas.setdefault(w, []).append(e)
-	both = {k: explain(hits.get(k, []), lemmas) for k in words}
+	lemmas = {w: ix.entries(key(w), w) for w in need}
+	both = {k: explain(hits[k], lemmas) for k in words}
 	return {k: v[0] for k, v in both.items()}, {k: v[1] for k, v in both.items()}
 
 
@@ -433,10 +513,23 @@ def wiki(words, data):
 	return res
 
 
-def apply_fixes(res, fx):
+def apply_fixes(res, fx, data):
+	ix = None
 	for w, text in fx.items():
 		if w not in res or text == '=': continue
 		if text is None: res[w] = None
+		elif isinstance(text, str) and text[:1] in ('^', '~'):
+			lemma, _, pos = text[1:].partition('/')
+			it = lambda r: r[0] == lemma and pos in ('', r[1]) and not r[3:]
+			top = [r for r in res[w] or [] if it(r)]
+			if text[0] == '~':
+				if not top or len(top) == len(res[w]): sys.exit(f'gloss-fix.txt: {w}: {text[1:]} is not one of its entries')
+				res[w] = [r for r in res[w] if r not in top]; continue
+			if not top:
+				ix = ix or Index(os.path.join(data, DUMP))
+				top = [r for r in explain(ix.entries(key(lemma), lemma), {})[0] or [] if it(r)]
+			if not top: sys.exit(f'gloss-fix.txt: {w}: nothing found under {text[1:]}')
+			res[w] = (top + [r for r in res[w] or [] if r not in top])[:MAX_ENTRIES]
 		elif isinstance(text, list): res[w] = [[text[0], text[1], [text[2]]]]
 		else:
 			first = res[w][0] if res[w] else [w.capitalize(), '', []]
@@ -461,7 +554,7 @@ def batch_gloss(batches, data):
 	fx, rows = fixes(os.path.join(HERE, 'gloss-fix.txt')), more_file(os.path.join(HERE, 'gloss-more.txt'))
 	if bad := [w for w, t in fx.items() if t == '=' and w not in rows]: sys.exit(f'gloss-fix.txt: no line in gloss-more.txt for {bad}')
 	for w, e in more({w for w in words if not res[w] or fx.get(w) == '='}, rows, data).items(): res[w], kind[w] = e, 'more'
-	apply_fixes(res, fx)
+	apply_fixes(res, fx, data)
 	return res, kind
 
 

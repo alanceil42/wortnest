@@ -620,14 +620,14 @@ class Gloss(unittest.TestCase):
 			with open(fn, 'w', encoding='utf-8') as f: f.write('# x\nEINS\t[1] neu\nZWEI\t-\nDREI\tDrei\tSubstantiv\t[1] Zahl\n')
 			fx = self.gloss.fixes(fn)
 			res = {w: [['alt', 'Verb', ['[1] alt']], ['zweites', 'Verb', ['[1] x']]] for w in ('EINS', 'ZWEI', 'DREI')}
-			self.gloss.apply_fixes(res, fx)
+			self.gloss.apply_fixes(res, fx, DATA)
 			self.assertEqual(res, {'EINS': [['alt', 'Verb', ['[1] neu']]], 'ZWEI': None, 'DREI': [['Drei', 'Substantiv', ['[1] Zahl']]]})
 			with open(fn, 'w', encoding='utf-8') as f: f.write('EINS\tEins\t[1] zwei Felder\n')
 			self.assertRaises(SystemExit, self.gloss.fixes, fn)
 
 	def test_fix_takes_the_line_of_gloss_more(self):
 		res = {'GAME': [['gamen', 'Verb', ['x']]]}
-		self.gloss.apply_fixes(res, {'GAME': '='})
+		self.gloss.apply_fixes(res, {'GAME': '='}, DATA)
 		self.assertEqual(res['GAME'][0][0], 'gamen')          # apply_fixes leaves it to batch_gloss()
 		r, kind = self.gloss.batch_gloss([{'days': [{'targets': ['GAME', 'KART'], 'bonus': ['HAUS']}]}], DATA)
 		self.assertEqual([(r[w][0][0], kind[w]) for w in ('GAME', 'KART')], [('Game', 'more'), ('Kart', 'more')])
@@ -705,9 +705,64 @@ class Gloss(unittest.TestCase):
 		mies = {'word': 'mies', 'pos_title': 'Adjektiv', 'senses': [self.sense('schlecht', tags=['derogatory'])]}
 		self.assertEqual(ex([mies], {})[0], [['mies', 'Adjektiv', ['[1] abwertend: schlecht']]])
 		both = dict(mies, senses=mies['senses'] + [self.sense('gut', '2')])
-		self.assertEqual(ex([both], {})[0], [['mies', 'Adjektiv', ['[2] gut']]])
+		self.assertEqual(ex([both], {})[0], [['mies', 'Adjektiv', ['[1] abwertend: schlecht', '[2] gut']]])   # the entry's first
+		late = dict(mies, senses=[self.sense('gut'), self.sense('schlecht', '2', ['derogatory'])])
+		self.assertEqual(ex([late], {})[0], [['mies', 'Adjektiv', ['[1] gut']]])
 		self.assertEqual(ex([dict(mies, senses=[self.sense('x', tags=['vulgar'])])], {}), (None, 'none'))
 		self.assertEqual(len(ex([haus] * 5, {})[0]), self.gloss.MAX_ENTRIES)
+
+	def test_explain_hidden_noun(self):
+		ex = self.gloss.explain
+		e = lambda w, pos, title, *ss: {'word': w, 'pos': pos, 'pos_title': title, 'senses': list(ss)}
+		form = e('Gurken', 'noun', 'Deklinierte Form', self.sense('Plural', '', form='Gurke'))
+		gurke = e('Gurke', 'noun', 'Substantiv', self.sense('Gemüse'))
+		slow, plain = (e('gurken', 'verb', 'Verb', self.sense('langsam fahren', tags=t)) for t in (['colloquial'], []))
+		names = lambda es, base: [x[0] for x in ex(es, base)[0]]
+		self.assertEqual(names([slow, form], {'Gurke': [gurke]}), ['Gurke', 'gurken'])      # every own meaning labelled
+		self.assertEqual(names([plain, form], {'Gurke': [gurke]}), ['gurken', 'Gurke'])
+		# a verb stays hidden behind an own entry, and a noun with derogatory meanings only
+		self.assertEqual(names([plain, form], {'Gurke': [dict(gurke, pos='verb')]}), ['gurken'])
+		low = e('Gurke', 'noun', 'Substantiv', self.sense('Person', tags=['derogatory']))
+		self.assertEqual(names([plain, form], {'Gurke': [low]}), ['gurken'])
+
+	def test_headings_and_marks(self):
+		own = lambda *ss: self.gloss.own({'word': 'x', 'senses': list(ss)})
+		self.assertEqual(own(self.sense('Namibia:', ''), self.sense('Hund'), self.sense('Tier', '2')), ['[1] Namibia: Hund', '[2] Tier'])
+		self.assertEqual(own(self.sense('Plural 1:', ''), self.sense('Hund'), self.sense('österreichisch:', '2')), ['[1] Hund'])
+		for a, b in (('allgemein, : Gift', 'allgemein: Gift'), ('Pflanzen, , oft', 'Pflanzen, oft'), ('Barsch , ein Fisch', 'Barsch, ein Fisch'),
+			(', an', 'an'), ('gemäß 8601;; Tag', 'gemäß 8601; Tag'), ('14:30, 3:2', '14:30, 3:2')): self.assertEqual(self.gloss.clean(a), b)
+
+	def test_typos(self):
+		import tempfile
+		g = self.gloss
+		def rows(text):
+			with tempfile.TemporaryDirectory() as d:
+				fn = os.path.join(d, 't.txt')
+				with open(fn, 'w', encoding='utf-8') as f: f.write(text)
+				return g.typos(fn)
+		def mended(text, *es):
+			g.mend(list(es), rows(text)['x'])
+			return [m for e in es for m in g.own(e)]
+		e = lambda *ss, title='Substantiv': {'word': 'x', 'pos_title': title, 'senses': list(ss)}
+		self.assertEqual(mended('# c\nx\tdass ma\tdass man\n', e(self.sense('dass ma wettet', tags=['rare']))), ['[1] selten: dass man wettet'])
+		empty = {'sense_index': '1', 'tags': ['no-gloss']}      # the dump has them last
+		self.assertEqual(mended('x\t[1]\tdünne Schnur\nx\t[4]\t-\n', e(self.sense('Maß', '3'), self.sense('c', '4'), empty)), ['[1] dünne Schnur', '[3] Maß'])
+		two = lambda: (e(self.sense('a')), e(self.sense('b'), title='Verb'))
+		self.assertEqual(mended('x/Verb\t[1]\tc\n', *two()), ['[1] a', '[1] c'])
+		self.assertEqual(mended('x/1\t[1]\tc\n', *two()), ['[1] c', '[1] b'])
+		# a line that fits no meaning, or two, stops the run
+		for bad in ('x\tfehlt\tda\n', 'x\t[1]\tc\n', 'x/Adjektiv\ta\tc\n'):
+			with self.assertRaises(SystemExit, msg=bad): mended(bad, *two())
+		for bad in ('x\ta\n', 'x\ta\t\n', 'x\t[1]\t' + 'c' * 201 + '\n'):
+			with self.assertRaises(SystemExit, msg=bad): rows(bad)
+
+	def test_fixes_order(self):
+		res = lambda: {'ZACKEN': [['zacken', 'Verb', ['x']], ['Zacke', 'Substantiv', ['y']]]}
+		a = res(); self.gloss.apply_fixes(a, {'ZACKEN': '^Zacke'}, DATA)
+		self.assertEqual([e[0] for e in a['ZACKEN']], ['Zacke', 'zacken'])
+		a = res(); self.gloss.apply_fixes(a, {'ZACKEN': '~Zacke/Substantiv'}, DATA)
+		self.assertEqual([e[0] for e in a['ZACKEN']], ['zacken'])
+		with self.assertRaises(SystemExit): self.gloss.apply_fixes(res(), {'ZACKEN': '~Haus'}, DATA)
 
 	def test_index(self):
 		# the dump's German lines by key, in the dump's order; made anew when the dump changes
