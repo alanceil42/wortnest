@@ -761,6 +761,9 @@ class Gloss(unittest.TestCase):
 		self.assertEqual(mended('# c\nx\tdass ma\tdass man\n', e(self.sense('dass ma wettet', tags=['rare']))), ['[1] selten: dass man wettet'])
 		empty = {'sense_index': '1', 'tags': ['no-gloss']}      # the dump has them last
 		self.assertEqual(mended('x\t[1]\tdünne Schnur\nx\t[4]\t-\n', e(self.sense('Maß', '3'), self.sense('c', '4'), empty)), ['[1] dünne Schnur', '[3] Maß'])
+		# a heading further down stays over its own meaning, not over the first
+		heads = e(self.sense('Plural »Bänder«:', ''), self.sense('a'), self.sense('Plural »Bande«:', ''), self.sense('b', '2'))
+		self.assertEqual(mended('x\t[1]\tc\n', heads), ['[1] Plural »Bänder«: c', '[2] Plural »Bande«: b'])
 		# a line that is one meaning's whole text means that one, not the longer one it also stands in
 		self.assertEqual(mended('x\tmit haben\t-\n', e(self.sense('mit haben'), self.sense('mit haben oder sein', '2'))), ['[2] mit haben oder sein'])
 		two = lambda: (e(self.sense('a')), e(self.sense('b'), title='Verb'))

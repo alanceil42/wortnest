@@ -25,6 +25,7 @@ alle	umgangssprachlich:' leer	umgangssprachlich: leer
 alpin	[2]	Skisport: die Abfahrt und den Slalom betreffend
 ALTE	[1]	-
 ambulant	kurzweiligen	kurzzeitigen
+anbieten	zum Kauf, Tausch, Übernahme oder dergleichen	zum Kauf, zum Tausch, zur Übernahme oder dergleichen
 anders/Indefinitpronomen	[1]	-
 anders/Indefinitpronomen	[2]	-
 anders/Indefinitpronomen	[3]	-
@@ -35,6 +36,7 @@ anzeigen	Ähnlichem, eine	Ähnlichem eine
 Anzug	Heranziehen, Heranziehen,	Heranziehen,
 Apéro	schweizerisch, ein	schweizerisch: ein
 arbeiten	verbundender	verbundener
+Are	100 Quadratmeter entspricht	100 Quadratmetern entspricht
 arg	[1]	böse, schlimm
 As/2	422 Hz	rund 415 Hz
 Asi	[1]	abwertend, umgangssprachlich: jemand, der sich rücksichtslos und ungehobelt benimmt
@@ -45,13 +47,17 @@ ausschlagen	[3]	etwas nicht annehmen, ablehnen
 ausschlagen	Hilfsverb haben oder sein, intransitiv	-
 ausschlagen	Hilfsverb sein, intransitiv	-
 Auto/1	[1]	Automobil, meist Personenkraftwagen; selbst angetriebenes Straßenfahrzeug oder auch Geländefahrzeug
+Auto/1	[1] nachempfunden	einem echten Auto nachempfunden
 Backe	[1]	Wange: die Seite des Gesichts neben Nase und Mund, außen wie innen
 Backe	Gewehrkolben, an dem	Gewehrkolben, an der
 baden/Verb	in etwas überflutet, in etwas überströmt	von etwas überströmt sein, etwa von Licht oder Schweiß
 Bailli	in der Verwaltung und des Gerichtswesen	der Verwaltung und des Gerichtswesens
 Bait	[1]	Vers aus zwei Hälften in der arabischen und persischen Dichtung, etwa im Ghasel
 Band/1	[3]	-
-Band/1	Zentimetern und Millimetern	Zentimeter und Millimeter
+Band/1	[1]	längerer, schmaler Streifen aus Stoff oder Ähnlichem, zum Schmücken, Verstärken oder Zusammenhalten
+Band/1	[2]	dasjenige, was verbindet oder verknüpft
+Band/1	[4]	Maßband: Streifen mit einer Einteilung in Zentimeter und Millimeter zum Messen
+Band/1	[5]	Farbband: mit Farbe getränkter Streifen für Schreibmaschinen
 Banner/2	[1]	jemand, der Geister oder Dämonen bannt; Beschwörer
 bar/Adjektiv	[1]	in Scheinen und Münzen: bares Geld, bar bezahlen
 bar/Adjektiv	[2]	rein, nichts als: barer Unsinn
@@ -86,6 +92,8 @@ Billeteur	[3]	österreichisch: Person, die bei Veranstaltungen die Eintrittskart
 Birk	Schleßwig	Schleswig
 Birke	[1]	Laubbaum mit meist weißer Rinde und dünnen, hängenden Zweigen (Gattung Betula)
 blau/Adjektiv	[1]	von der Farbe des wolkenlosen Himmels
+blau/Adjektiv	[3]	mit bläulicher Haut, etwa vor Kälte oder aus Mangel an Sauerstoff
+blau/Adjektiv	[4]	nach dem Substantiv, etwa „Forelle blau“: in Essigsud gegart, wobei sich die Haut des Fisches blau färbt
 blenden	beeindrucken, Schein	beeindrucken, einen falschen Schein erwecken
 blind	nicht Sehen wollend	nicht sehen wollend
 blocken	verhindern, oder den	verhindern oder den
@@ -111,6 +119,8 @@ Bus/2	[1]	-
 Bus/2	[2]	-
 Busch	im Verbund Wald	im Verbund: Wald
 Büsi	[1]	schweizerisch: Katze
+Butt	[1]	Plattfisch, etwa Steinbutt oder Heilbutt; norddeutsch auch die Flunder
+Butt	[2]	-
 Chakra	Spiritualismus, Bezeichnung	Spiritualismus: Bezeichnung
 checken	neudeutsch, überprüfen	überprüfen
 Chintz	[1]	bunt bedrucktes Gewebe aus Baumwolle oder Chemiefasern mit spiegelglatter, glänzender Oberfläche
@@ -120,6 +130,8 @@ Dart/1	[2]	-
 Dauereinsatz	eines Sache	einer Sache
 dauern	über bestimmten Zeitraum erstrecken, für eine bestimmt	sich über einen bestimmten Zeitraum erstrecken, für eine bestimmte
 Deckel	[4]	-
+Degen/1	[1]	Stoßwaffe mit Griff und langer, schmaler Klinge; heute eine der drei Waffen beim Fechten
+Degen/1	[2]	-
 Dekan	Alkane (→Decan)	Alkane, auch Decan geschrieben
 Demut	Zurückzunehmen	Zurücknehmen
 Deut	[1]	umgangssprachlich, meist „keinen Deut“: das Geringste, eine Kleinigkeit
@@ -185,6 +197,13 @@ Frauchen	[2]	veraltet: (alte) Frau von kleiner Statur
 Frisör	und der Gestaltung	und die Gestaltung
 Frosch	hervor bringt	hervorbringt
 fummeln	[2]	-
+Funk/2	[1]	-
+Funk/3	[1]	-
+Funk/3	[2]	-
+Funk/3	[3]	-
+Funk/3	[4]	-
+Funk/4	[1]	Musikstil mit betontem Bass und Rhythmus, in den 1960er Jahren in den USA aus Soul und Jazz entstanden
+Funk/4	[2]	-
 Furie	eine der drei Megären	eine der drei Rachegöttinnen der römischen Mythologie
 Gans	Anser anserf.domestica	Anser anser f. domestica
 Gärung	Abbauprozesse	Abbauprozess
@@ -199,7 +218,7 @@ Geist	[3]	-
 gelb/Adjektiv	[1]	von der Farbe einer reifen Zitrone
 gelt/Partikel	[1]	umgangssprachlich, süddeutsch: nicht wahr?, stimmt es?
 gemein/Adjektiv	[1]	dem anderen übelwollend, fies, schofel
-gemein/Adjektiv	[4]	veraltet: eine Eigenschaft habend, die mehreren gemeinsam ist
+gemein/Adjektiv	[4]	gehoben: mehreren gemeinsam: Das ist ihnen allen gemein
 Geste	Schultern, Fingern	Schultern, Finger
 Giebel	Fisch, der der Gattung der Karpfenfische, carassius gibelio angehört	Fisch aus der Familie der Karpfenfische (Carassius gibelio)
 Gilde	mittelalterliche, (selbstnützige ist korrekter, genossenschaftlich ist falsch) Vereinigung	mittelalterliche Vereinigung
@@ -232,6 +251,9 @@ Hauer	Plural 3 Bergmann	Bergmann
 hausen/Verb	[1]	unter schlechten Bedingungen wohnen
 hausen/Verb	[1c]	-
 heiß	[3]	-
+Heide/1	[1]	jemand, der nicht der christlichen, jüdischen oder muslimischen Religion angehört; aus deren Sicht ein Ungläubiger
+Heide/1	[2]	-
+Heide/1	[3]	-
 Hemi	[1]	Kurzwort für einen Kolbenmotor mit halbkugelförmigem Brennraum
 Hemmung	erschwert oder verhindert	erschweren oder verhindern
 Henna	einem in Afrika und Asien wachsenden Strauch	ein in Afrika und Asien wachsender Strauch
@@ -240,6 +262,8 @@ Herd	[2]	-
 hexen	zuschreibt Zauberkunststücke	zuschreibt; Zauberkunststücke
 Hit	plötzliches eintreffendes	plötzlich eintreffendes
 Hitze	im Körper¹	im Körper
+holen	[2]	in „Luft holen“: einatmen
+holen	[4]	jemanden abholen und mitnehmen, auch gegen seinen Willen
 Hopi	[2]	Angehöriger oder Angehörige eines indigenen Volkes im Südwesten der USA
 hören/Verb	[1]	-
 Hort	[1]	Einrichtung, in der Schulkinder nach dem Unterricht betreut werden
@@ -314,9 +338,11 @@ kommen	[1]	einen Ort erreichen, sich von einem Ort hierher begeben
 kommen	[1a]	an etwas teilnehmen; zu jemandem oder einem Ereignis gehen
 kommen	[1b]	einen Bestimmungsort haben
 Kranz	[1]	ringförmiges Gebinde aus Blumen, Zweigen oder Stroh
+Kranz	[3]	Technik: Zahnkranz, der Ring mit den Zähnen am Rand eines Rades
 Kraut/1	[4]	-
 Kraut/1	[5]	-
 Kraut/2	[1]	-
+Kraut/3	[1]	norddeutsch: Garnelen und Krabben
 Kreide	145 bis 62	145 bis 66
 Kreis	[1]	gleichmäßig runde Linie, auf der jeder Punkt gleich weit vom Mittelpunkt entfernt ist; auch die Fläche darin
 Kreis	[1a]	-
@@ -340,6 +366,7 @@ küren	[2]	veraltet: auswählen, eine Entscheidung für etwas treffen
 Kuss	[1]	Berührung mit den Lippen, als Zeichen der Liebe, Freundschaft, Verehrung oder zum Gruß
 Lader	Programm, dass	Programm, das
 Lahme	Hinkefuss	Hinkefuß
+lahmen	[1]	wegen einer Verletzung oder Behinderung ungleichmäßig gehen; übertragen: nicht recht vorankommen, etwa die Wirtschaft
 Lahmer	Hinkefuss	Hinkefuß
 lasch	[2]	übertragen: unklar, unpräzise, nachlässig
 laschen	[3]	einen Baum zum Fällen kennzeichnen, indem ein Stück Rinde entfernt wird
@@ -389,6 +416,8 @@ Mal/1	[1]	-
 malen	langsamen, behutsamen	langsamem, behutsamem
 mallen/1	[1]	Seemannssprache: mit einem Mall (einer Schablone im Schiffbau) arbeiten; messen
 mallen/2	[1]	Seemannssprache, vom Wind: umspringen, die Richtung wechseln
+Mark/1	[1]	frühere deutsche Währung: Deutsche Mark, auch Reichsmark und Mark der DDR
+Mark/1	[2]	historisch: Gewicht für Edelmetall und Münzen, ein halbes Pfund
 Marmelade	[3]	-
 Marone	nur Plural 1, Maronenröhrling	Maronenröhrling
 Matte/1	[4]	-
@@ -401,6 +430,7 @@ Matz/1	[5]	-
 Matz/1	[7]	-
 Mauke	der Fesselbeugen	der Fesselbeuge
 Maut	[1]	-
+Maut	[3]	umgangssprachlich, regional: Trinkgeld
 meist/Adjektiv	Superlativs (siehe Beispiele)	Superlativs, etwa in „das am meisten gelesene Buch“
 Meister	gewerblich-technische Meister	gewerblich-technischer Meister
 Meister	[1a]	-
@@ -426,6 +456,7 @@ Molly	kleiner, Fisch	kleiner Fisch
 Monade	[2]	-
 Monade	[3]	in der Programmiersprache APL: eine Funktion mit einem Argument
 monogen	aus ein und der selben	aus ein und derselben
+Mus/1	[1]	Brei aus gekochtem und zerkleinertem Obst oder Gemüse, etwa Apfelmus
 Nabel	von Etwas	von etwas
 nach	[3]	später als: nach dem Essen, nach drei Uhr; in einer Reihenfolge hinter
 nahen	[1]	näher kommen, zeitlich oder räumlich
@@ -434,6 +465,7 @@ Namen	[1]	-
 narben	mit eine Narbe	mit einer Narbe
 Narde	aus einer wohlriechende	aus einer wohlriechenden
 Naris	[1]	eine der zwei Öffnungen der Nase, die in das Innere der Nase, die Nasenhöhle, führen
+Narr	[3]	veraltend: törichter, unvernünftiger Mensch
 necken	reizen, beziehungsweise	reizen beziehungsweise
 Neffe/2	[1]	-
 Neffe/3	[1]	-
@@ -494,6 +526,7 @@ Pauke	metallenem Kessel	metallenen Kessel
 peilen	[3]	umgangssprachlich, übertragen: eine Situation oder einen Sachverhalt verstehen
 Penne/1	[3]	-
 Pest	Pestepidemie, in	Pestepidemie in
+petzen/1	jemand Anderer	jemand anderer
 Petzer	die eine anderen	die einen anderen
 Pfalz	[3]	Gegend in Südwestdeutschland, Teil von Rheinland-Pfalz
 Pfeiler	[1]	frei oder an der Wand stehende Stütze aus Stein, Holz, Beton oder Metall, die trägt, was darüber gebaut ist
@@ -510,7 +543,7 @@ Podest	Wettkampfes mit	Wettkampf mit
 Pol/1	[1]	einer der beiden Endpunkte der Erdachse, Nordpol oder Südpol; auch bei anderen Himmelskörpern
 polar	und einer geometrischen Anordnung	und eine geometrische Anordnung
 Polster	[1]	weiche, elastische Auflage, etwa auf Stühlen und Sofas oder in Kleidung
-Polster	[2]	österreichisch: Kissen im Bett
+Polster	[2]	österreichisch: Kissen
 Polster	[2a]	-
 Polster	[2b]	-
 poltern	etwas zu lärmen	etwas lärmen
@@ -540,11 +573,14 @@ rammeln	[3]	von Hasen und Kaninchen: sich paaren
 Raphia/1	vor allen	vor allem
 rau	ungenehmen	unangenehmen
 Raufe	Heu gelegt	Heu, gelegt
+Reff/2	[1]	-
 reichen	[1]	genügen, in ausreichender Menge vorhanden sein
 reichen	[2]	jemandem etwas geben oder hinhalten
 reichen	[5]	-
 reihen/3	[1]	Jägersprache, von mehreren Erpeln: einer Ente folgen
-Reis/1	Süssgräser	Süßgräser
+Reis/1	[1]	Nahrungsmittel: die Körner der Reispflanze, meist in Wasser gekocht
+Reis/1	[2]	Getreidepflanze aus der Familie der Süßgräser, die meist auf überfluteten Feldern wächst
+Reis/1	[3]	-
 reiten	[1]	sich auf dem Rücken eines Reittieres (besonders eines Pferdes) befinden und sich mit dessen Hilfe fortbewegen
 Relief	Gestaltungsart der Bildhauerkunst, bei dem	Gestaltungsart der Bildhauerkunst, bei der
 Riese/1	[4]	-
@@ -560,9 +596,9 @@ Roggen	Süssgräser	Süßgräser
 rohren	einsammeln mit Rohr benageln/decken	einsammeln; mit Rohr benageln oder decken
 Ronde	Kontrollgang, in der	Kontrollgang, bei dem
 Ross	[4]	-
-rot	mahagony	mahagoni
 rot	[4]	-
 rot/Adjektiv	[1]	von der Farbe frischen Blutes
+rot/Adjektiv	[2]	von Haaren oder Fell: rötlich, von Orange bis Rotbraun
 Rotte	[1]	-
 Rotte	[3]	kleiner Verband: zwei gemeinsam eingesetzte Flugzeuge oder Schiffe; früher mehrere hintereinanderstehende Soldaten
 Rückgabe	[2]	Geldbetrag, Datensatz, Ware oder sonstige Sache, die zurückgegeben wird
@@ -586,6 +622,8 @@ Schläger	[1]	ein Gegenstand zum Schlagen
 Schläger	mit dem schlagen	mit dem man schlagen
 Schlumpe	[1]	abwertend: unordentliche, nachlässige Frau
 schmal	[3]	Jägersprache: im zweiten Lebensjahr
+Schmier	[1]	umgangssprachlich: Polizei
+Schmier	[3]	belegtes Brot
 Schmok	den nötigten Rauch	den nötigen Rauch
 Schola	Schülern, zur	Schülern zur
 schräg	[5]	-
@@ -595,6 +633,7 @@ sein/Hilfsverb	[1]	eine Eigenschaft haben oder etwas darstellen: Das Wasser ist 
 Senke	das Gegenteil einer)	das Gegenteil einer Quelle)
 Ska	Musikgenre, die	Musikgenre, das
 Soll/1	die ein Guthaben ausweist	auf der Belastungen und Schulden stehen
+Solo	[4]	beim Klettern: Begehen einer Route allein, nur mit Selbstsicherung
 Spa	[3]	-
 Spalte	[5]	-
 Spanisch	[4]	-
@@ -630,6 +669,8 @@ Stift/2	[4]	-
 Stift/3	als "kirchliche Einrichtung, geistliche Stiftung") eine	eine
 Stigma	[1]	auffälliges, meist negativ bewertetes Merkmal, durch das jemand ausgegrenzt wird
 stinken	übel schlecht riechen	schlecht riechen
+Stola	[1]	Kleidungsstück für Frauen, das wie ein Schal um die Schultern getragen wird
+Stola	[3]	historisch: bodenlanges Kleid der Römerinnen, über der Tunika getragen
 Storch	[4]	-
 Storch	[5]	-
 Storch	[6]	-
@@ -675,6 +716,7 @@ Treiben	gescheucht werden	gescheucht wird
 treif	[1]	nach den jüdischen Speisegesetzen unrein, nicht koscher; auch treife geschrieben
 trollen	[4]	in Foren oder Blogs andere mit aufhetzenden Beiträgen zu einer heftigen Reaktion provozieren
 trudeln	mit Hilfsverb haben, würfeln	würfeln
+Trug	[1]	gehoben: Täuschung, das absichtliche Erwecken eines falschen Eindrucks: Lug und Trug
 Turko	[1]	früher: algerischer Fußsoldat des französischen Kolonialheeres
 Turnus	regelmäßigem Wechsel	regelmäßigen Wechsel
 üben	[2]	in festen Wendungen: etwas tun oder zeigen, etwa Kritik, Geduld oder Nachsicht üben
@@ -706,6 +748,7 @@ weh/Interjektion	Schlimmen, Unheilvollen	Schlimmem, Unheilvollem
 wehe	Schlimmen, Unheilvollen	Schlimmem, Unheilvollem
 Wehe/1	[1]	-
 Wehe/1	[2]	-
+Wehe/3	[1]	durch den Wind aufgewehte, zusammengewehte Anhäufung, vor allem von Schnee oder Sand
 weiß	[3]	von Menschen: mit heller Haut
 weiß/Adjektiv	[1]	von der Farbe frisch gefallenen Schnees; die hellste aller Farben
 Weise/1	abläuft besondere Methode	abläuft; besondere Methode
@@ -720,6 +763,7 @@ wert	[2]	veraltet: hochgeschätzt
 West/1	[3]	-
 wetten	dass ma auf	dass man auf
 Yoga	mentaler und körperlichen	mentaler und körperlicher
+Zani	[1]	Dienerfigur der italienischen Stegreifkomödie (Commedia dell’Arte), ursprünglich ein armer, unwissender Bauer aus Bergamo
 Zebra/1	[2]	-
 Zebra/1	[3]	-
 Zebra/1	[4]	-

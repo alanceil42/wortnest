@@ -243,8 +243,13 @@ def mend(entries, rows):
 		elif n:
 			s.clear()
 			s.update(sense_index=n[1], glosses=[new])
-			# the dump puts the meanings it has no text for last
-			e['senses'].sort(key=lambda s: [(int(m[1]), m[2]) if m else (0, '') for m in [re.match(r'(\d+)(.*)', s.get('sense_index') or '')]])
+			# the dump puts the meanings it has no text for last; one without a number, a heading, stays before the next
+			at, rank = (float('inf'), ''), {}
+			for s in reversed(e['senses']):
+				m = re.match(r'(\d+)(.*)', s.get('sense_index') or '')
+				if m: at = int(m[1]), m[2]
+				rank[id(s)] = at
+			e['senses'].sort(key=lambda s: rank[id(s)])
 		else: s['glosses'] = [text_of(s).replace(old, new)]
 
 

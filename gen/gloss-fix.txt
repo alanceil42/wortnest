@@ -82,7 +82,7 @@ KORALLEN	^Koralle
 KRANKEN	^Kranker
 KREIDEN	^Kreide
 LABE	^laben
-LAHMEN	^lahmen
+LAHMEN	^lahmen ^lahm ~Lahmer ~Lahme
 LASCHEN	^Lasche
 LASTEN	^Last
 LATSCH	^latschen
@@ -300,9 +300,19 @@ WEISS	^weiß ^wissen
 WICH	~weichen/2
 ZIEH	^ziehen
 PUTZE	^putzen
-BUBEN	~buben
+BUBEN	^Bube ~buben
 DIES	~Die
 MUSE	~Mus/2
 PACKEN	~Pack
 POSEN	~Pose
 SEKTE	^Sekte
+ÄSER	^Aas
+BUSSE	^Bus
+HEIDE	^Heide/2
+IRREN	~Irrer
+RECHTEN	^recht/Adjektiv
+REFF	^Reff/3
+SOLL	^sollen
+WUST	~Wust/Abkürzung
+ZANI	~Zane
+REFFE	^Reff/3
