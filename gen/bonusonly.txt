@@ -441,6 +441,8 @@ ANGEWIDERT SCHMAROTZER FRASS FRESSER KAKERLAKE ÜBELKEIT PESTILENZ SEUCHE FEIGLI
 HÄSSLICH DUMM DUMMHEIT BLÖDHEIT IRRENHAUS SPIESSER KLUMPFUSS
 # still English in spelling or sound: no rare words of a Kopfnuss either
 BOBTAIL BYLINE COVERCOAT CUTAWAY DOUGHNUT DRESSMAN INNUENDO JITTERBUG MEGACITY QUBIT SKIFF SULKY TOELOOP VOXEL
+# still foreign in spelling or sound, and only for a thing abroad: no rare words of a Kopfnuss either
+BURLAK CACHUCHA DAGOBA ESPARTO FUGU MEHNDI MITITEI NARGILEH NETSUKE POTLATSCH SOWCHOS
 # only the female form of DOMPTEUR: no rare word either
 DOMPTEUSE
 # only in a fixed phrase (in natura, ipso facto, Tabula rasa): no rare word either

@@ -7,6 +7,11 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.23 - 2027-01-01
+
+- Rare words that still look or sound foreign and name only something abroad, as SCUDO on 2027-01-01,
+  are only bonus words now; six Kopfnüsse from 2027-03-08 on have a new rare word.
+
 ## 2.22 - 2026-12-30
 
 - A word's explanation gives the meaning you know first: a plural its noun before a rare verb of the

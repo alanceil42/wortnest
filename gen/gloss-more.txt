@@ -73,6 +73,7 @@ ASTIS	Asti	Substantiv	italienischer Wein, meist Schaumwein, aus der Gegend von A
 ATZEL	Atzel	Substantiv	landschaftlich: Elster	Wiktionary:Elster
 AUFLAG	aufliegen	Verb	auf etwas liegen; zur Ansicht ausliegen	-
 AURAL	aural	Adjektiv	Synonyme: das Ohr betreffend, aurikular (Fachwort)	OpenThesaurus:aural
+BAIER	Baier	Substantiv	Sprachwissenschaft: jemand, der eine bairische Mundart spricht	https://www.dwds.de/wb/Baier
 BANSEN	bansen	Verb	Getreide oder Holz aufschichten, besonders in der Scheune	https://www.dwds.de/wb/bansen
 BANST	=BANSEN
 BANUS	=Wiktionary:Ban/Substantiv
@@ -480,6 +481,7 @@ HOTS	=HOT
 HOTTE	Hotte	Substantiv	Synonyme: Kiepe, Bütte bei der Weinlese	OpenThesaurus:Hotte
 HUBET	=Wiktionary:heben
 HUCK	hucken	Verb	landschaftlich: eine Last auf den Rücken nehmen, auf dem Rücken tragen	https://www.dwds.de/wb/hucken
+HUCKET	=HUCK
 HUCKST	=HUCK
 HUDE	Hude	Substantiv	Synonyme: Waldweide, Hute	OpenThesaurus:Hude
 HULA	Hula	Substantiv	Tanz aus Hawaii	Wikipedia:Hula
@@ -643,6 +645,7 @@ KUTEN	Kute	Substantiv	norddeutsch: Grube, Vertiefung	https://www.dwds.de/wb/Kute
 KUTIS	Kutis	Substantiv	Synonyme: Haut, Dermis (Fachwort)	OpenThesaurus:Kutis
 KUTSCH	=KUTSCHEN
 KUTSCHEN	kutschen	Verb	mit der Kutsche fahren, kutschieren	https://www.dwds.de/wb/kutschen
+KUTSCHET	kutschen	Verb	in einer Kutsche fahren; umgangssprachlich: gemächlich herumfahren	https://www.dwds.de/wb/kutschen
 KYNOLOGE	Kynologe	Substantiv	Fachmann für Hunde, ihre Rassen, Zucht und Erziehung	https://www.dwds.de/wb/Kynologe
 KÄMMEL	=KÄMMELN
 KÄMMELN	kämmeln	Verb	Wolle fein kämmen	https://www.dwds.de/wb/k%C3%A4mmeln
@@ -941,6 +944,8 @@ PAKOS	=PAKO
 PALETT	Palett	Substantiv	schweizerisch: Palette	https://www.duden.de/rechtschreibung/Palett
 PALETTS	Palett	Substantiv	schweizerisch: Palette	https://www.duden.de/rechtschreibung/Palett
 PALM	Palm	Substantiv	altes Längenmaß, eine Handbreit; auch: kleiner Computer für die Hand	Wikipedia:Palm
+PALPE	Palpe	Substantiv	Taster am Mund von Insekten, Spinnen und anderen Gliederfüßern	Wikipedia:Palpus
+PALPEN	=PALPE
 PAMP	Pamp	Substantiv	nord- und ostdeutsch: zäher Brei, Pampe	https://www.duden.de/synonyme/Pamp
 PAMPS	Pamps	Substantiv	landschaftlich: dicker Brei	https://www.dwds.de/wb/Pamps
 PANINO	Panino	Substantiv	italienisch: belegtes Brötchen; Mehrzahl: Panini	Wikipedia:Panino
@@ -1037,6 +1042,8 @@ PULPE	Pulpe	Substantiv	Synonyme: Fruchtmark, Fruchtfleisch	OpenThesaurus:Pulpe
 PURIN	Purin	Substantiv	Chemie: Stickstoffverbindung, aus der im Körper Harnsäure entsteht	https://www.dwds.de/wb/Purin
 PURINE	=PURIN
 PURINS	=PURIN
+PUSCHEL	Puschel	Substantiv	Büschel oder Quaste aus Fäden, Wolle oder Federn	https://www.dwds.de/wb/Puschel
+PUSCHELN	=PUSCHEL
 PUSHER	Pusher	Substantiv	Synonyme: Drogenhändler (umgangssprachlich)	OpenThesaurus:Pusher
 QUALI	=Wiktionary:Qualifikation
 QUALIS	=Wiktionary:Qualifikation
@@ -1209,6 +1216,7 @@ SCHRAUBEL	=Wikipedia:Schraubel
 SCHRUZ	Schruz	Substantiv	obersächsisch: Schund, minderwertiges Zeug	Wiktionary:Brack
 SCHUBE	=Wiktionary:Schub
 SCHUNER	Schuner	Substantiv	Nebenform von Schoner: Segelschiff mit zwei oder mehr Masten	Wiktionary:Schoner
+SECHZIGER	Sechziger	Substantiv	jemand, der zwischen sechzig und neunundsechzig Jahre alt ist; die Sechziger: die Jahre von 60 bis 69	https://www.dwds.de/wb/Sechziger
 SEHRE	=Wiktionary:sehren
 SEID	=Wiktionary:sein/Hilfsverb
 SEIET	=Wiktionary:sein/Hilfsverb
@@ -1228,6 +1236,7 @@ SETUP	Setup	Substantiv	Aufbau, Einrichtung, etwa eines Programms	https://www.dwd
 SETUPS	=SETUP
 SETZBAR	=Wiktionary:setzen
 SETZEI	Setzei	Substantiv	landschaftlich: Spiegelei	https://www.dwds.de/wb/Setzei
+SHAG	Shag	Substantiv	fein geschnittener Pfeifentabak	https://www.dwds.de/wb/Shag
 SHAKE	Shake	Substantiv	Mischgetränk, kurz für Milchshake	Wikipedia:Shake
 SHAKES	=SHAKE
 SIENA	Siena	Substantiv	rotbraune Farbe	https://www.dwds.de/wb/Siena
