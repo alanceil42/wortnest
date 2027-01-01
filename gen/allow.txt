@@ -260,3 +260,6 @@ ZEITLANG
 # English words with a German dictionary entry, once rare words of a Kopfnuss
 DEBUGGING
 DEEPFAKE
+# rare words of a Kopfnuss, foreign in spelling or sound, that the lexicon lacks
+DAGOBA
+MITITEI
