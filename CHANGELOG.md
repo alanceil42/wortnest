@@ -7,6 +7,8 @@ that are not released yet collect under "Unreleased".
 
 ## Unreleased
 
+## 2.24 - 2027-01-02
+
 - Words whose first German meaning is about drugs, sex, violence or extremism, as FIXEN on 2027-01-02,
   are only bonus words now; two coming Kopfnüsse are made anew.
 
