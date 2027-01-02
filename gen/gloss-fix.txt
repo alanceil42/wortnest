@@ -400,3 +400,4 @@ SPANEN	^spanen
 WERKEN	^werken ~Werk
 RINGEN	^ringen ~Ring
 HORTEN	^horten ~Hort
+SCHNUPFEN	^Schnupfen/2
