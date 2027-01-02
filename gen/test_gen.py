@@ -1123,7 +1123,11 @@ class Check(unittest.TestCase):
 		b = json.load(open(os.path.join(cls.PUZZLES, cls.entry['file']), encoding='utf-8'))
 		# from the day before the first special day on (the day before the rules date where that is
 		# earlier): days as played before and after each rule's own first day, the others under the rules
-		b['days'] = b['days'][min(first_day(b), max(0, sum(d['date'] < gen.SPECIAL_FROM for d in b['days']) - 1)):][:cls.DAYS]
+		# and at least to the first special day under today's rules, for test_special
+		k = min(first_day(b), max(0, sum(d['date'] < gen.SPECIAL_FROM for d in b['days']) - 1))
+		even = next(n for n, d in enumerate(b['days']) if d.get('special') and d['date'] >= max(gen.SPECIAL_EVEN_FROM, gen.rules_from()))
+		cls.DAYS = max(cls.DAYS, even + 2 - k)
+		b['days'] = b['days'][k:][:cls.DAYS]
 		b['start'] = cls.entry['start'] = b['days'][0]['date']
 		cls.batch = b
 		cls.old = read_json(cls.PUZZLES, cls.entry['file'])['days'][:first_day(b) + 5]
@@ -1448,7 +1452,7 @@ class Modes(unittest.TestCase):
 	# KN_TRIES: an eighth of the default's, enough for a board, not for the best
 	ENV = dict(os.environ, MAX_TRIES='600', KN_TRIES='60000', NO_GLOSS='1', KN_APART_FROM='2000-01-01')
 	GEN = [sys.executable, os.path.join(HERE, 'gen.py'), '--data', DATA]
-	REDO_DAY = 1        # test_kopfnuss_redo's day of the two: the first under the rules
+	REDO_DAY = 0        # test_kopfnuss_redo's day of the two: the last as played (the next one's word finds none here)
 
 	def start(self, out, *args):
 		return subprocess.Popen(self.GEN + ['--out', out] + list(args), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=self.ENV)
